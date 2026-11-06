@@ -12,7 +12,7 @@
     "next": "16.4.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "reactflow": "^11.11.4",
+    "@xyflow/react": "^12.8.6",
     "@neondatabase/serverless": "^1.0.1"
   },
   "devDependencies": {

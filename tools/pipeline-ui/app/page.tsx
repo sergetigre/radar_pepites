@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import ReactFlow, { Background, Controls, type Edge, type Node } from "reactflow";
+import { ReactFlow, Background, Controls, type Edge, type Node } from "@xyflow/react";
 import { EDGES, STEPS, STEPS_BY_KEY, type StepKey } from "@/lib/pipelineConfig";
 import { StepNode, type StepNodeData, type NodeStatus } from "@/components/StepNode";
 import { StepPanel } from "@/components/StepPanel";

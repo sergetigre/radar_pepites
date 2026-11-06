@@ -1,6 +1,6 @@
 "use client";
 
-import { Handle, Position } from "reactflow";
+import { Handle, Position } from "@xyflow/react";
 import { STAGE_COLORS, type StepConfig } from "@/lib/pipelineConfig";
 
 export type NodeStatus = "idle" | "running" | "success" | "failed" | "stopped";
