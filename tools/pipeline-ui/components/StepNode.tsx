@@ -53,6 +53,7 @@ export function StepNode({ data }: { data: StepNodeData }) {
           : "0 1px 3px rgba(0,0,0,.04)",
         cursor: "pointer",
         transition: "box-shadow .15s, border-color .15s",
+        pointerEvents: "auto",
       }}
     >
       <Handle type="target" position={Position.Top} style={{ opacity: 0.35 }} />

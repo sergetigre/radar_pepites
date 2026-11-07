@@ -143,3 +143,23 @@ lancés en ligne de commande.
 - **Challenge Cloudflare qui traîne au démarrage de Sofascore** : normal,
   le navigateur résout le challenge une fois au lancement (quelques
   secondes à ~15s), puis enchaîne les requêtes sans le re-déclencher.
+- **Clic sur ▶ sans effet visible (vue visuelle)** : deux bugs corrigés.
+  (1) Les nœuds non-déplaçables n'étaient plus cliquables du tout après le
+  passage à `@xyflow/react` v12 (celui-ci met `pointer-events: none` sur
+  le nœud par défaut) — corrigé en forçant `pointer-events: auto` sur le
+  nœud custom. (2) Les étapes dont le libellé contient « → »
+  (« Bronze → Silver », « Silver → Public ») plantaient instantanément
+  avec `UnicodeEncodeError` quand lancées depuis la vue visuelle : la
+  console Windows par défaut (cp1252) ne sait pas encoder cette flèche
+  quand le script tourne sans vrai terminal (cas d'un subprocess lancé
+  par Node) — corrigé en forçant `sys.stdout`/`stderr` en UTF-8 dans
+  `run_step_cli.py`. Le run plantait avant même d'écrire la ligne
+  `pipeline_runs`, donc le bouton se contentait de revenir à son état
+  initial sans aucune erreur visible — d'où l'impression de clic
+  "inactif".
+- **Bouton "Arrêter" bloqué indéfiniment après un restart du serveur dev**
+  : corrigé — le suivi des process actifs est en mémoire (vidé à chaque
+  restart de `npm run dev`), donc Stop ne retrouvait plus le process à
+  tuer et abandonnait sans toucher la base. Stop nettoie maintenant
+  toujours la ligne `pipeline_runs` correspondante même quand le process
+  n'est plus trackable.

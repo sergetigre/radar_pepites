@@ -13,6 +13,13 @@ import argparse
 import subprocess
 import sys
 
+# Sans ça, sur Windows, un print() avec un caractère non-ASCII (ex: "→")
+# plante avec UnicodeEncodeError dès que stdout n'est pas un vrai terminal
+# (cas d'un subprocess lancé par Node, comme depuis la vue visuelle) : la
+# console par défaut encode en cp1252, qui ne connaît pas "→".
+sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
+
 from pipeline_shared import ROOT, STEPS, STEPS_BY_KEY, insert_run_start, update_run_finish
 
 
@@ -23,7 +30,13 @@ def run_one(step_conf: dict) -> bool:
     run_id = insert_run_start(stage, key)
     lines: list[str] = []
     proc = subprocess.Popen(
-        cmd, cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1
+        cmd,
+        cwd=str(ROOT),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        encoding="utf-8",
+        errors="replace",
+        bufsize=1,
     )
     for raw_line in proc.stdout:  # type: ignore[union-attr]
         print(raw_line, end="", flush=True)

@@ -73,32 +73,34 @@ export async function POST(req: NextRequest) {
 
 async function stopStep(stepKey: StepKey): Promise<Response> {
   const entry = activeProcesses.get(stepKey);
-  if (!entry) {
-    return new Response(JSON.stringify({ stopped: false, reason: "not_running" }), {
-      headers: { "Content-Type": "application/json" },
-    });
+
+  if (entry) {
+    // taskkill /T tue tout l'arbre (run_step_cli.py + le vrai script Python
+    // qu'il a lancé) — child.kill() seul ne tue que run_step_cli.py et
+    // laisserait le scraping continuer en orphelin sur Windows.
+    if (process.platform === "win32") {
+      spawn("taskkill", ["/pid", String(entry.pid), "/T", "/F"]);
+    } else {
+      entry.child.kill("SIGTERM");
+    }
+    activeProcesses.delete(stepKey);
   }
 
-  // taskkill /T tue tout l'arbre (run_step_cli.py + le vrai script Python
-  // qu'il a lancé) — child.kill() seul ne tue que run_step_cli.py et
-  // laisserait le scraping continuer en orphelin sur Windows.
-  if (process.platform === "win32") {
-    spawn("taskkill", ["/pid", String(entry.pid), "/T", "/F"]);
-  } else {
-    entry.child.kill("SIGTERM");
-  }
-  activeProcesses.delete(stepKey);
-
-  // run_step_cli.py n'a pas eu l'occasion d'appeler update_run_finish() —
-  // la ligne pipeline_runs resterait bloquée à 'running' indéfiniment sinon
-  // (même symptôme que le bug de timeout DB déjà rencontré, cause différente).
-  await sql`
+  // `activeProcesses` est en mémoire : un restart du serveur dev le vide,
+  // donc `entry` peut être introuvable même si la ligne pipeline_runs est
+  // encore 'running' (process déjà mort, ou process orphelin qu'on ne peut
+  // plus cibler). Dans ce cas on ne peut rien tuer de plus, mais on
+  // nettoie quand même la ligne DB pour ne pas laisser le bouton bloqué
+  // indéfiniment sur "Arrêter" sans aucun moyen de le débloquer depuis
+  // l'UI.
+  const result = await sql`
     UPDATE public.pipeline_runs
     SET status = 'stopped', finished_at = NOW(), error = 'Arrêté manuellement depuis la vue visuelle.'
     WHERE step = ${stepKey} AND status = 'running'
+    RETURNING run_id
   `;
 
-  return new Response(JSON.stringify({ stopped: true }), {
+  return new Response(JSON.stringify({ stopped: true, processKilled: !!entry, rowsCleared: result.length }), {
     headers: { "Content-Type": "application/json" },
   });
 }

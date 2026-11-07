@@ -62,7 +62,7 @@ export default function PipelinePage() {
     return "failed";
   }
 
-  async function runStep(key: StepKey) {
+  const runStep = useCallback(async (key: StepKey) => {
     setRunningStep(key);
     setLog("");
     try {
@@ -86,9 +86,9 @@ export default function PipelinePage() {
       setRunningStep(null);
       await fetchHistory();
     }
-  }
+  }, [fetchHistory]);
 
-  async function stopStep(key: StepKey) {
+  const stopStep = useCallback(async (key: StepKey) => {
     setLog((prev) => prev + "\n--- Arrêt demandé ---\n");
     await fetch("/api/run", {
       method: "POST",
@@ -98,31 +98,40 @@ export default function PipelinePage() {
     // Le fetch /api/run (run) ci-dessus se termine de son côté quand le
     // process tué ferme son stdout — pas besoin de setRunningStep(null) ici.
     await fetchHistory();
-  }
+  }, [fetchHistory]);
 
-  const nodes: Node<StepNodeData>[] = STEPS.map((step) => ({
-    id: step.key,
-    type: "step",
-    position: step.position,
-    data: {
-      step,
-      status: statusFor(step.key),
-      lastSuccess: lastSuccessByStep[step.key] ?? null,
-      selected: selected === step.key,
-      onClick: () => setSelected(step.key),
-      onRun: () => runStep(step.key),
-      onStop: () => stopStep(step.key),
-    },
-    draggable: false,
-  }));
+  const nodes: Node<StepNodeData>[] = useMemo(
+    () =>
+      STEPS.map((step) => ({
+        id: step.key,
+        type: "step",
+        position: step.position,
+        data: {
+          step,
+          status: statusFor(step.key),
+          lastSuccess: lastSuccessByStep[step.key] ?? null,
+          selected: selected === step.key,
+          onClick: () => setSelected(step.key),
+          onRun: () => runStep(step.key),
+          onStop: () => stopStep(step.key),
+        },
+        draggable: false,
+      })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [history, runningStep, selected, lastSuccessByStep, runStep, stopStep]
+  );
 
-  const edges: Edge[] = EDGES.map((e) => ({
-    id: `${e.source}-${e.target}`,
-    source: e.source,
-    target: e.target,
-    animated: runningStep === e.source,
-    style: { stroke: "#c3c7cf", strokeWidth: 1.5 },
-  }));
+  const edges: Edge[] = useMemo(
+    () =>
+      EDGES.map((e) => ({
+        id: `${e.source}-${e.target}`,
+        source: e.source,
+        target: e.target,
+        animated: runningStep === e.source,
+        style: { stroke: "#c3c7cf", strokeWidth: 1.5 },
+      })),
+    [runningStep]
+  );
 
   const selectedStep = selected ? STEPS_BY_KEY[selected] : null;
   const recentRunsForSelected = (history?.runs ?? []).filter((r) => r.step === selected).slice(0, 8);
