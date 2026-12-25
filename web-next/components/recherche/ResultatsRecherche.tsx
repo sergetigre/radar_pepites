@@ -3,11 +3,13 @@ import { NuageRecherche } from "@/components/charts/NuageRecherche";
 import { TriRecherche } from "@/components/recherche/TriRecherche";
 import { SafeImg } from "@/components/ui/SafeImg";
 import { Score } from "@/components/ui/Score";
+import { LegendeTeinte, ValeurTeintee } from "@/components/ui/ValeurTeintee";
 import type { Critere } from "@/lib/criteres";
 import { lienFiche } from "@/lib/fiche";
 import { formatNumber, formatValeur } from "@/lib/format";
 import { flagImageUrl, ligueLogoInvert, ligueLogoUrl, teamLogoUrl } from "@/lib/media";
 import type { ResultatRecherche } from "@/lib/queries/recherche";
+import { lireRang } from "@/lib/rangs";
 import { PAR_PAGE, STATS, type Recherche, type Stat } from "@/lib/recherche";
 import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
 
@@ -91,9 +93,15 @@ export function ResultatsRecherche({
           </div>
 
           {graphique ? (
-            <NuageRecherche joueurs={resultats} saison={recherche.saison} gardiens={gardiens} />
+            <NuageRecherche
+              joueurs={resultats}
+              saison={recherche.saison}
+              gardiens={gardiens}
+              minutesMin={recherche.minutesMin}
+            />
           ) : (
             <>
+              <LegendeTeinte t={t} />
               {/* Ordinateur : tableau */}
               <div className="hidden md:block overflow-x-auto">
                 <table className="tableau">
@@ -114,21 +122,27 @@ export function ResultatsRecherche({
                             <SafeImg src={flagImageUrl(r.nationalite_principale)} className="flag-icon" />
                             {r.joueur}
                           </Link>
-                          <span className="flex items-center gap-1.5 text-[0.92rem] text-text-muted">
-                            <SafeImg src={teamLogoUrl(r.team_id_ss)} className="club-logo" />
-                            {r.equipes} ·{" "}
-                            <SafeImg
-                              src={ligueLogoUrl(r.ligue_id)}
-                              className={`ligue-logo${ligueLogoInvert(r.ligue_id) ? " ligue-logo-invert" : ""}`}
-                            />
-                            {r.ligue}
+                          <span className="flex flex-wrap items-center gap-x-3 text-[0.92rem] text-text-muted">
+                            <span className="flex items-center gap-1.5">
+                              <SafeImg src={teamLogoUrl(r.team_id_ss)} className="club-logo" />
+                              {r.equipes}
+                            </span>
+                            <span className="flex items-center gap-1.5 whitespace-nowrap">
+                              <SafeImg
+                                src={ligueLogoUrl(r.ligue_id)}
+                                className={`ligue-logo${ligueLogoInvert(r.ligue_id) ? " ligue-logo-invert" : ""}`}
+                              />
+                              {r.ligue}
+                            </span>
                           </span>
                         </td>
-                        <td className="gauche">{poste(r)}</td>
+                        <td className="gauche whitespace-nowrap">{poste(r)}</td>
                         <td className="tabular-nums">{r.age}</td>
                         <td className="tabular-nums whitespace-nowrap">{r.minutes.toLocaleString(locale)}</td>
                         {colonnes.map((s) => (
-                          <td key={s} className="tabular-nums">{formatNumber(r[s], 2, locale)}</td>
+                          <td key={s} className="tabular-nums whitespace-nowrap">
+                            <ValeurTeintee rang={lireRang(r, s)} t={t}>{formatNumber(r[s], 2, locale)}</ValeurTeintee>
+                          </td>
                         ))}
                         <td className="tabular-nums whitespace-nowrap font-semibold" title={dateValeur(r)}>
                           {formatValeur(r.valeur_marchande, locale)}
@@ -159,7 +173,10 @@ export function ResultatsRecherche({
                       <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted mt-2">
                         {colonnes.map((s) => (
                           <span key={s}>
-                            {tr.statLabels[s]} <b className="text-text tabular-nums">{formatNumber(r[s], 2, locale)}</b>
+                            {tr.statLabels[s]}{" "}
+                            <b className="text-text tabular-nums">
+                              <ValeurTeintee rang={lireRang(r, s)} t={t}>{formatNumber(r[s], 2, locale)}</ValeurTeintee>
+                            </b>
                           </span>
                         ))}
                       </span>

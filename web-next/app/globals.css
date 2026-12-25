@@ -35,7 +35,6 @@
   --color-warning: #8a5a10;
   --color-versus: #b04c17;
 
-  --color-stat-worst: #a34412;
   --color-overlay: rgba(16, 32, 26, 0.06);
 
   --font-sans: var(--font-barlow), Arial, Helvetica, sans-serif;
@@ -65,7 +64,6 @@
   --color-warning: #e8bd62;
   --color-versus: #f0935c;
 
-  --color-stat-worst: #f0a37a;
   --color-overlay: rgba(255, 255, 255, 0.07);
 }
 
@@ -306,11 +304,15 @@ body {
   vertical-align: middle;
 }
 
-/* ── Progression : meilleure / pire valeur ────────────── */
+/* ── Valeurs des tableaux ─────────────────────────────── */
+.valeur-teintee {
+  display: inline-block;
+  padding: 3px 8px;
+  margin-right: -8px;
+  border-radius: 5px;
+  color: var(--color-text);
+}
 .stat-best {
   color: var(--color-primary);
   font-weight: 700;
-}
-.stat-worst {
-  color: var(--color-stat-worst);
 }

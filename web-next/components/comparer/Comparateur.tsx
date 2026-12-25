@@ -3,8 +3,9 @@ import { ChoixStats } from "@/components/comparer/ChoixStats";
 import { TableauValeurs, type LigneValeur } from "@/components/comparer/TableauValeurs";
 import { ChoixSaison } from "@/components/ui/ChoixSaison";
 import { SearchCombobox } from "@/components/ui/SearchCombobox";
-import { ALL_STATS_COMPARE, ALL_STATS_COMPARE_KEYS, RADAR_AXES } from "@/lib/charts-config";
+import { ALL_STATS_COMPARE, ALL_STATS_COMPARE_KEYS, statsDuPoste } from "@/lib/charts-config";
 import { choisirSaison, lienFiche } from "@/lib/fiche";
+import { LegendeTeinte } from "@/components/ui/ValeurTeintee";
 import { formatNumber, formatValeur } from "@/lib/format";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
@@ -43,7 +44,7 @@ export async function Comparateur({ sp, gk }: { sp: Params; gk: boolean }) {
 
   let titre: string = gk ? tc.titleGk : tc.title;
   if (joueurs.length === 2) {
-    const axes = gk ? RADAR_AXES.GK : ALL_STATS_COMPARE_KEYS.flatMap((k) => ALL_STATS_COMPARE[k]);
+    const axes = gk ? statsDuPoste("GK") : ALL_STATS_COMPARE_KEYS.flatMap((k) => ALL_STATS_COMPARE[k]);
     const paires = axes
       .map((a) => joueurs.map((j) => j.row[a]))
       .filter((p): p is number[] => p.every((v) => typeof v === "number"))
@@ -176,9 +177,10 @@ export async function Comparateur({ sp, gk }: { sp: Params; gk: boolean }) {
             <ChoixStats
               key={joueurs.map((j) => j.nom).join()}
               joueurs={joueurs}
-              axesFixes={gk ? RADAR_AXES.GK : undefined}
+              axesFixes={gk ? statsDuPoste("GK") : undefined}
             />
-            <TableauValeurs lignes={lignes} joueurs={joueurs} titre={tc.realValues} meilleur={tc.best} locale={locale} />
+            <LegendeTeinte t={t} />
+            <TableauValeurs lignes={lignes} joueurs={joueurs} titre={tc.realValues} meilleur={tc.best} locale={locale} t={t} />
           </>
         )}
       </div>

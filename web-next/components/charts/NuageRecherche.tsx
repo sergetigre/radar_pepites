@@ -8,7 +8,7 @@ import { useTheme } from "@/components/theme/ThemeProvider";
 import { lienFiche } from "@/lib/fiche";
 import { formatNumber, formatValeur } from "@/lib/format";
 import type { ResultatRecherche } from "@/lib/queries/recherche";
-import type { Stat } from "@/lib/recherche";
+import { MINUTES_FIABLES, MINUTES_FIABLES_GARDIEN, type Stat } from "@/lib/recherche";
 import { CHART_COLORS } from "@/lib/theme/chartColors";
 
 type Axe = Stat | "valeur_marchande";
@@ -25,15 +25,20 @@ const VUES_GARDIENS: typeof VUES = [
   { x: "saves_p90", y: "goals_prevented" },
 ];
 
+// Nombre de joueurs nommés et colorés : les plus hauts sur l'axe vertical.
+const MIS_EN_AVANT = 12;
+
 // Un point par joueur . Clic = fiche du joueur.
 export function NuageRecherche({
   joueurs,
   saison,
   gardiens,
+  minutesMin,
 }: {
   joueurs: ResultatRecherche[];
   saison: string;
   gardiens: boolean;
+  minutesMin: number | null;
 }) {
   const router = useRouter();
   const { t, tf, locale } = useI18n();
@@ -45,9 +50,9 @@ export function NuageRecherche({
 
   const nom = (a: Axe) => (a === "valeur_marchande" ? t.recherche.marketValue : t.recherche.statLabels[a]);
   const valeur = (a: Axe, v: number) => (a === "valeur_marchande" ? formatValeur(v, locale) : formatNumber(v, 2, locale));
-  const points: Point[] = joueurs.flatMap((j) =>
-    j[x] == null || j[y] == null ? [] : { value: [j[x], j[y]] as [number, number], j }
-  );
+  const points: Point[] = joueurs
+    .flatMap((j) => (j[x] == null || j[y] == null ? [] : { value: [j[x], j[y]] as [number, number], j }))
+    .sort((a, b) => b.value[1] - a.value[1]);
   const axe = (a: Axe, gap: number) => ({
     type: "value",
     name: nom(a),
@@ -67,16 +72,24 @@ export function NuageRecherche({
     series: [
       {
         type: "scatter",
-        data: points,
+        data: points.slice(MIS_EN_AVANT),
+        color: c.textMuted,
+        symbolSize: 9,
+        itemStyle: { opacity: 0.4 },
+        cursor: "pointer",
+      },
+      {
+        type: "scatter",
+        data: points.slice(0, MIS_EN_AVANT),
         color: c.joueurs[0],
-        symbolSize: 11,
-        itemStyle: { opacity: 0.8 },
+        symbolSize: 13,
         cursor: "pointer",
         label: {
           show: true,
-          position: "top",
-          distance: 4,
-          fontSize: 11,
+          position: "right",
+          distance: 6,
+          fontSize: 12,
+          fontWeight: 600,
           color: c.text,
           formatter: (p: { data: Point }) => p.data.j.joueur,
         },
@@ -106,7 +119,10 @@ export function NuageRecherche({
             <option key={i} value={i}>{tf(t.recherche.chartAxes, { y: nom(v.y), x: nom(v.x) })}</option>
           ))}
         </select>
-        <span className="text-sm text-text-muted">{tf(t.recherche.chartCount, { n: points.length })}</span>
+        <span className="text-sm text-text-muted">{tf(t.recherche.chartCount, {
+            n: points.length,
+            min: minutesMin ?? (gardiens ? MINUTES_FIABLES_GARDIEN : MINUTES_FIABLES),
+          })}</span>
       </figcaption>
       <ReactECharts
         option={option}

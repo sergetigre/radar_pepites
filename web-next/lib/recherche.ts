@@ -22,6 +22,11 @@ export const PIEDS = ["Right", "Left", "Both"] as const;
 export const TRIS = ["score", "valeur_asc", "valeur_desc", "age", "minutes", ...STATS] as const;
 export type Tri = (typeof TRIS)[number];
 
+// Sous ce temps de jeu, un chiffre par 90 minutes ne veut rien dire (1 but en
+// 6 minutes = 15 buts/90). Mêmes seuils que les percentiles du pipeline.
+export const MINUTES_FIABLES = 450;
+export const MINUTES_FIABLES_GARDIEN = 270;
+
 export const PAR_PAGE = 25;
 export const MAX_GRAPHIQUE = 300;
 export const MAX_EXPORT = 3000;

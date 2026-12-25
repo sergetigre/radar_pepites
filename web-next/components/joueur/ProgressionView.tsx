@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { GraphiqueProgression, type Metric, type ProgressionRow } from "@/components/charts/GraphiqueProgression";
 import { Score } from "@/components/ui/Score";
+import { LegendeTeinte, ValeurTeintee } from "@/components/ui/ValeurTeintee";
 import { formatNumber } from "@/lib/format";
+import { lireRang } from "@/lib/rangs";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
-// highlight : stats de performance, dont la meilleure valeur est en vert et la
-// moins bonne en orangé. Minutes et matchs restent neutres.
+// highlight : stats de performance, teintées selon le rang au poste. Minutes et
+// matchs restent neutres.
 type ColDef = { col: string; label: string; highlight?: boolean };
 
 const SCORE = "score_pepite_corrige";
@@ -41,12 +43,6 @@ export function ProgressionView({
       return suite.length ? suite : [SCORE];
     });
   }
-
-  const extremes = (col: string) => {
-    const vals = lignes.map((r) => r[col]).filter((v): v is number => typeof v === "number" && Number.isFinite(v));
-    const [min, max] = [Math.min(...vals), Math.max(...vals)];
-    return vals.length > 1 && min !== max ? { min, max } : null;
-  };
 
   return (
     <div>
@@ -82,6 +78,7 @@ export function ProgressionView({
           {fbrefNotice && !lignes.some((d) => d.has_fbref_data) && (
             <p className="text-text-muted mb-3">{t.progression.fbrefNotice}</p>
           )}
+          <LegendeTeinte t={t} />
           <div className="overflow-x-auto">
             <table className="tableau tabular-nums">
               <thead>
@@ -93,10 +90,15 @@ export function ProgressionView({
                     {tableCols.map((c) => {
                       const v = row[c.col];
                       if (c.col === SCORE) return <td key={c.col}><Score valeur={v as number | null} /></td>;
-                      const ext = c.highlight ? extremes(c.col) : null;
                       return (
-                        <td key={c.col} className={ext && v === ext.max ? "stat-best" : ext && v === ext.min ? "stat-worst" : ""}>
-                          {typeof v !== "number" ? (v ?? "—") : c.highlight ? formatNumber(v, 2, locale) : v.toLocaleString(locale)}
+                        <td key={c.col} className="whitespace-nowrap">
+                          {typeof v !== "number" ? (
+                            (v ?? "—")
+                          ) : c.highlight ? (
+                            <ValeurTeintee rang={lireRang(row, c.col)} t={t}>{formatNumber(v, 2, locale)}</ValeurTeintee>
+                          ) : (
+                            v.toLocaleString(locale)
+                          )}
                         </td>
                       );
                     })}

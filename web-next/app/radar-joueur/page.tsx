@@ -4,9 +4,10 @@ import { EnteteFiche, lireVue } from "@/components/joueur/EnteteFiche";
 import { PctBars } from "@/components/joueur/PctBars";
 import { ProgressionView } from "@/components/joueur/ProgressionView";
 import { SimilarPlayers } from "@/components/joueur/SimilarPlayers";
+import { StatsCles } from "@/components/joueur/StatsCles";
 import { StrengthsWeaknesses } from "@/components/joueur/StrengthsWeaknesses";
 import { TerrainSvg } from "@/components/joueur/TerrainSvg";
-import { RADAR_AXES } from "@/lib/charts-config";
+import { ALL_STATS_COMPARE, statsDuPoste } from "@/lib/charts-config";
 import { choisirSaison } from "@/lib/fiche";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
@@ -39,7 +40,12 @@ export default async function FicheJoueurPage({
   ]);
   const M = t.metrics;
   const S = t.metricsShort;
-  const axes = (RADAR_AXES[poste] ?? RADAR_AXES.CM).filter((a) => row[a as keyof typeof row] != null);
+  const cles = statsDuPoste(poste);
+  const axes = cles.filter((a) => row[a as keyof typeof row] != null);
+  const secondaires = Object.values(ALL_STATS_COMPARE).flat().flatMap((col): [string, number][] => {
+    const rang = row[col as keyof typeof row];
+    return cles.includes(col) || typeof rang !== "number" ? [] : [[M[col as keyof typeof M], rang]];
+  });
   const base = interpolate(t.fiche.percentileHint, {
     position: (t.postes.labels[poste as keyof typeof t.postes.labels] ?? poste).toLowerCase(),
     season: saison,
@@ -60,6 +66,7 @@ export default async function FicheJoueurPage({
       <div className="wrap pt-8">
         {vue === "profil" && (
           <>
+            <StatsCles row={row} stats={cles} locale={locale} t={t} />
             <div className="grid lg:grid-cols-2 gap-x-14 gap-y-8 items-start">
               <div>
                 <h2 className="titre mb-2">{t.fiche.profileTitle}</h2>
@@ -73,39 +80,15 @@ export default async function FicheJoueurPage({
               <div className="flex flex-wrap gap-8 items-start">
                 <TerrainSvg poste={poste} label={t.postes.labels[poste as keyof typeof t.postes.labels] ?? poste} />
                 <div className="flex-1 basis-[260px] min-w-0">
-                  <StrengthsWeaknesses row={row} />
+                  <StrengthsWeaknesses row={row} poste={poste} />
                 </div>
               </div>
             </div>
-            <div className="border-t border-border mt-8 pt-7 grid md:grid-cols-3 gap-x-12 gap-y-8">
-              <PctBars
-                title={t.radar.offensive}
-                metrics={{
-                  [M.pct_goals_p90]: row.pct_goals_p90,
-                  [M.pct_xg_p90]: row.pct_xg_p90,
-                  [M.pct_assists_p90]: row.pct_assists_p90,
-                  [M.pct_xag_p90]: row.pct_xag_p90,
-                  [M.pct_shots_p90]: row.pct_shots_p90,
-                }}
-              />
-              <PctBars
-                title={t.radar.passing}
-                metrics={{
-                  [M.pct_key_passes_p90]: row.pct_key_passes_p90,
-                  [M.pct_passes_pct]: row.pct_passes_pct,
-                  [M.pct_dribbles_p90]: row.pct_dribbles_p90,
-                }}
-              />
-              <PctBars
-                title={t.radar.defense}
-                metrics={{
-                  [M.pct_tackles_p90]: row.pct_tackles_p90,
-                  [M.pct_interceptions_p90]: row.pct_interceptions_p90,
-                  [M.pct_degagements_p90]: row.pct_degagements_p90,
-                  [M.pct_duels_aeriens_pct]: row.pct_duels_aeriens_pct,
-                }}
-              />
-            </div>
+            {secondaires.length > 0 && (
+              <div className="border-t border-border mt-8 pt-7">
+                <PctBars title={t.fiche.otherStats} metrics={secondaires} />
+              </div>
+            )}
           </>
         )}
 

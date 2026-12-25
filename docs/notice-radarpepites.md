@@ -54,6 +54,13 @@ saison, âge, valeur marchande, minutes, Score Pépite, taille, pied,
 nationalité et stats minimales. Les résultats s'affichent en tableau ou en
 graphique (300 joueurs au plus).
 
+- Dans les tableaux, plus le **vert** est soutenu, plus le joueur est proche du
+  meilleur à son poste cette saison. Rien sous la moitié du classement.
+- Un chiffre par 90 minutes ne veut rien dire sur un temps de jeu trop court
+  (1 but en 6 minutes = 15 buts/90). Dès qu'une stat sert à filtrer, trier ou
+  tracer le graphique, seuls comptent les joueurs à 450 minutes ou plus (270
+  pour un gardien), sauf si « Minutes min. » est rempli.
+
 - La valeur marchande est la **dernière connue**, pas celle de la saison
   choisie. Fixer un minimum ou un maximum écarte les joueurs sans valeur.
 - « Enregistrer la recherche » la garde dans le navigateur utilisé, sans
@@ -64,8 +71,10 @@ graphique (300 joueurs au plus).
 ### Fiche joueur ou gardien (`/radar-joueur`, `/radar-gk`)
 
 On y arrive en cliquant sur un nom. Trois onglets :
-- **Profil** : radar comparé à la moyenne du poste, rangs sur 100, points
-  forts et points faibles.
+- **Profil** : chiffres clés du poste, radar comparé à la moyenne du poste,
+  points forts et points faibles. Ces derniers ne portent que sur les stats
+  utiles au poste (`STATS_POSTE` dans `web-next/lib/charts-config.ts`) et la
+  rubrique disparaît quand il n'y en a aucun.
 - **Progression** : évolution saison par saison, en courbe ou en barres, avec
   le tableau détaillé.
 - **Profils similaires** (ou autres gardiens).

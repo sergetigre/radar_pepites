@@ -1,4 +1,7 @@
+import { ValeurTeintee } from "@/components/ui/ValeurTeintee";
 import { formatNumber } from "@/lib/format";
+import { lireRang } from "@/lib/rangs";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 export type LigneValeur = { label: string; col: string; type?: "entier" | "neutre" };
 
@@ -10,12 +13,14 @@ export function TableauValeurs({
   titre,
   meilleur,
   locale,
+  t,
 }: {
   lignes: LigneValeur[];
   joueurs: { nom: string; row: Record<string, unknown> }[];
   titre: string;
   meilleur: string;
   locale: string;
+  t: Dictionary;
 }) {
   return (
     <div className="overflow-x-auto">
@@ -44,7 +49,9 @@ export function TableauValeurs({
                   return (
                     <td key={i} className={gagne ? "stat-best" : ""}>
                       {gagne && <span title={meilleur} aria-label={meilleur}>★ </span>}
-                      {n === null ? "—" : type ? n.toLocaleString(locale) : formatNumber(n, 2, locale)}
+                      <ValeurTeintee rang={lireRang(joueurs[i].row, col)} t={t}>
+                        {n === null ? "—" : type ? n.toLocaleString(locale) : formatNumber(n, 2, locale)}
+                      </ValeurTeintee>
                     </td>
                   );
                 })}

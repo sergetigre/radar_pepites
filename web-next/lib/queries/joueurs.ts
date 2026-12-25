@@ -305,6 +305,8 @@ export async function getProgressionJoueur(joueurId: number): Promise<Progressio
       f.buts_p90, f.xg_p90, f.passes_dec_p90, f.xag_p90,
       f.tirs_cadres_p90, f.key_passes_p90,
       f.dribbles_p90, f.tackles_p90, f.interceptions_p90,
+      f.pct_goals_p90, f.pct_xg_p90, f.pct_assists_p90, f.pct_xag_p90, f.pct_key_passes_p90,
+      f.pct_dribbles_p90, f.pct_tackles_p90, f.pct_interceptions_p90,
       f.score_pepite_corrige, f.rating,
       j.nom_complet, j.nom_court
     FROM public.fact_saison f

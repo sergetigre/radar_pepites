@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
 import { RadarJoueurs } from "@/components/charts/RadarJoueurs";
 import { EnteteFiche, lireVue } from "@/components/joueur/EnteteFiche";
-import { PctBars } from "@/components/joueur/PctBars";
 import { ProgressionView } from "@/components/joueur/ProgressionView";
 import { SimilarPlayers } from "@/components/joueur/SimilarPlayers";
+import { StatsCles } from "@/components/joueur/StatsCles";
 import { StrengthsWeaknesses } from "@/components/joueur/StrengthsWeaknesses";
-import { RADAR_AXES } from "@/lib/charts-config";
+import { statsDuPoste } from "@/lib/charts-config";
 import { choisirSaison } from "@/lib/fiche";
 import { DEFAULT_AGE_MAX, DEFAULT_MIN_MIN } from "@/lib/filters";
 import { getLocale } from "@/lib/i18n/getLocale";
@@ -38,7 +38,7 @@ export default async function FicheGardienPage({
       : [];
   const M = t.metrics;
   const S = t.metricsShort;
-  const axes = RADAR_AXES.GK.filter((a) => row[a as keyof typeof row] != null);
+  const axes = statsDuPoste("GK").filter((a) => row[a as keyof typeof row] != null);
 
   return (
     <>
@@ -54,29 +54,24 @@ export default async function FicheGardienPage({
       />
       <div className="wrap pt-8">
         {vue === "profil" && (
-          <div className="grid lg:grid-cols-2 gap-x-14 gap-y-8 items-start">
-            <div>
-              <h2 className="titre mb-2">{t.fiche.profileTitle}</h2>
-              <p className="text-text-muted mb-5">
-                {interpolate(t.fiche.percentileHint, { position: t.postes.labels.GK.toLowerCase(), season: saison })}
-              </p>
-              <PctBars
-                metrics={{
-                  [M.pct_saves_p90]: row.pct_saves_p90,
-                  [M.pct_goals_prevented]: row.pct_goals_prevented,
-                  [M.pct_save_pct]: row.pct_save_pct,
-                  [M.pct_clean_sheets_pct]: row.pct_clean_sheets_pct,
-                  [M.pct_long_balls_pct]: row.pct_long_balls_pct,
-                }}
-              />
-              {!row.has_fbref_data && <p className="text-text-muted mt-4">{t.radar.fbrefNotice}</p>}
-              {/* Avec 3 axes ou moins, un radar n'apprend rien de plus que les barres */}
-              {axes.length >= 4 && (
-                <RadarJoueurs axes={axes} labels={M} joueurs={[{ nom: row.nom_court || row.nom_complet, row }]} />
-              )}
+          <>
+            <StatsCles row={row} stats={statsDuPoste("GK")} locale={locale} t={t} />
+            <div className="grid lg:grid-cols-2 gap-x-14 gap-y-8 items-start">
+              <div>
+                <h2 className="titre mb-2">{t.fiche.profileTitle}</h2>
+                <p className="text-text-muted mb-5">
+                  {interpolate(t.fiche.percentileHint, { position: t.postes.labels.GK.toLowerCase(), season: saison })}
+                </p>
+                {axes.length === 0 && <p>{t.common.insufficientData}</p>}
+                {!row.has_fbref_data && <p className="text-text-muted">{t.radar.fbrefNotice}</p>}
+                {/* Avec 3 axes ou moins, un radar n'apprend rien de plus que les chiffres clés */}
+                {axes.length >= 4 && (
+                  <RadarJoueurs axes={axes} labels={M} joueurs={[{ nom: row.nom_court || row.nom_complet, row }]} />
+                )}
+              </div>
+              <StrengthsWeaknesses row={row} poste="GK" />
             </div>
-            <StrengthsWeaknesses row={row} />
-          </div>
+          </>
         )}
 
         {vue === "progression" && (

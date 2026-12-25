@@ -1,5 +1,7 @@
 import { query } from "@/lib/db";
-import { PAR_PAGE, type Recherche, type Stat } from "@/lib/recherche";
+import {
+  MINUTES_FIABLES, MINUTES_FIABLES_GARDIEN, PAR_PAGE, STATS, type Recherche, type Stat,
+} from "@/lib/recherche";
 
 export type ResultatRecherche = {
   joueur_id: number;
@@ -25,6 +27,9 @@ export type ResultatRecherche = {
 // Un seuil posé sur une donnée absente écarte le joueur (on ne peut pas
 // affirmer qu'il remplit le critère). SQL statique : seules les valeurs
 // viennent de l'URL, toujours en paramètres.
+// Dès qu'une stat sert à filtrer, trier ou placer un point, les joueurs au
+// temps de jeu trop court sont écartés (ou classés après les autres pour un
+// tri), sauf si l'utilisateur a fixé lui-même un minimum de minutes.
 // `limite` : la page affiche PAR_PAGE lignes, le graphique et l'export plus.
 export async function rechercherJoueurs(
   r: Recherche,
@@ -32,6 +37,9 @@ export async function rechercherJoueurs(
 ): Promise<ResultatRecherche[]> {
   if (r.ligues.length === 0 || r.postes.length === 0) return [];
   if (r.nationalites !== null && r.nationalites.length === 0) return [];
+  const auto = r.minutesMin === null;
+  const ecarterPeuJoue = auto && (r.vue === "graphique" || Object.keys(r.stats).length > 0);
+  const peuJoueALaFin = auto && (STATS as readonly string[]).includes(r.tri);
   const rows = await query`
     SELECT
       f.joueur_id, j.nom_complet AS joueur, f.equipes, e.team_id_ss, j.player_id_ss,
@@ -42,6 +50,9 @@ export async function rechercherJoueurs(
       f.buts_p90, f.xg_p90, f.passes_dec_p90, f.xag_p90, f.key_passes_p90,
       f.dribbles_p90, f.tackles_p90, f.interceptions_p90, f.passes_pct,
       f.saves_p90, f.goals_prevented,
+      f.pct_goals_p90, f.pct_xg_p90, f.pct_assists_p90, f.pct_xag_p90, f.pct_key_passes_p90,
+      f.pct_dribbles_p90, f.pct_tackles_p90, f.pct_interceptions_p90, f.pct_passes_pct,
+      f.pct_saves_p90, f.pct_goals_prevented,
       COUNT(*) OVER ()::int AS total
     FROM public.fact_saison f
     JOIN public.dim_joueurs j ON j.joueur_id = f.joueur_id
@@ -55,6 +66,8 @@ export async function rechercherJoueurs(
       AND (${r.ageMax}::int IS NULL OR f.age <= ${r.ageMax}::int)
       AND (${r.tailleMin}::int IS NULL OR j.taille_cm >= ${r.tailleMin}::int)
       AND (${r.minutesMin}::int IS NULL OR f.minutes >= ${r.minutesMin}::int)
+      AND (NOT ${ecarterPeuJoue}::boolean OR f.minutes >=
+        CASE WHEN f.poste_id = 'GK' THEN ${MINUTES_FIABLES_GARDIEN}::int ELSE ${MINUTES_FIABLES}::int END)
       AND (${r.scoreMin}::float8 IS NULL OR f.score_pepite_corrige >= ${r.scoreMin}::float8)
       AND (${r.valeurMin}::bigint IS NULL OR j.valeur_marchande >= ${r.valeurMin}::bigint)
       AND (${r.valeurMax}::bigint IS NULL OR j.valeur_marchande <= ${r.valeurMax}::bigint)
@@ -70,6 +83,8 @@ export async function rechercherJoueurs(
       AND (${r.stats.saves_p90 ?? null}::float8 IS NULL OR f.saves_p90 >= ${r.stats.saves_p90 ?? null}::float8)
       AND (${r.stats.goals_prevented ?? null}::float8 IS NULL OR f.goals_prevented >= ${r.stats.goals_prevented ?? null}::float8)
     ORDER BY
+      ${peuJoueALaFin}::boolean AND f.minutes <
+        CASE WHEN f.poste_id = 'GK' THEN ${MINUTES_FIABLES_GARDIEN}::int ELSE ${MINUTES_FIABLES}::int END,
       CASE ${r.tri}::text
         WHEN 'score' THEN f.score_pepite_corrige
         WHEN 'valeur_asc' THEN -j.valeur_marchande

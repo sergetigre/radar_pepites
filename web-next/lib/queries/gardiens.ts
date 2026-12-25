@@ -98,6 +98,7 @@ export async function getProgressionGk(joueurId: number): Promise<ProgressionGkR
       f.saison_id, s.saison_courte,
       f.minutes, f.matchs_joues,
       f.saves_p90, f.goals_prevented, f.save_pct, f.clean_sheets_pct,
+      f.pct_saves_p90, f.pct_goals_prevented, f.pct_save_pct, f.pct_clean_sheets_pct,
       f.rating, f.has_fbref_data, f.score_pepite_corrige,
       j.nom_complet, j.nom_court
     FROM public.fact_saison f
