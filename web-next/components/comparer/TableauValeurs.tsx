@@ -1,0 +1,58 @@
+import { formatNumber } from "@/lib/format";
+
+export type LigneValeur = { label: string; col: string; type?: "entier" | "neutre" };
+
+// Valeurs réelles. La meilleure est en gras et suivie d'une étoile, sauf pour
+// les lignes "neutre" (minutes, matchs) : jouer plus n'est pas être meilleur.
+export function TableauValeurs({
+  lignes,
+  joueurs,
+  titre,
+  meilleur,
+  locale,
+}: {
+  lignes: LigneValeur[];
+  joueurs: { nom: string; row: Record<string, unknown> }[];
+  titre: string;
+  meilleur: string;
+  locale: string;
+}) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="tableau tabular-nums">
+        <thead>
+          <tr>
+            <th scope="col">{titre}</th>
+            {joueurs.map((j, i) => <th scope="col" key={i}>{j.nom}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {lignes.map(({ label, col, type }) => {
+            // Comparés tels qu'affichés : deux 0,31 à l'écran sont à égalité.
+            const nombres = joueurs.map(({ row }) => {
+              const v = row[col];
+              return typeof v === "number" && Number.isFinite(v) ? Number(v.toFixed(type ? 0 : 2)) : null;
+            });
+            const connus = nombres.filter((n): n is number => n !== null);
+            const max = Math.max(...connus);
+            const comparable = !type && connus.length === joueurs.length && connus.some((n) => n !== max);
+            return (
+              <tr key={col}>
+                <th scope="row" className="font-semibold">{label}</th>
+                {nombres.map((n, i) => {
+                  const gagne = comparable && n === max;
+                  return (
+                    <td key={i} className={gagne ? "stat-best" : ""}>
+                      {gagne && <span title={meilleur} aria-label={meilleur}>★ </span>}
+                      {n === null ? "—" : type ? n.toLocaleString(locale) : formatNumber(n, 2, locale)}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

@@ -13,27 +13,31 @@ export type ChartColors = {
   cardBg: string;
   faint: string;
   faintArea: string;
+  // Couleurs des joueurs dans l'ordre : fiche ou joueur A, B puis C.
+  joueurs: [string, string, string];
 };
 
 export const CHART_COLORS: Record<Theme, ChartColors> = {
   dark: {
-    text: "#FFFFFF",
-    textMuted: "#8A8A8A",
-    grid: "#1A1A1A",
-    tooltipBg: "#111111",
-    tooltipBorder: "#1A1A1A",
-    cardBg: "#111111",
-    faint: "rgba(255,255,255,0.15)",
+    text: "#EEF5F0",
+    textMuted: "#A3B8AD",
+    grid: "#2A3D33",
+    tooltipBg: "#13221B",
+    tooltipBorder: "#4F665A",
+    cardBg: "transparent",
+    faint: "rgba(255,255,255,0.35)",
     faintArea: "rgba(255,255,255,0.02)",
+    joueurs: ["#4CC38A", "#F0935C", "#8FB4F5"],
   },
   light: {
-    text: "#15171A",
-    textMuted: "#6B7280",
-    grid: "#E3E3E5",
+    text: "#10201A",
+    textMuted: "#4B5D54",
+    grid: "#CBD8D0",
     tooltipBg: "#FFFFFF",
-    tooltipBorder: "#E3E3E5",
-    cardBg: "#F5F5F6",
-    faint: "rgba(0,0,0,0.15)",
-    faintArea: "rgba(0,0,0,0.03)",
+    tooltipBorder: "#D5DDD6",
+    cardBg: "transparent",
+    faint: "rgba(16,32,26,0.4)",
+    faintArea: "rgba(16,32,26,0.03)",
+    joueurs: ["#157A50", "#B04C17", "#3457A8"],
   },
 };

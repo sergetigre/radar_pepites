@@ -1,62 +1,72 @@
 @import "tailwindcss";
 
-/* Palette RadarPépites — portée telle quelle depuis web/utils/styles.py.
-   Thème sombre par défaut (fidèle à l'origine Streamlit, qui n'avait pas de
-   bascule). Variante "light" ajoutée ensuite, pilotée par l'attribut
-   data-theme sur <html> (cf. ThemeProvider) — mêmes noms de variables
-   réassignés plus bas, donc tous les composants/classes Tailwind qui
-   utilisent bg-bg/text-text/border-border/etc. suivent automatiquement. */
+/* Palette RadarPépites : vert terrain, jaune pour le Score Pépite.
+   Thème clair par défaut, variante sombre pilotée par l'attribut data-theme
+   sur <html> (cf. ThemeProvider) : mêmes noms de variables réassignés, donc
+   toutes les classes Tailwind (bg-bg, text-text, border-border...) suivent.
+   Copie JS pour les graphiques : lib/theme/chartColors.ts. */
 @theme {
-  --color-primary: #2dad7e;
-  --color-primary-light: #5dcba0;
-  --color-primary-dark: #1a8a5a;
+  --color-primary: #157a50;
+  --color-primary-light: #0e4a33;
+  --color-on-primary: #ffffff;
 
-  --color-bg: #0a0a0a;
-  --color-sidebar: #0d0d0d;
-  --color-card: #111111;
-  --color-border: #1a1a1a;
+  /* Bandeaux verts en haut des pages : identiques dans l'esprit des deux
+     thèmes, toujours avec du texte clair dessus. */
+  --color-header: #0a3525;
+  --color-hero: #0e4a33;
+  --color-hero-line: #7fae97;
+  --color-hero-muted: #dcebe2;
 
-  --color-text: #ffffff;
-  --color-text-muted: #8a8a8a;
-  --color-text-nav: #dadada;
+  /* Réservé au Score Pépite, à l'onglet actif et à l'action principale. */
+  --color-accent: #ffd23f;
+  --color-on-accent: #10201a;
 
-  --color-danger: #e05252;
-  --color-warning: #e0b452;
+  --color-bg: #f3f6f1;
+  --color-card: #ffffff;
+  --color-border: #d5ddd6;
+  --color-field: #9aaba1;
+  --color-track: #dbe5de;
 
-  --color-stat-worst: #e08a8a;
-  --color-strength-bg: #0f5436;
-  --color-weakness-bg: #3d1a1a;
+  --color-text: #10201a;
+  --color-text-muted: #4b5d54;
+  --color-text-nav: #25382f;
 
-  /* Survol/sélection discrets sur bg-card ou bg-bg — blanc translucide en
-     sombre, noir translucide en clair (cf. override plus bas), pour que
-     .hover\:bg-overlay reste visible dans les deux thèmes. */
-  --color-overlay: rgba(255, 255, 255, 0.06);
+  --color-danger: #b23a2e;
+  --color-warning: #8a5a10;
+  --color-versus: #b04c17;
 
-  --font-sans: var(--font-montserrat), Arial, Helvetica, sans-serif;
+  --color-stat-worst: #a34412;
+  --color-overlay: rgba(16, 32, 26, 0.06);
+
+  --font-sans: var(--font-barlow), Arial, Helvetica, sans-serif;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
 }
 
-:root[data-theme="light"] {
-  --color-primary: #1f9d6c;
-  --color-primary-light: #2dad7e;
-  --color-primary-dark: #157a52;
+:root[data-theme="dark"] {
+  --color-primary: #4cc38a;
+  --color-primary-light: #7ddcae;
+  --color-on-primary: #07130d;
 
-  --color-bg: #ffffff;
-  --color-sidebar: #fafafa;
-  --color-card: #f5f5f6;
-  --color-border: #e3e3e5;
+  --color-header: #071e15;
+  --color-hero: #0c3a29;
+  --color-hero-line: #5f8f79;
 
-  --color-text: #15171a;
-  --color-text-muted: #6b7280;
-  --color-text-nav: #333740;
+  --color-bg: #0b1511;
+  --color-card: #13221b;
+  --color-border: #2a3d33;
+  --color-field: #4f665a;
+  --color-track: #2a3d33;
 
-  --color-danger: #c6433f;
-  --color-warning: #a8701a;
+  --color-text: #eef5f0;
+  --color-text-muted: #a3b8ad;
+  --color-text-nav: #d3e0d8;
 
-  --color-stat-worst: #b8463f;
-  --color-strength-bg: #e3f5ec;
-  --color-weakness-bg: #fbeaea;
+  --color-danger: #f08a7d;
+  --color-warning: #e8bd62;
+  --color-versus: #f0935c;
 
-  --color-overlay: rgba(0, 0, 0, 0.05);
+  --color-stat-worst: #f0a37a;
+  --color-overlay: rgba(255, 255, 255, 0.07);
 }
 
 body {
@@ -93,121 +103,197 @@ body {
   transform: rotate(0deg);
 }
 
-/* Composants portés 1:1 depuis web/utils/styles.py — classes réutilisées
-   telles quelles sur plusieurs pages (Tableau de bord, Championnats, ...),
-   d'où leur centralisation ici plutôt qu'en utilitaires Tailwind ad hoc. */
-
-.card {
-  background: var(--color-card);
-  border-radius: 12px;
-  padding: 16px;
-  border: 1px solid var(--color-border);
-  margin-bottom: 12px;
+/* ── Mise en page ─────────────────────────────────────── */
+.wrap {
+  width: 100%;
+  max-width: 1288px;
+  margin-inline: auto;
+  padding-inline: 16px;
 }
-.card-accent {
-  border-left: 3px solid var(--color-primary);
+@media (min-width: 768px) {
+  .wrap {
+    padding-inline: 24px;
+  }
 }
-.card:hover {
-  border-color: var(--color-primary);
-  transition: border-color 0.2s;
+.hero {
+  background: var(--color-hero);
+  color: #ffffff;
 }
-
-a.player-card-link {
-  text-decoration: none;
-  display: block;
-}
-.player-mini-card {
-  cursor: pointer;
-  transition: border-color 0.2s, transform 0.15s;
-}
-.player-mini-card:hover {
-  border-color: var(--color-primary);
-  transform: translateY(-2px);
-}
-.player-mini-card .pmc-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.titre-page {
+  font-family: var(--font-display);
   font-weight: 700;
+  font-size: clamp(2.1rem, 5vw, 3rem);
+  line-height: 1;
+}
+.titre {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.9rem;
+  line-height: 1.05;
+}
+.sous-titre {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+/* ── Contrôles ────────────────────────────────────────── */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+:root[data-theme="light"] main :focus-visible {
+  outline-color: var(--color-primary);
+}
+:root[data-theme="light"] main .hero :focus-visible {
+  outline-color: var(--color-accent);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-accent {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.btn-hero {
+  border-color: var(--color-hero-line);
+  color: #ffffff;
+}
+.btn-hero:hover {
+  background: var(--color-header);
+}
+.btn-contour {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.puce {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 6px;
+  border: 1px solid var(--color-field);
+  background: var(--color-card);
   color: var(--color-text);
   font-size: 0.95rem;
-  margin-bottom: 8px;
+  font-weight: 600;
+  cursor: pointer;
 }
-.player-mini-card .pmc-league {
-  font-size: 0.65rem;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 1px;
+.puce:hover {
+  border-color: var(--color-primary);
 }
-.player-mini-card .pmc-details {
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-  margin: 4px 0 10px 0;
-}
-
-.score-badge-sm {
-  display: inline-block;
+.puce[aria-pressed="true"],
+.puce[aria-current="true"] {
   background: var(--color-primary);
-  color: #000000;
-  font-weight: 700;
-  font-size: 0.85rem;
-  padding: 3px 10px;
-  border-radius: 6px;
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
-
-.kpi-container {
-  background: var(--color-card);
-  border-radius: 10px;
-  padding: 12px;
-  border: 1px solid var(--color-border);
-}
-
-/* ── Header joueur (Radar Joueur/GK) ─────────────────── */
-.player-header {
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  padding: 24px;
-  margin-bottom: 24px;
-}
-.player-name {
-  font-size: 1.8rem;
-  font-weight: 800;
+.critere {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  background: var(--color-track);
   color: var(--color-text);
-  margin: 0 0 4px 0;
+  font-size: 0.95rem;
+  font-weight: 600;
 }
-.player-photo {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--color-border);
-  border: 2px solid var(--color-border);
-  flex-shrink: 0;
+.champ {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-field);
+  border-radius: 6px;
+  background: var(--color-card);
+  color: var(--color-text);
+  font-size: 1rem;
 }
-.club-logo {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-  display: block;
+.champ::placeholder {
+  color: var(--color-text-muted);
 }
-/* Classe distincte de .club-logo pour les logos de ligue (même taille,
-   mais certains — ex. Ligue 1 — sont en noir et ont besoin d'un filtre
-   CSS pour rester visibles sur le thème sombre, cf. ligueLogoInvert()
-   dans lib/media.ts, appliqué au cas par cas plutôt qu'un fond clair
-   généralisé à tous les logos). */
+.champ-hero {
+  background: var(--color-header);
+  border-color: var(--color-hero-line);
+  color: #ffffff;
+}
+
+/* ── Tableaux ─────────────────────────────────────────── */
+.tableau {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--color-card);
+  border-radius: 8px;
+}
+.tableau th,
+.tableau td {
+  padding: 11px 10px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: right;
+}
+.tableau th:first-child,
+.tableau td:first-child,
+.tableau .gauche {
+  text-align: left;
+}
+.tableau thead th {
+  border-bottom: 2px solid var(--color-text);
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.tableau tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* ── Score Pépite ─────────────────────────────────────── */
+.score {
+  display: inline-block;
+  min-width: 38px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Images ───────────────────────────────────────────── */
+.club-logo,
 .ligue-logo {
   width: 18px;
   height: 18px;
   object-fit: contain;
-  display: block;
+  display: inline-block;
   flex-shrink: 0;
 }
 /* Logos de ligue en noir (ex. Ligue 1, cf. ligueLogoInvert() dans
-   lib/media.ts) : inversés en blanc UNIQUEMENT en thème sombre — en thème
-   clair le logo noir d'origine est déjà parfaitement visible sur fond
-   blanc, l'inverser le rendrait blanc-sur-blanc (invisible). */
-:root[data-theme="dark"] .ligue-logo-invert {
+   lib/media.ts) : inversés en blanc sur fond foncé uniquement. */
+:root[data-theme="dark"] .ligue-logo-invert,
+.hero .ligue-logo-invert {
   filter: brightness(0) invert(1);
 }
 .flag-icon {
@@ -215,148 +301,16 @@ a.player-card-link {
   height: 13px;
   object-fit: cover;
   border-radius: 2px;
-  margin-right: 5px;
+  margin-right: 6px;
+  display: inline-block;
   vertical-align: middle;
 }
-.player-badge {
-  display: inline-flex;
-  align-items: center;
-  background: var(--color-border);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 13%, transparent);
-  color: var(--color-text);
-  font-size: 0.8rem;
-  padding: 4px 10px;
-  border-radius: 6px;
-  margin: 3px 3px 3px 0;
-}
 
-.score-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
-  color: #000000;
-  font-weight: 800;
-  font-size: 1.3rem;
-  line-height: 1;
-  white-space: nowrap;
-  min-width: 64px;
-  height: 64px;
-  padding: 0 10px;
-  border-radius: 12px;
-}
-
-.stat-counter {
-  display: inline-block;
-  background: color-mix(in srgb, var(--color-primary) 13%, transparent);
-  border: 1px solid var(--color-primary);
-  color: var(--color-primary);
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 2px 10px;
-  border-radius: 20px;
-  margin-left: 8px;
-}
-.stat-counter.full {
-  background: var(--color-primary);
-  color: #000000;
-}
-
-/* ── Détail par saison (Progression) : meilleure/pire valeur ─────────── */
+/* ── Progression : meilleure / pire valeur ────────────── */
 .stat-best {
   color: var(--color-primary);
   font-weight: 700;
 }
 .stat-worst {
   color: var(--color-stat-worst);
-}
-
-/* ── Profils similaires ───────────────────────────────── */
-.similar-card {
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 12px 14px;
-  margin-bottom: 8px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-a.similar-card-link {
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-  transition: border-color 0.2s, transform 0.15s;
-}
-a.similar-card-link:hover {
-  border-color: var(--color-primary);
-  transform: translateY(-1px);
-}
-.similar-pct {
-  color: var(--color-primary);
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-/* ── Points forts / axes d'amélioration ──────────────── */
-.strength-item {
-  background: var(--color-strength-bg);
-  border-left: 3px solid var(--color-primary);
-  border-radius: 0 8px 8px 0;
-  padding: 8px 12px;
-  margin: 5px 0;
-  font-size: 0.85rem;
-  color: var(--color-text);
-}
-.weakness-item {
-  background: var(--color-weakness-bg);
-  border-left: 3px solid var(--color-danger);
-  border-radius: 0 8px 8px 0;
-  padding: 8px 12px;
-  margin: 5px 0;
-  font-size: 0.85rem;
-  color: var(--color-text);
-}
-
-/* ── Barre percentile ─────────────────────────────────── */
-.pct-bar-container {
-  margin: 6px 0;
-}
-.pct-bar-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-  margin-bottom: 3px;
-}
-.pct-bar-label span:last-child {
-  color: var(--color-text);
-  font-weight: 600;
-}
-.pct-bar-track {
-  height: 6px;
-  background: var(--color-border);
-  border-radius: 3px;
-  overflow: hidden;
-}
-.pct-bar-fill {
-  height: 100%;
-  border-radius: 3px;
-  transition: width 0.3s ease;
-}
-
-/* ── Terrain SVG ──────────────────────────────────────── */
-.pitch-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-/* ── Ligne de classement (Championnats, Top 5 par catégorie) ───────── */
-.bar-row {
-  display: flex;
-  align-items: center;
-  column-gap: 12px;
-  row-gap: 4px;
-  padding: 8px 4px;
 }

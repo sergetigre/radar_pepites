@@ -64,41 +64,34 @@ export async function searchGk(nom: string): Promise<GkSearchResult[]> {
   return rows as GkSearchResult[];
 }
 
-export type UniqueSearchResult = { joueur_id: number; joueur: string };
+export type JoueurTrouve = {
+  joueur_id: number;
+  joueur: string;
+  equipe: string;
+  poste_id: string;
+};
 
-// Portage de web/utils/db.py::search_joueurs_unique() — un résultat par
-// joueur (toutes saisons confondues), utilisé par Progression où on choisit
-// un joueur, pas une saison précise. Mêmes écarts assumés (unaccent +
-// est_u23 = TRUE) que searchJoueurs() ci-dessus.
-export async function searchJoueursUnique(nom: string): Promise<UniqueSearchResult[]> {
+// Recherche de l'en-tête : un résultat par joueur U23, gardiens compris, par
+// nom de joueur ou de club. Le nom passe avant le club, puis le score.
+export async function chercherPartout(terme: string): Promise<JoueurTrouve[]> {
+  const motif = `%${terme.replace(/[\\%_]/g, "\\$&")}%`;
   const rows = await query`
-    SELECT joueur_id, joueur FROM (
-      SELECT DISTINCT ON (joueur_id) joueur_id, joueur, saison_id
-      FROM gold.vue_score_pepite_ranking
-      WHERE est_u23 = TRUE
-        AND unaccent(LOWER(joueur)) LIKE unaccent(LOWER(${"%" + nom + "%"}))
-      ORDER BY joueur_id, saison_id DESC
-    ) t
-    ORDER BY joueur
-    LIMIT 30
-  `;
-  return rows as UniqueSearchResult[];
-}
-
-// Portage de web/utils/db.py::search_gk_unique() — équivalent gardien.
-export async function searchGkUnique(nom: string): Promise<UniqueSearchResult[]> {
-  const rows = await query`
-    SELECT joueur_id, joueur FROM (
+    SELECT joueur_id, joueur, equipe, poste_id FROM (
       SELECT DISTINCT ON (f.joueur_id)
-        f.joueur_id, j.nom_complet as joueur, f.saison_id
+        f.joueur_id, j.nom_complet AS joueur, f.equipes AS equipe, f.poste_id,
+        -- meilleur score toutes saisons : celui de la saison en cours manque
+        -- tant que le joueur a trop peu joué
+        MAX(f.score_pepite_corrige) OVER (PARTITION BY f.joueur_id) AS score,
+        unaccent(LOWER(j.nom_complet)) LIKE unaccent(LOWER(${motif}::text)) AS par_nom,
+        unaccent(LOWER(f.equipes)) LIKE unaccent(LOWER(${motif}::text)) AS par_club
       FROM public.fact_saison f
-      JOIN public.dim_joueurs j ON f.joueur_id = j.joueur_id
-      WHERE f.poste_id = 'GK' AND f.est_u23 = TRUE
-        AND unaccent(LOWER(j.nom_complet)) LIKE unaccent(LOWER(${"%" + nom + "%"}))
+      JOIN public.dim_joueurs j ON j.joueur_id = f.joueur_id
+      WHERE f.est_u23
       ORDER BY f.joueur_id, f.saison_id DESC
     ) t
-    ORDER BY joueur
-    LIMIT 30
+    WHERE par_nom OR par_club
+    ORDER BY par_nom DESC, score DESC NULLS LAST, joueur
+    LIMIT 12
   `;
-  return rows as UniqueSearchResult[];
+  return rows as JoueurTrouve[];
 }

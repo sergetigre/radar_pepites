@@ -3,9 +3,10 @@
 // mélangeait auparavant 1, 2 et 3 décimales selon les pages/colonnes).
 // Les percentiles (PctBars) restent des entiers par design (comme
 // Streamlit `{val:.0f}`), donc hors du champ de ce helper.
-export function formatNumber(v: number | null | undefined, decimals = 2): string {
+export function formatNumber(v: number | null | undefined, decimals = 2, locale = "en"): string {
   if (v == null || !Number.isFinite(v)) return "—";
-  return v.toFixed(decimals);
+  const texte = v.toFixed(decimals);
+  return locale === "en" ? texte : texte.replace(".", ",");
 }
 
 // Équivalent côté client de unaccent() + LOWER() utilisé dans les requêtes

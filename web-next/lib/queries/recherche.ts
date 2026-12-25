@@ -25,7 +25,11 @@ export type ResultatRecherche = {
 // Un seuil posé sur une donnée absente écarte le joueur (on ne peut pas
 // affirmer qu'il remplit le critère). SQL statique : seules les valeurs
 // viennent de l'URL, toujours en paramètres.
-export async function rechercherJoueurs(r: Recherche): Promise<ResultatRecherche[]> {
+// `limite` : la page affiche PAR_PAGE lignes, le graphique et l'export plus.
+export async function rechercherJoueurs(
+  r: Recherche,
+  limite = PAR_PAGE
+): Promise<ResultatRecherche[]> {
   if (r.ligues.length === 0 || r.postes.length === 0) return [];
   if (r.nationalites !== null && r.nationalites.length === 0) return [];
   const rows = await query`
@@ -85,7 +89,7 @@ export async function rechercherJoueurs(r: Recherche): Promise<ResultatRecherche
         WHEN 'goals_prevented' THEN f.goals_prevented
       END DESC NULLS LAST,
       f.score_pepite_corrige DESC NULLS LAST, f.joueur_id
-    LIMIT ${PAR_PAGE} OFFSET ${(r.page - 1) * PAR_PAGE}
+    LIMIT ${limite} OFFSET ${(r.page - 1) * PAR_PAGE}
   `;
   return rows as ResultatRecherche[];
 }

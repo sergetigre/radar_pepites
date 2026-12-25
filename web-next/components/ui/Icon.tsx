@@ -2,7 +2,7 @@
 export function Icon({
   name,
   size = 20,
-  color = "#2DAD7E",
+  color = "currentColor",
   className,
 }: {
   name: string;
@@ -12,6 +12,7 @@ export function Icon({
 }) {
   return (
     <span
+      aria-hidden
       className={`material-icons-outlined align-middle${className ? ` ${className}` : ""}`}
       style={{ fontSize: size, color, lineHeight: 1 }}
     >

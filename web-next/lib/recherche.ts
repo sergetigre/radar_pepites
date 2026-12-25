@@ -16,17 +16,20 @@ export type Stat = (typeof STATS)[number];
 
 // MF et DF : joueurs dont la source ne donne pas le poste précis (115 U23 en
 // 2025-2026). Sans eux ici, la recherche ne les trouverait jamais.
-export const POSTES_RECHERCHE = [...ALL_POSTES, "MF", "DF", "GK"];
+// DM absent : le pipeline classe tous les milieux défensifs en CM.
+export const POSTES_CHAMP = [...ALL_POSTES.filter((p) => p !== "DM"), "MF", "DF"];
 export const PIEDS = ["Right", "Left", "Both"] as const;
 export const TRIS = ["score", "valeur_asc", "valeur_desc", "age", "minutes", ...STATS] as const;
 export type Tri = (typeof TRIS)[number];
 
 export const PAR_PAGE = 25;
+export const MAX_GRAPHIQUE = 300;
+export const MAX_EXPORT = 3000;
 
 export type Recherche = {
   saison: string;
   ligues: string[];
-  postes: string[];
+  postes: string[]; // par défaut tous les joueurs de champ ; gardiens : ["GK"]
   nationalites: string[] | null; // null = toutes, y compris inconnue
   pied: string | null;
   ageMin: number | null;
@@ -38,6 +41,7 @@ export type Recherche = {
   valeurMax: number | null; // euros ; exclut les joueurs sans valeur connue
   stats: Partial<Record<Stat, number>>;
   tri: Tri;
+  vue: "tableau" | "graphique";
   page: number;
 };
 
@@ -69,7 +73,7 @@ export function lireRecherche(params: Params, ligueIds: string[], saisons: strin
   return {
     saison: saison && saisons.includes(saison) ? saison : (saisons[0] ?? ""),
     ligues: parseList(getParam(params, "ligues"), ligueIds),
-    postes: parseList(getParam(params, "postes"), POSTES_RECHERCHE),
+    postes: parseList(getParam(params, "postes"), POSTES_CHAMP),
     nationalites: nat === undefined ? null : parseList(nat, []),
     pied: PIEDS.find((p) => p === pied) ?? null,
     ageMin: entier(params, "age_min"),
@@ -81,6 +85,7 @@ export function lireRecherche(params: Params, ligueIds: string[], saisons: strin
     valeurMax: entier(params, "valeur_max"),
     stats,
     tri: TRIS.find((x) => x === tri) ?? "score",
+    vue: getParam(params, "vue") === "graphique" ? "graphique" : "tableau",
     page: Math.min(Math.max(entier(params, "page") ?? 1, 1), 10_000),
   };
 }
@@ -122,4 +127,25 @@ export function supprimerRecherche(
   const liste = listerRecherches(stockage).filter((r) => r.nom !== nom);
   stockage.setItem(CLE_STOCKAGE, JSON.stringify(liste));
   return liste;
+}
+
+// L'enregistrement et la liste sont dans deux composants distincts : cet
+// évènement les accorde (l'évènement "storage" ne prévient que les AUTRES
+// onglets).
+const EVENEMENT = "radarpepites:recherches";
+export const signalerChangement = () => window.dispatchEvent(new Event(EVENEMENT));
+export function abonnerChangement(rappel: () => void): () => void {
+  window.addEventListener(EVENEMENT, rappel);
+  window.addEventListener("storage", rappel);
+  return () => {
+    window.removeEventListener(EVENEMENT, rappel);
+    window.removeEventListener("storage", rappel);
+  };
+}
+export function lireRecherchesBrutes(): string {
+  try {
+    return window.localStorage.getItem(CLE_STOCKAGE) ?? "";
+  } catch {
+    return ""; // stockage bloqué par le navigateur
+  }
 }

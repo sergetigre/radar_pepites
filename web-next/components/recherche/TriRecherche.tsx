@@ -8,7 +8,7 @@ export function TriRecherche({ url, tri }: { url: string; tri: Tri }) {
   const router = useRouter();
   const tr = useI18n().t.recherche;
   return (
-    <label className="flex items-center gap-2 text-xs text-text-muted">
+    <label className="flex items-center gap-2 font-semibold whitespace-nowrap">
       {tr.sortBy}
       <select
         value={tri}
@@ -18,7 +18,7 @@ export function TriRecherche({ url, tri }: { url: string; tri: Tri }) {
           p.delete("page");
           router.push(`/recherche?${p}`, { scroll: false });
         }}
-        className="bg-card border border-border rounded-lg px-2 py-1.5 text-sm text-text"
+        className="champ !w-auto font-normal"
       >
         <option value="score">{tr.sortScore}</option>
         <option value="valeur_asc">{tr.sortValueAsc}</option>

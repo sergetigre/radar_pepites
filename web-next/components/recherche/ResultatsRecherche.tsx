@@ -1,6 +1,10 @@
 import Link from "next/link";
+import { NuageRecherche } from "@/components/charts/NuageRecherche";
 import { TriRecherche } from "@/components/recherche/TriRecherche";
 import { SafeImg } from "@/components/ui/SafeImg";
+import { Score } from "@/components/ui/Score";
+import type { Critere } from "@/lib/criteres";
+import { lienFiche } from "@/lib/fiche";
 import { formatNumber, formatValeur } from "@/lib/format";
 import { flagImageUrl, ligueLogoInvert, ligueLogoUrl, teamLogoUrl } from "@/lib/media";
 import type { ResultatRecherche } from "@/lib/queries/recherche";
@@ -13,12 +17,14 @@ const STATS_GARDIEN_PAR_DEFAUT: Stat[] = ["saves_p90", "goals_prevented"];
 export function ResultatsRecherche({
   resultats,
   recherche,
+  criteres,
   url,
   locale,
   t,
 }: {
   resultats: ResultatRecherche[];
   recherche: Recherche;
+  criteres: Critere[];
   url: string;
   locale: string;
   t: Dictionary;
@@ -27,20 +33,18 @@ export function ResultatsRecherche({
   const total = resultats[0]?.total ?? 0;
   const pages = Math.ceil(total / PAR_PAGE);
 
-  if (total === 0) return <p className="text-text-muted text-sm">{tr.noResults}</p>;
-
   // Colonnes : les stats filtrées ou triées, sinon quelques repères.
   const choisies = STATS.filter((s) => recherche.stats[s] !== undefined || recherche.tri === s);
   const gardiens = recherche.postes.every((p) => p === "GK");
   const colonnes = choisies.length ? choisies : gardiens ? STATS_GARDIEN_PAR_DEFAUT : STATS_PAR_DEFAUT;
 
-  const lienPage = (page: number) => {
+  const lienAvec = (modif: (p: URLSearchParams) => void) => {
     const p = new URLSearchParams(url);
-    p.set("page", String(page));
-    return `/recherche?${p}`;
+    p.delete("page");
+    modif(p);
+    return p.size ? `/recherche?${p}` : "/recherche";
   };
-  const lienFiche = (r: ResultatRecherche) =>
-    `/${r.poste_id === "GK" ? "radar-gk" : "radar-joueur"}?joueur_id=${r.joueur_id}&saison=${recherche.saison}`;
+  const lienPage = (page: number) => lienAvec((p) => p.set("page", String(page)));
   const poste = (r: ResultatRecherche) =>
     t.postes.labels[r.poste_id as keyof typeof t.postes.labels] ?? r.poste_id;
   const dateValeur = (r: ResultatRecherche) =>
@@ -48,95 +52,140 @@ export function ResultatsRecherche({
       ? interpolate(tr.valueDate, { date: new Date(r.valeur_maj).toLocaleDateString(locale, { timeZone: "UTC" }) })
       : undefined;
 
+  const lignes = resultats.slice(0, PAR_PAGE);
+  const graphique = recherche.vue === "graphique";
+
   return (
-    <section>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <h2 className="text-[1.05rem] font-bold">
-          {interpolate(tr.results, { n: total.toLocaleString(locale) })}
-        </h2>
-        <TriRecherche url={url} tri={recherche.tri} />
-      </div>
+    <section aria-label={tr.resultsLabel} className="min-w-0">
+      {criteres.length > 0 && (
+        <ul className="flex flex-wrap gap-2 mb-4">
+          {criteres.map((c) => (
+            <li key={c.cles[0]}>
+              <Link
+                href={lienAvec((p) => c.cles.forEach((k) => p.delete(k)))}
+                scroll={false}
+                aria-label={interpolate(tr.remove, { name: c.texte })}
+                className="critere hover:text-primary"
+              >
+                {c.texte} <span aria-hidden>×</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
 
-      {/* Ordinateur : tableau */}
-      <div className="hidden md:block overflow-x-auto">
-        <table className="w-full text-sm border-collapse">
-          <thead>
-            <tr className="border-b border-border text-text-muted text-left">
-              {[tr.player, tr.position].map((c) => (
-                <th key={c} className="py-2 pr-4 font-semibold">{c}</th>
-              ))}
-              {[tr.age, tr.sortMinutes, ...colonnes.map((s) => tr.statLabels[s]), tr.marketValue, "Score ★"].map((c) => (
-                <th key={c} className="py-2 pl-3 font-semibold text-right">{c}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {resultats.map((r) => (
-              <tr key={r.joueur_id} className="border-b border-border/50 hover:bg-overlay">
-                <td className="py-2 pr-4">
-                  <Link href={lienFiche(r)} className="font-semibold hover:text-primary flex items-center">
-                    <SafeImg src={flagImageUrl(r.nationalite_principale)} className="flag-icon" />
-                    {r.joueur}
-                  </Link>
-                  <span className="flex items-center gap-1 text-xs text-text-muted mt-0.5">
-                    <SafeImg src={teamLogoUrl(r.team_id_ss)} className="club-logo" />
-                    {r.equipes} ·{" "}
-                    <SafeImg
-                      src={ligueLogoUrl(r.ligue_id)}
-                      className={`ligue-logo${ligueLogoInvert(r.ligue_id) ? " ligue-logo-invert" : ""}`}
-                    />
-                    {r.ligue}
-                  </span>
-                </td>
-                <td className="py-2 pr-4 text-text-nav">{poste(r)}</td>
-                <td className="py-2 pl-3 text-right tabular-nums">{r.age}</td>
-                <td className="py-2 pl-3 text-right tabular-nums">{r.minutes.toLocaleString(locale)}</td>
-                {colonnes.map((s) => (
-                  <td key={s} className="py-2 pl-3 text-right tabular-nums">{formatNumber(r[s])}</td>
+      {total === 0 ? (
+        <p className="text-lg">{tr.noResults}</p>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex gap-2" role="group" aria-label={tr.display}>
+              <Link href={lienAvec((p) => p.delete("vue"))} scroll={false} className="puce" aria-current={!graphique}>
+                {tr.table}
+              </Link>
+              <Link href={lienAvec((p) => p.set("vue", "graphique"))} scroll={false} className="puce" aria-current={graphique}>
+                {tr.chart}
+              </Link>
+            </div>
+            <TriRecherche url={url} tri={recherche.tri} />
+          </div>
+
+          {graphique ? (
+            <NuageRecherche joueurs={resultats} saison={recherche.saison} gardiens={gardiens} />
+          ) : (
+            <>
+              {/* Ordinateur : tableau */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="tableau">
+                  <thead>
+                    <tr>
+                      <th scope="col">{tr.player}</th>
+                      <th scope="col" className="gauche">{tr.position}</th>
+                      {[tr.age, tr.sortMinutes, ...colonnes.map((s) => tr.statLabels[s]), tr.marketValue, "Score"].map((c) => (
+                        <th scope="col" key={c}>{c}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lignes.map((r) => (
+                      <tr key={r.joueur_id} className="hover:bg-overlay">
+                        <td>
+                          <Link href={lienFiche(r, recherche.saison)} className="font-bold text-[1.05rem] hover:underline">
+                            <SafeImg src={flagImageUrl(r.nationalite_principale)} className="flag-icon" />
+                            {r.joueur}
+                          </Link>
+                          <span className="flex items-center gap-1.5 text-[0.92rem] text-text-muted">
+                            <SafeImg src={teamLogoUrl(r.team_id_ss)} className="club-logo" />
+                            {r.equipes} ·{" "}
+                            <SafeImg
+                              src={ligueLogoUrl(r.ligue_id)}
+                              className={`ligue-logo${ligueLogoInvert(r.ligue_id) ? " ligue-logo-invert" : ""}`}
+                            />
+                            {r.ligue}
+                          </span>
+                        </td>
+                        <td className="gauche">{poste(r)}</td>
+                        <td className="tabular-nums">{r.age}</td>
+                        <td className="tabular-nums whitespace-nowrap">{r.minutes.toLocaleString(locale)}</td>
+                        {colonnes.map((s) => (
+                          <td key={s} className="tabular-nums">{formatNumber(r[s], 2, locale)}</td>
+                        ))}
+                        <td className="tabular-nums whitespace-nowrap font-semibold" title={dateValeur(r)}>
+                          {formatValeur(r.valeur_marchande, locale)}
+                        </td>
+                        <td><Score valeur={r.score} decimales={1} locale={locale} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile : une carte par joueur, le tableau ne tiendrait pas */}
+              <ul className="md:hidden flex flex-col gap-2">
+                {lignes.map((r) => (
+                  <li key={r.joueur_id}>
+                    <Link href={lienFiche(r, recherche.saison)} className="block bg-card rounded-lg px-3.5 py-3">
+                      <span className="flex items-start justify-between gap-3">
+                        <span className="min-w-0">
+                          <b className="block text-[1.05rem]">{r.joueur}</b>
+                          <span className="block text-[0.95rem] text-text-muted">{r.equipes}</span>
+                          <span className="block text-[0.95rem] text-text-muted">{poste(r)}, {r.age} {t.common.years}</span>
+                        </span>
+                        <span className="text-right shrink-0">
+                          <Score valeur={r.score} />
+                          <span className="block font-bold text-[0.95rem] mt-1">{formatValeur(r.valeur_marchande, locale)}</span>
+                        </span>
+                      </span>
+                      <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted mt-2">
+                        {colonnes.map((s) => (
+                          <span key={s}>
+                            {tr.statLabels[s]} <b className="text-text tabular-nums">{formatNumber(r[s], 2, locale)}</b>
+                          </span>
+                        ))}
+                      </span>
+                    </Link>
+                  </li>
                 ))}
-                <td className="py-2 pl-3 text-right tabular-nums whitespace-nowrap" title={dateValeur(r)}>
-                  {formatValeur(r.valeur_marchande, locale)}
-                </td>
-                <td className="py-2 pl-3 text-right">
-                  {r.score == null ? "—" : <span className="score-badge-sm">{formatNumber(r.score, 1)}</span>}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+              </ul>
 
-      {/* Mobile : une carte par joueur, le tableau ne tiendrait pas */}
-      <div className="md:hidden">
-        {resultats.map((r) => (
-          <Link key={r.joueur_id} href={lienFiche(r)} className="card block">
-            <span className="flex items-start justify-between gap-3">
-              <span>
-                <span className="font-bold">{r.joueur}</span>
-                <span className="block text-xs text-text-muted mt-0.5">{r.equipes} · {r.ligue}</span>
-              </span>
-              {r.score != null && <span className="score-badge-sm shrink-0">{formatNumber(r.score, 1)}</span>}
-            </span>
-            <span className="block text-xs text-text-nav mt-2">
-              {poste(r)} · {r.age} {t.common.years} · {formatValeur(r.valeur_marchande, locale)}
-            </span>
-            <span className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted mt-2">
-              {colonnes.map((s) => (
-                <span key={s}>
-                  {tr.statLabels[s]} <b className="text-text tabular-nums">{formatNumber(r[s])}</b>
-                </span>
-              ))}
-            </span>
-          </Link>
-        ))}
-      </div>
-
-      {pages > 1 && (
-        <nav className="flex items-center justify-center gap-4 text-sm mt-5">
-          {recherche.page > 1 && <Link href={lienPage(recherche.page - 1)} className="text-primary">← {tr.prev}</Link>}
-          <span className="text-text-muted text-xs">{interpolate(tr.page, { page: recherche.page, pages })}</span>
-          {recherche.page < pages && <Link href={lienPage(recherche.page + 1)} className="text-primary">{tr.next} →</Link>}
-        </nav>
+              {pages > 1 && (
+                <nav aria-label={tr.pages} className="flex items-center justify-between gap-4 mt-5">
+                  {recherche.page > 1 ? (
+                    <Link href={lienPage(recherche.page - 1)} className="btn btn-contour">{tr.prev}</Link>
+                  ) : (
+                    <span />
+                  )}
+                  <span className="text-text-muted">{interpolate(tr.page, { page: recherche.page, pages })}</span>
+                  {recherche.page < pages ? (
+                    <Link href={lienPage(recherche.page + 1)} className="btn btn-contour">{tr.next}</Link>
+                  ) : (
+                    <span />
+                  )}
+                </nav>
+              )}
+            </>
+          )}
+        </>
       )}
     </section>
   );

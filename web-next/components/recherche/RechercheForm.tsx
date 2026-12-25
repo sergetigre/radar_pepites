@@ -6,10 +6,9 @@ import { Icon } from "@/components/ui/Icon";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import type { Ligue } from "@/lib/constants/postes";
 import type { Nationalite } from "@/lib/queries/referentiels";
-import { POSTES_RECHERCHE, STATS } from "@/lib/recherche";
+import { POSTES_CHAMP, STATS_GARDIEN, STATS_JOUEUR } from "@/lib/recherche";
 
-const CHAMP = "w-full bg-bg border border-border rounded-lg px-2.5 py-1.5 text-sm text-text";
-const LIBELLE = "block text-[0.75rem] font-semibold text-text-nav mb-1";
+const LIBELLE = "block font-semibold mb-1.5";
 
 // Saisie en millions, URL en euros.
 const enMillions = (euros: string | null) => (euros && Number(euros) ? String(Number(euros) / 1e6) : "");
@@ -20,16 +19,7 @@ const enEuros = (millions: string) => {
 
 function Puce({ actif, onClick, children }: { actif: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      aria-pressed={actif}
-      onClick={onClick}
-      className={`text-xs rounded-lg border px-2.5 py-1.5 transition-colors ${
-        actif
-          ? "bg-primary border-primary text-black font-semibold"
-          : "border-border text-text-nav hover:border-primary"
-      }`}
-    >
+    <button type="button" aria-pressed={actif} onClick={onClick} className="puce">
       {children}
     </button>
   );
@@ -63,7 +53,8 @@ export function RechercheForm({
   });
   const listeInitiale = (cle: string) =>
     (new URLSearchParams(url).get(cle) ?? "").split(",").filter((v) => v && v !== "__none__");
-  const [postes, setPostes] = useState(() => listeInitiale("postes"));
+  const [postes, setPostes] = useState(() => listeInitiale("postes").filter((p) => p !== "GK"));
+  const [gardiens, setGardiens] = useState(() => listeInitiale("postes").includes("GK"));
   const [selLigues, setSelLigues] = useState(() => listeInitiale("ligues"));
   const [nats, setNats] = useState(() => listeInitiale("nat"));
 
@@ -83,83 +74,97 @@ export function RechercheForm({
       ...champs,
       valeur_min: enEuros(champs.valeur_min ?? ""),
       valeur_max: enEuros(champs.valeur_max ?? ""),
-      postes: postes.join(","),
+      postes: gardiens ? "GK" : postes.join(","),
       ligues: selLigues.join(","),
       nat: nats.join(","),
       page: "",
     };
+    // Un seuil de buts n'a pas de sens pour un gardien, et inversement.
+    for (const s of gardiens ? STATS_JOUEUR : STATS_GARDIEN) valeurs[s] = "";
     for (const [cle, v] of Object.entries(valeurs)) if (v.trim()) p.set(cle, v.trim());
     router.push(`/recherche?${p}`, { scroll: false });
   }
 
-  const nombre = { type: "text", inputMode: "decimal", autoComplete: "off", className: CHAMP } as const;
-  const statsActives = STATS.filter((s) => champs[s]).length;
+  const nombre = { type: "text", inputMode: "decimal", autoComplete: "off", className: "champ" } as const;
+  const stats = gardiens ? STATS_GARDIEN : STATS_JOUEUR;
+  const statsActives = stats.filter((s) => champs[s]).length;
 
   return (
-    <form onSubmit={soumettre} className="bg-card border border-border rounded-xl p-4 md:p-5 mb-6">
-      <fieldset className="mb-4">
-        <legend className={LIBELLE}>
-          {tr.position} <span className="font-normal text-text-muted">· {tr.allPositions}</span>
-        </legend>
-        <div className="flex flex-wrap gap-1.5">
-          {POSTES_RECHERCHE.filter((p) => p !== "DM").map((p) => (
-            <Puce key={p} actif={postes.includes(p)} onClick={() => setPostes((l) => basculer(l, p))}>
-              {t.postes.labels[p as keyof typeof t.postes.labels] ?? p}
-            </Puce>
-          ))}
+    <form onSubmit={soumettre} className="flex flex-col gap-5">
+      <fieldset>
+        <legend className={LIBELLE}>{tr.lookingFor}</legend>
+        <div className="flex flex-wrap gap-2">
+          <Puce actif={!gardiens} onClick={() => setGardiens(false)}>{tr.fieldPlayers}</Puce>
+          <Puce actif={gardiens} onClick={() => setGardiens(true)}>{tr.goalkeepers}</Puce>
         </div>
       </fieldset>
 
-      <fieldset className="mb-4">
-        <legend className={LIBELLE}>
-          {tr.leagues} <span className="font-normal text-text-muted">· {tr.allLeagues}</span>
-        </legend>
-        <div className="flex flex-wrap gap-1.5">
-          {ligues.map((l) => (
-            <Puce
-              key={l.ligue_id}
-              actif={selLigues.includes(l.ligue_id)}
-              onClick={() => setSelLigues((s) => basculer(s, l.ligue_id))}
-            >
-              {l.nom_complet}
-            </Puce>
-          ))}
-        </div>
-      </fieldset>
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-3 mb-1">
-        <div>
-          <label htmlFor="r-saison" className={LIBELLE}>{t.common.season}</label>
-          <select {...lier("saison")} className={CHAMP}>
-            {saisons.map((s) => (
-              <option key={s}>{s}</option>
+      {!gardiens && (
+        <fieldset>
+          <legend className={LIBELLE}>{tr.position}</legend>
+          <div className="flex flex-wrap gap-2">
+            {POSTES_CHAMP.map((p) => (
+              <Puce key={p} actif={postes.includes(p)} onClick={() => setPostes((l) => basculer(l, p))}>
+                {t.postes.labels[p as keyof typeof t.postes.labels] ?? p}
+              </Puce>
             ))}
-          </select>
+          </div>
+        </fieldset>
+      )}
+
+      <div>
+        <label htmlFor="r-saison" className={LIBELLE}>{t.common.season}</label>
+        <select {...lier("saison")} className="champ">
+          {saisons.map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+      </div>
+
+      <Multi
+        id="r-ligue"
+        libelle={tr.leagues}
+        ajouter={tr.addLeague}
+        retirer={(name) => tf(tr.remove, { name })}
+        options={ligues.map((l) => ({ id: l.ligue_id, nom: l.nom_complet }))}
+        choisis={selLigues}
+        changer={setSelLigues}
+      />
+      <Multi
+        id="r-nat"
+        libelle={tr.nationality}
+        ajouter={tr.addCountry}
+        retirer={(name) => tf(tr.remove, { name })}
+        options={nationalites.map((n) => ({ id: n.nationalite_id, nom: n.nom_fr }))}
+        choisis={nats}
+        changer={setNats}
+      />
+
+      <div>
+        <label htmlFor="r-valeur_min" className={LIBELLE}>{tr.value}</label>
+        <div className="flex items-center gap-2 text-text-muted">
+          <input {...lier("valeur_min")} {...nombre} placeholder="0" aria-label={`${tr.value} ${tr.from}`} />
+          {tr.to}
+          <input {...lier("valeur_max")} {...nombre} placeholder="10" aria-label={`${tr.value} ${tr.to}`} />
         </div>
+        <p className="text-sm text-text-muted mt-1.5">{tr.valueHint}</p>
+      </div>
+      <div>
+        <label htmlFor="r-age_min" className={LIBELLE}>{tr.age}</label>
+        <div className="flex items-center gap-2 text-text-muted">
+          <input {...lier("age_min")} {...nombre} placeholder="15" aria-label={`${tr.age} ${tr.from}`} />
+          {tr.to}
+          <input {...lier("age_max")} {...nombre} placeholder="23" aria-label={`${tr.age} ${tr.to}`} />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-5 items-end">
         <div>
-          <label htmlFor="r-age_min" className={LIBELLE}>{tr.age}</label>
-          <div className="flex items-center gap-1.5 text-xs text-text-muted">
-            <input {...lier("age_min")} {...nombre} placeholder="15" aria-label={`${tr.age} ${tr.from}`} />
-            {tr.to}
-            <input {...lier("age_max")} {...nombre} placeholder="23" aria-label={`${tr.age} ${tr.to}`} />
-          </div>
-        </div>
-        <div className="col-span-2">
-          <label htmlFor="r-valeur_min" className={LIBELLE}>{tr.value}</label>
-          <div className="flex items-center gap-1.5 text-xs text-text-muted">
-            <input {...lier("valeur_min")} {...nombre} placeholder="0" aria-label={`${tr.value} ${tr.from}`} />
-            {tr.to}
-            <input {...lier("valeur_max")} {...nombre} placeholder="10" aria-label={`${tr.value} ${tr.to}`} />
-          </div>
-          <p className="text-[0.7rem] text-text-muted mt-1">{tr.valueHint}</p>
+          <label htmlFor="r-min_min" className={LIBELLE}>{tr.minutes}</label>
+          <input {...lier("min_min")} {...nombre} placeholder="900" />
         </div>
         <div>
           <label htmlFor="r-score_min" className={LIBELLE}>{tr.score}</label>
           <input {...lier("score_min")} {...nombre} placeholder="60" />
-        </div>
-        <div>
-          <label htmlFor="r-min_min" className={LIBELLE}>{tr.minutes}</label>
-          <input {...lier("min_min")} {...nombre} placeholder="900" />
         </div>
         <div>
           <label htmlFor="r-taille_min" className={LIBELLE}>{tr.height}</label>
@@ -167,56 +172,23 @@ export function RechercheForm({
         </div>
         <div>
           <label htmlFor="r-pied" className={LIBELLE}>{tr.foot}</label>
-          <select {...lier("pied")} className={CHAMP}>
+          <select {...lier("pied")} className="champ">
             <option value="">{tr.anyFoot}</option>
             <option value="Right">{tr.footRight}</option>
             <option value="Left">{tr.footLeft}</option>
             <option value="Both">{tr.footBoth}</option>
           </select>
         </div>
-        <div className="col-span-2 md:col-span-4">
-          <label htmlFor="r-nat" className={LIBELLE}>{tr.nationality}</label>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <select
-              id="r-nat"
-              value=""
-              onChange={(e) => setNats((l) => [...l, e.target.value])}
-              className={`${CHAMP} max-w-[220px]`}
-            >
-              <option value="">{tr.addCountry}</option>
-              {nationalites
-                .filter((n) => !nats.includes(n.nationalite_id))
-                .map((n) => (
-                  <option key={n.nationalite_id} value={n.nationalite_id}>{n.nom_fr}</option>
-                ))}
-            </select>
-            {nats.map((id) => {
-              const nom = nationalites.find((n) => n.nationalite_id === id)?.nom_fr ?? id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-label={tf(tr.remove, { name: nom })}
-                  onClick={() => setNats((l) => l.filter((x) => x !== id))}
-                  className="text-xs rounded-lg bg-primary text-black font-semibold px-2.5 py-1.5"
-                >
-                  {nom} ✕
-                </button>
-              );
-            })}
-          </div>
-        </div>
       </div>
 
-      <details className="filters-details mt-4 border-t border-border pt-3" open={statsActives > 0}>
-        <summary className="flex items-center gap-1 text-[0.8rem] font-semibold text-text-nav cursor-pointer">
-          <span className="material-icons-outlined text-[18px] chevron" aria-hidden>expand_more</span>
+      <details open={statsActives > 0} className="border-t border-border pt-4">
+        <summary className="font-semibold cursor-pointer min-h-[32px]">
           {tr.stats}
-          {statsActives > 0 && <span className="stat-counter">{statsActives}</span>}
+          {statsActives > 0 && ` (${statsActives})`}
         </summary>
-        <p className="text-[0.7rem] text-text-muted mt-2 mb-3">{tr.statsHint}</p>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-3">
-          {STATS.map((s) => (
+        <p className="text-sm text-text-muted mt-1 mb-3">{tr.statsHint}</p>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 items-end">
+          {stats.map((s) => (
             <div key={s}>
               <label htmlFor={`r-${s}`} className={LIBELLE}>{tr.statLabels[s]}</label>
               <input {...lier(s)} {...nombre} />
@@ -225,12 +197,9 @@ export function RechercheForm({
         </div>
       </details>
 
-      <div className="flex gap-2 mt-5">
-        <button
-          type="submit"
-          className="flex items-center gap-1.5 bg-primary text-black font-bold text-sm rounded-lg px-5 py-2 hover:bg-primary-light transition-colors"
-        >
-          <Icon name="search" size={18} color="#000" />
+      <div className="flex gap-2">
+        <button type="submit" className="btn btn-primary flex-1">
+          <Icon name="search" size={20} />
           {tr.search}
         </button>
         <button
@@ -239,15 +208,66 @@ export function RechercheForm({
             // Sans changement d'URL, `key` ne remonte pas le formulaire
             setChamps({ saison: saisons[0] ?? "" });
             setPostes([]);
+            setGardiens(false);
             setSelLigues([]);
             setNats([]);
             router.push("/recherche", { scroll: false });
           }}
-          className="text-sm text-text-muted rounded-lg px-3 py-2 hover:text-text"
+          className="btn text-text-muted hover:text-text"
         >
           {tr.reset}
         </button>
       </div>
     </form>
+  );
+}
+
+function Multi({
+  id,
+  libelle,
+  ajouter,
+  retirer,
+  options,
+  choisis,
+  changer,
+}: {
+  id: string;
+  libelle: string;
+  ajouter: string;
+  retirer: (nom: string) => string;
+  options: { id: string; nom: string }[];
+  choisis: string[];
+  changer: (liste: string[]) => void;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className={LIBELLE}>{libelle}</label>
+      <select id={id} value="" onChange={(e) => changer([...choisis, e.target.value])} className="champ">
+        <option value="">{ajouter}</option>
+        {options
+          .filter((o) => !choisis.includes(o.id))
+          .map((o) => (
+            <option key={o.id} value={o.id}>{o.nom}</option>
+          ))}
+      </select>
+      {choisis.length > 0 && (
+        <div className="flex flex-wrap gap-2 mt-2">
+          {choisis.map((c) => {
+            const nom = options.find((o) => o.id === c)?.nom ?? c;
+            return (
+              <button
+                key={c}
+                type="button"
+                aria-label={retirer(nom)}
+                onClick={() => changer(choisis.filter((x) => x !== c))}
+                className="critere cursor-pointer"
+              >
+                {nom} <span aria-hidden>×</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

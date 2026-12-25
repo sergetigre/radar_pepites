@@ -126,6 +126,7 @@ export type JoueurFiche = {
   poste_detail: string | null;
   pied_dominant: string | null;
   taille_cm: number | null;
+  valeur_marchande: number | null;
   player_id_ss: number | null;
   equipe: string;
   team_id_ss: number | null;
@@ -160,7 +161,7 @@ export async function getJoueurFiche(joueurId: number, saison: string): Promise<
       f.rating, f.has_fbref_data, f.has_sofascore_data,
       j.nom_complet, j.nom_court, j.date_naissance,
       j.nationalite_principale, j.poste_principal, j.poste_detail,
-      j.pied_dominant, j.taille_cm, j.player_id_ss,
+      j.pied_dominant, j.taille_cm, j.valeur_marchande, j.player_id_ss,
       f.equipes as equipe, e.team_id_ss,
       l.nom_complet as ligue, l.nom_court as ligue_court, l.couleur_hex,
       s.saison_courte
@@ -188,6 +189,8 @@ type SimilarityRow = {
   ligue: string;
   ligue_id: string;
   team_id_ss: number | null;
+  score: number | null;
+  valeur_marchande: number | null;
 } & Record<(typeof SIMILARITY_COLS)[number], number | null>;
 
 export type SimilarPlayer = {
@@ -197,6 +200,8 @@ export type SimilarPlayer = {
   ligue: string;
   ligue_id: string;
   team_id_ss: number | null;
+  score: number | null;
+  valeur_marchande: number | null;
   similarite: number;
 };
 
@@ -229,6 +234,7 @@ export async function getProfilsSimilaires(
       f.joueur_id, j.nom_complet as joueur,
       e.nom_complet as equipe, l.nom_complet as ligue,
       f.ligue_id, e.team_id_ss,
+      f.score_pepite_corrige AS score, j.valeur_marchande,
       f.pct_goals_p90, f.pct_xg_p90,
       f.pct_assists_p90, f.pct_xag_p90,
       f.pct_shots_p90, f.pct_key_passes_p90,
@@ -258,6 +264,8 @@ export async function getProfilsSimilaires(
       ligue: r.ligue,
       ligue_id: r.ligue_id,
       team_id_ss: r.team_id_ss,
+      score: r.score,
+      valeur_marchande: r.valeur_marchande,
       similarite: cosineSim(targetVec, vec(r)),
     }))
     .sort((a, b) => b.similarite - a.similarite)
@@ -306,4 +314,74 @@ export async function getProgressionJoueur(joueurId: number): Promise<Progressio
     ORDER BY f.saison_id ASC
   `;
   return rows as ProgressionJoueurRow[];
+}
+
+// Place du joueur parmi les U23 de son poste, sur la même saison (450 min).
+export async function getRangPoste(joueurId: number, saison: string): Promise<number | null> {
+  const rows = await query`
+    SELECT rang::int AS rang FROM (
+      SELECT f.joueur_id, RANK() OVER (ORDER BY f.score_pepite_corrige DESC) AS rang
+      FROM public.fact_saison f
+      WHERE f.est_u23 AND f.saison_id = ${saison} AND f.minutes >= 450
+        AND f.score_pepite_corrige IS NOT NULL
+        AND f.poste_id = (
+          SELECT poste_id FROM public.fact_saison
+          WHERE joueur_id = ${joueurId} AND saison_id = ${saison} LIMIT 1
+        )
+    ) t
+    WHERE joueur_id = ${joueurId}
+  `;
+  return (rows[0] as { rang: number } | undefined)?.rang ?? null;
+}
+
+export type ProgresRow = {
+  joueur_id: number;
+  joueur: string;
+  equipe: string;
+  age: number;
+  poste_id: string;
+  saisons: string[];
+  scores: number[];
+};
+
+// Plus fortes hausses du Score Pépite sur la saison choisie et les deux
+// précédentes. Chaque saison compte seulement si le temps de jeu y est assez
+// long : sinon un score de début de carrière fausserait la hausse.
+export async function getEnProgression(
+  saison: string,
+  ligues: string[],
+  nationalites: string[] | null,
+  ageMax: number,
+  minMin: number,
+  n = 3
+): Promise<ProgresRow[]> {
+  const rows = await query`
+    WITH fenetre AS (
+      SELECT saison_id FROM public.dim_saisons
+      WHERE saison_id <= ${saison} ORDER BY saison_id DESC LIMIT 3
+    ), suivi AS (
+      SELECT f.joueur_id,
+             ARRAY_AGG(s.saison_courte ORDER BY f.saison_id) AS saisons,
+             ARRAY_AGG(f.score_pepite_corrige::float8 ORDER BY f.saison_id) AS scores,
+             MAX(f.saison_id) AS derniere
+      FROM public.fact_saison f
+      JOIN fenetre USING (saison_id)
+      JOIN public.dim_saisons s ON s.saison_id = f.saison_id
+      WHERE f.minutes >= ${minMin} AND f.score_pepite_corrige IS NOT NULL
+      GROUP BY f.joueur_id
+      HAVING COUNT(*) >= 2
+    )
+    SELECT v.joueur_id, j.nom_complet AS joueur, f.equipes AS equipe, f.age, f.poste_id,
+           v.saisons, v.scores
+    FROM suivi v
+    JOIN public.fact_saison f ON f.joueur_id = v.joueur_id AND f.saison_id = v.derniere
+    JOIN public.dim_joueurs j ON j.joueur_id = v.joueur_id
+    WHERE v.derniere = ${saison} AND f.est_u23 AND f.age <= ${ageMax}
+      AND f.ligue_id = ANY(${ligues}::text[])
+      AND (${nationalites}::text[] IS NULL OR j.nationalite_principale = ANY(${nationalites}::text[]))
+      AND v.scores[ARRAY_LENGTH(v.scores, 1)] > v.scores[1]
+    ORDER BY v.scores[ARRAY_LENGTH(v.scores, 1)] - v.scores[1] DESC, v.joueur_id
+    LIMIT ${n}
+  `;
+  return rows as ProgresRow[];
 }

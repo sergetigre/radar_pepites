@@ -1,27 +1,20 @@
 "use client";
 
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { LOCALES, LOCALE_LABELS } from "@/lib/i18n/locales";
+import { LOCALES, LOCALE_LABELS, type Locale } from "@/lib/i18n/locales";
 
 export function LanguageSwitcher() {
-  const { locale, setLocale } = useI18n();
+  const { locale, setLocale, t } = useI18n();
   return (
-    <div className="flex gap-1" role="group" aria-label="Langue">
+    <select
+      value={locale}
+      onChange={(e) => setLocale(e.target.value as Locale)}
+      aria-label={t.nav.language}
+      className="champ-hero border rounded-md min-h-[44px] px-2 font-semibold"
+    >
       {LOCALES.map((l) => (
-        <button
-          key={l}
-          type="button"
-          onClick={() => setLocale(l)}
-          aria-pressed={locale === l}
-          className={`flex-1 text-[0.7rem] font-bold rounded-md py-1 transition-colors ${
-            locale === l
-              ? "bg-primary text-black"
-              : "bg-overlay text-text-muted hover:text-text-nav"
-          }`}
-        >
-          {LOCALE_LABELS[l]}
-        </button>
+        <option key={l} value={l}>{LOCALE_LABELS[l]}</option>
       ))}
-    </div>
+    </select>
   );
 }

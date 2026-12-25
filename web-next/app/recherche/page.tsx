@@ -1,12 +1,12 @@
-import { getLigues, getNationalites, getSaisons } from "@/lib/queries/referentiels";
-import { rechercherJoueurs } from "@/lib/queries/recherche";
-import { lireRecherche } from "@/lib/recherche";
-import { RechercheForm } from "@/components/recherche/RechercheForm";
-import { RecherchesEnregistrees } from "@/components/recherche/RecherchesEnregistrees";
+import { ActionsRecherche } from "@/components/recherche/ActionsRecherche";
+import { PanneauCriteres } from "@/components/recherche/PanneauCriteres";
 import { ResultatsRecherche } from "@/components/recherche/ResultatsRecherche";
-import { Icon } from "@/components/ui/Icon";
+import { criteresActifs } from "@/lib/criteres";
 import { getLocale } from "@/lib/i18n/getLocale";
-import { getDictionary } from "@/lib/i18n/dictionaries";
+import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
+import { rechercherJoueurs } from "@/lib/queries/recherche";
+import { getLigues, getNationalites, getSaisons } from "@/lib/queries/referentiels";
+import { lireRecherche, MAX_GRAPHIQUE, PAR_PAGE } from "@/lib/recherche";
 
 // Recherche recruteur. Tous les critères sont dans l'URL (lib/recherche.ts) :
 // la page est donc partageable, et le bouton Précédent du navigateur marche.
@@ -24,7 +24,12 @@ export default async function RecherchePage({
   ]);
   const t = getDictionary(locale);
   const recherche = lireRecherche(sp, ligues.map((l) => l.ligue_id), saisons);
-  const resultats = await rechercherJoueurs(recherche);
+  const graphique = recherche.vue === "graphique";
+  const resultats = await rechercherJoueurs(
+    graphique ? { ...recherche, page: 1 } : recherche,
+    graphique ? MAX_GRAPHIQUE : PAR_PAGE
+  );
+  const total = resultats[0]?.total ?? 0;
 
   const params = new URLSearchParams();
   for (const [cle, v] of Object.entries(sp)) {
@@ -32,26 +37,43 @@ export default async function RecherchePage({
     if (valeur) params.set(cle, valeur);
   }
   const url = params.toString();
+  const criteres = criteresActifs(recherche, params, ligues, nationalites, t, locale);
 
   return (
-    <div>
-      <h1 className="text-[1.8rem] font-extrabold mb-1 flex items-center gap-2">
-        <Icon name="person_search" size={28} />
-        {t.recherche.title}
-      </h1>
-      <p className="text-text-muted text-sm mb-5">{t.recherche.subtitle}</p>
-
-      <RecherchesEnregistrees url={url} />
-      {/* key : le formulaire repart de l'URL à chaque navigation */}
-      <RechercheForm
-        key={url}
-        url={url}
-        saison={recherche.saison}
-        saisons={saisons}
-        ligues={ligues}
-        nationalites={nationalites}
-      />
-      <ResultatsRecherche resultats={resultats} recherche={recherche} url={url} locale={locale} t={t} />
-    </div>
+    <>
+      <section className="hero">
+        <div className="wrap py-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div>
+            <h1 className="titre-page">
+              {interpolate(total === 1 ? t.recherche.matchesOne : t.recherche.matches, { n: total.toLocaleString(locale) })}
+            </h1>
+            <p className="text-hero-muted text-lg mt-1.5">
+              {interpolate(t.recherche.scope, { season: recherche.saison })}
+            </p>
+          </div>
+          <ActionsRecherche url={url} vide={total === 0} />
+        </div>
+      </section>
+      <div className="wrap pt-6 grid lg:grid-cols-[300px_minmax(0,1fr)] gap-x-10 gap-y-6 items-start">
+        {/* key : le formulaire repart de l'URL à chaque navigation */}
+        <PanneauCriteres
+          key={url}
+          url={url}
+          saison={recherche.saison}
+          saisons={saisons}
+          ligues={ligues}
+          nationalites={nationalites}
+          nbCriteres={criteres.length}
+        />
+        <ResultatsRecherche
+          resultats={resultats}
+          recherche={recherche}
+          criteres={criteres}
+          url={url}
+          locale={locale}
+          t={t}
+        />
+      </div>
+    </>
   );
 }

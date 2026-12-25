@@ -1,139 +1,172 @@
-import { getLigues, getSaisons } from "@/lib/queries/referentiels";
-import { getClassement } from "@/lib/queries/joueurs";
-import { getKpis, topParLigue } from "@/lib/queries/dashboard";
-import { parseFilters } from "@/lib/filters";
-import { BarTop10 } from "@/components/charts/BarTop10";
-import { ScatterXgButs } from "@/components/charts/ScatterXgButs";
-import { KpiCard } from "@/components/ui/KpiCard";
-import { PlayerMiniCard } from "@/components/ui/PlayerMiniCard";
-import { formatNumber } from "@/lib/format";
+import Link from "next/link";
+import { EnProgression, ListeJoueurs } from "@/components/decouvrir/Listes";
+import { FiltresDecouvrir } from "@/components/decouvrir/FiltresDecouvrir";
+import { MeilleursParCategorie, type LigneCategorie } from "@/components/decouvrir/MeilleursParCategorie";
+import { Remplacants, Terrain } from "@/components/decouvrir/Terrain";
+import { ALL_POSTES } from "@/lib/constants/postes";
+import { getParam, parseFilters, parseList } from "@/lib/filters";
+import { formatValeur } from "@/lib/format";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
+import { composerOnze, pepitesSousCotees } from "@/lib/onze";
+import { getTopGkScore } from "@/lib/queries/gardiens";
+import { getClassement, getEnProgression, type ClassementRow } from "@/lib/queries/joueurs";
+import { rechercherJoueurs } from "@/lib/queries/recherche";
+import { getLigues, getNationalites, getSaisons } from "@/lib/queries/referentiels";
+import { lireRecherche } from "@/lib/recherche";
 
-// Portage 1:1 de web/pages/00_Tableau_de_bord.py
-export default async function Home({
+const BUDGET = 10_000_000;
+
+function top5(rows: ClassementRow[], col: "buts_p90" | "assists_p90" | "dribbles_p90" | "key_passes_p90" | "tackles_p90"): LigneCategorie[] {
+  return rows
+    .filter((r) => r[col] != null)
+    .sort((a, b) => (b[col] as number) - (a[col] as number))
+    .slice(0, 5)
+    .map((r) => ({ ...r, valeur: r[col] as number }));
+}
+
+export default async function DecouvrirPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const sp = await searchParams;
-  const [ligues, saisons, locale] = await Promise.all([getLigues(), getSaisons(), getLocale()]);
-  const t = getDictionary(locale);
-  const allLigueIds = ligues.map((l) => l.ligue_id);
-  const { saison, ligues: filtreLigues, postes, minMin, ageMax } = parseFilters(
-    sp,
-    allLigueIds,
-    saisons[0] ?? ""
-  );
-
-  return (
-    <div>
-      <div className="py-2.5 pb-5">
-        <h1 className="text-[1.8rem] font-extrabold m-0 flex items-center gap-2">
-          <span className="material-icons-outlined text-[28px] text-primary">dashboard</span>
-          {t.dashboard.title}
-        </h1>
-        <p className="text-text-muted mt-1 text-sm">
-          {interpolate(t.dashboard.subtitle, {
-            season: saison,
-            leagues: filtreLigues.length,
-            positions: postes.length,
-          })}
-        </p>
-      </div>
-
-      {filtreLigues.length === 0 || postes.length === 0 ? (
-        <p className="text-warning">{t.dashboard.selectFilters}</p>
-      ) : (
-        <DashboardContent
-          saison={saison}
-          ligues={filtreLigues}
-          postes={postes}
-          minMin={minMin}
-          ageMax={ageMax}
-          t={t}
-        />
-      )}
-    </div>
-  );
-}
-
-async function DashboardContent({
-  saison,
-  ligues,
-  postes,
-  minMin,
-  ageMax,
-  t,
-}: {
-  saison: string;
-  ligues: string[];
-  postes: string[];
-  minMin: number;
-  ageMax: number;
-  t: ReturnType<typeof getDictionary>;
-}) {
-  const [kpis, df, dfLigue] = await Promise.all([
-    getKpis(saison, ligues, postes, minMin, ageMax),
-    getClassement(saison, ligues, postes, ageMax, minMin),
-    topParLigue(saison, ligues, postes, minMin, ageMax),
+  const [sp, ligues, saisons, pays, locale] = await Promise.all([
+    searchParams,
+    getLigues(),
+    getSaisons(),
+    getNationalites(),
+    getLocale(),
   ]);
+  const t = getDictionary(locale);
+  const td = t.decouvrir;
+  const ligueIds = ligues.map((l) => l.ligue_id);
+  const lus = parseFilters(sp, ligueIds, saisons[0] ?? "");
+  const saison = saisons.includes(lus.saison) ? lus.saison : (saisons[0] ?? "");
+  const minMin = Number.isFinite(lus.minMin) ? Math.round(lus.minMin) : 450;
+  const ageMax = Number.isFinite(lus.ageMax) ? Math.round(lus.ageMax) : 23;
+  const natBrut = getParam(sp, "nat");
+  const nationalites = natBrut === undefined ? null : parseList(natBrut, []);
 
-  const dfAtt = df.filter(
-    (r) =>
-      ["FW", "LW", "RW", "AM"].includes(r.poste_id) && r.xg_p90 != null && r.buts_p90 != null
-  );
+  // Même sélection que cette page, pour passer à Recruter sans la perdre.
+  const versRecherche = new URLSearchParams({
+    saison,
+    min_min: String(minMin),
+    age_max: String(ageMax),
+    valeur_max: String(BUDGET),
+  });
+  if (getParam(sp, "ligues")) versRecherche.set("ligues", lus.ligues.join(","));
+  if (natBrut) versRecherche.set("nat", natBrut);
+
+  const [tous, gardiens, arrets, abordables, progres] = await Promise.all([
+    getClassement(saison, lus.ligues, ALL_POSTES, ageMax, minMin),
+    getTopGkScore(saison, lus.ligues, minMin, ageMax, 3, nationalites),
+    getTopGkScore(saison, lus.ligues, minMin, ageMax, 5, nationalites, "saves_p90"),
+    rechercherJoueurs(lireRecherche(versRecherche, ligueIds, saisons), 6),
+    getEnProgression(saison, lus.ligues, nationalites, ageMax, minMin),
+  ]);
+  const classement = nationalites
+    ? tous.filter((r) => nationalites.includes(r.nationalite_principale ?? ""))
+    : tous;
+
+  const places = composerOnze(classement, gardiens);
+  const onzeVide = places.every((p) => p.joueurs.length === 0);
+  const sousCotees = pepitesSousCotees(classement);
+  const parLigue = ligues.flatMap((l) => classement.find((r) => r.ligue_id === l.ligue_id) ?? []);
+  const total = abordables[0]?.total ?? 0;
 
   return (
     <>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <KpiCard label={`👥 ${t.dashboard.kpiPlayers}`} value={kpis.nb.toLocaleString("en-US")} />
-        <KpiCard label={`🏆 ${t.dashboard.kpiLeagues}`} value={String(kpis.ligues)} />
-        <KpiCard label={`📊 ${t.dashboard.kpiAvgScore}`} value={formatNumber(kpis.moy)} />
-        <KpiCard label={`⭐ ${t.dashboard.kpiBestScore}`} value={formatNumber(kpis.max)} />
-      </div>
-
-      <div className="my-5" />
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div>
-          <h4 className="text-[1.05rem] font-bold mb-2 flex items-center gap-1.5">
-            <span className="material-icons-outlined text-[18px] text-primary">bar_chart</span>
-            {t.dashboard.top10Title}
-          </h4>
-          {df.length > 0 ? (
-            <BarTop10 data={df} />
-          ) : (
-            <p className="text-text-muted text-sm">{t.common.noData}</p>
-          )}
+      <section className="hero">
+        <div className="wrap py-7 md:py-10 flex flex-col gap-7">
+          <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-7 lg:gap-11 items-center">
+            <div className="flex flex-col gap-5">
+              <h1 className="font-display font-bold text-[2.8rem] md:text-[4rem] leading-[0.98] text-balance">{td.title}</h1>
+              <p className="text-lg text-hero-muted">{interpolate(td.subtitle, { n: lus.ligues.length })}</p>
+              <FiltresDecouvrir
+                valeurs={{
+                  saison,
+                  ligues: lus.ligues.length === ligueIds.length ? "" : lus.ligues.join(","),
+                  nat: natBrut ?? "",
+                  min_min: String(minMin),
+                  age_max: String(ageMax),
+                }}
+                saisons={saisons}
+                ligues={ligues}
+                nationalites={pays}
+              />
+              <Link href="/recherche" className="btn btn-accent self-start">{td.startSearch}</Link>
+            </div>
+            {onzeVide ? <p className="text-lg">{t.common.noData}</p> : <Terrain places={places} saison={saison} t={t} />}
+          </div>
+          <Remplacants places={places} saison={saison} t={t} />
         </div>
-        <div>
-          <h4 className="text-[1.05rem] font-bold mb-2 flex items-center gap-1.5">
-            <span className="material-icons-outlined text-[18px] text-primary">scatter_plot</span>
-            {t.dashboard.scatterTitle}
-          </h4>
-          {dfAtt.length > 0 ? (
-            <ScatterXgButs data={dfAtt} />
-          ) : (
-            <p className="text-text-muted text-sm">{t.common.noData}</p>
-          )}
-        </div>
-      </div>
+      </section>
 
-      <hr className="border-border my-6" />
-      <h4 className="text-[1.05rem] font-bold mb-3 flex items-center gap-1.5">
-        <span className="material-icons-outlined text-[18px] text-primary">public</span>
-        {t.dashboard.bestByLeagueTitle}
-      </h4>
-
-      {dfLigue.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {dfLigue.map((row) => (
-            <PlayerMiniCard key={row.ligue_id} row={row} saison={saison} />
-          ))}
+      {!onzeVide && (
+        <div className="wrap pt-9 grid lg:grid-cols-2 gap-x-14 gap-y-10">
+          <section>
+            <h2 className="titre mb-2">{interpolate(td.budgetTitle, { value: formatValeur(BUDGET, locale) })}</h2>
+            <p className="text-text-muted mb-3">{interpolate(td.budgetHint, { n: minMin })}</p>
+            {abordables.length === 0 && <p className="text-text-muted">{t.common.noData}</p>}
+            <ListeJoueurs
+              saison={saison}
+              lignes={abordables.map((r) => ({
+                ...r,
+                sousTitre: r.equipes,
+                detail: formatValeur(r.valeur_marchande, locale),
+              }))}
+            />
+            {total > abordables.length && (
+              <Link href={`/recherche?${versRecherche}`} className="inline-block font-bold text-primary underline py-3">
+                {interpolate(td.seeAll, { n: total.toLocaleString(locale) })}
+              </Link>
+            )}
+          </section>
+          <section>
+            <h2 className="titre mb-2">{td.risingTitle}</h2>
+            <p className="text-text-muted mb-3">{interpolate(td.risingHint, { n: minMin })}</p>
+            <EnProgression joueurs={progres} saison={saison} t={t} />
+          </section>
+          <MeilleursParCategorie
+            saison={saison}
+            categories={[
+              { cle: "scorers", stat: "buts_p90", lignes: top5(classement, "buts_p90") },
+              { cle: "playmakers", stat: "passes_dec_p90", lignes: top5(classement, "assists_p90") },
+              { cle: "dribblers", stat: "dribbles_p90", lignes: top5(classement, "dribbles_p90") },
+              { cle: "creators", stat: "key_passes_p90", lignes: top5(classement, "key_passes_p90") },
+              { cle: "defenders", stat: "tackles_p90", lignes: top5(classement, "tackles_p90") },
+              {
+                cle: "goalkeepers",
+                stat: "saves_p90",
+                lignes: arrets.flatMap((g) =>
+                  g.saves_p90 == null ? [] : { ...g, poste_id: "GK", valeur: g.saves_p90 }
+                ),
+              },
+            ]}
+          />
+          <section>
+            <h2 className="titre mb-2">{td.hiddenTitle}</h2>
+            <p className="text-text-muted mb-3">{td.hiddenHint}</p>
+            {sousCotees.length === 0 && <p className="text-text-muted">{t.common.noData}</p>}
+            <ListeJoueurs
+              saison={saison}
+              lignes={sousCotees.map((r) => ({
+                ...r,
+                sousTitre: r.equipe,
+                detail: `${r.minutes.toLocaleString(locale)} min`,
+                score: r.score_corrige,
+              }))}
+            />
+          </section>
+          <section className="lg:col-span-2">
+            <h2 className="titre mb-3">{td.byLeagueTitle}</h2>
+            <ListeJoueurs
+              grille
+              saison={saison}
+              lignes={parLigue.map((r) => ({ ...r, sousTitre: r.ligue, score: r.score_corrige }))}
+            />
+          </section>
         </div>
-      ) : (
-        <p className="text-text-muted text-sm">{t.common.noData}</p>
       )}
     </>
   );

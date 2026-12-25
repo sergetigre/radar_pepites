@@ -1,19 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat } from "next/font/google";
-import { Suspense } from "react";
+import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
-import { Nav } from "@/components/sidebar/Nav";
-import { Filters } from "@/components/sidebar/Filters";
-import { SidebarShell } from "@/components/sidebar/SidebarShell";
-import { getLigues, getSaisons } from "@/lib/queries/referentiels";
+import { BarreMobile, Entete } from "@/components/nav/Entete";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { getTheme } from "@/lib/theme/getTheme";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin"],
+const barlow = Barlow({
+  variable: "--font-barlow",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+});
+const barlowCondensed = Barlow_Condensed({
+  variable: "--font-barlow-condensed",
+  subsets: ["latin", "latin-ext"],
+  weight: ["600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -27,18 +29,13 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [ligues, saisons, locale, theme] = await Promise.all([
-    getLigues(),
-    getSaisons(),
-    getLocale(),
-    getTheme(),
-  ]);
+  const [locale, theme] = await Promise.all([getLocale(), getTheme()]);
 
   return (
     <html
       lang={locale}
       data-theme={theme}
-      className={`${montserrat.variable} h-full antialiased`}
+      className={`${barlow.variable} ${barlowCondensed.variable} h-full antialiased`}
     >
       <head>
         <link
@@ -46,21 +43,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..300,0,0"
         />
       </head>
-      <body className="min-h-full flex flex-col md:flex-row bg-bg text-text">
+      <body className="min-h-full flex flex-col bg-bg text-text">
         <ThemeProvider theme={theme}>
           <I18nProvider locale={locale}>
-            <SidebarShell
-              sidebar={
-                <>
-                  <Nav />
-                  <Suspense fallback={null}>
-                    <Filters ligues={ligues} saisons={saisons} />
-                  </Suspense>
-                </>
-              }
-            >
-              {children}
-            </SidebarShell>
+            <Entete />
+            {/* pb-24 : place de la barre de navigation fixe sur mobile */}
+            <main className="flex-1 pb-24 md:pb-10">{children}</main>
+            <BarreMobile />
           </I18nProvider>
         </ThemeProvider>
       </body>

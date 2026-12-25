@@ -1,106 +1,123 @@
-import { getSaisons } from "@/lib/queries/referentiels";
-import { getGkFiche } from "@/lib/queries/gardiens";
-import { PlayerHeader } from "@/components/player/PlayerHeader";
-import { TerrainSvg } from "@/components/player/TerrainSvg";
-import { RadarSingle } from "@/components/charts/RadarSingle";
-import { PctBars } from "@/components/player/PctBars";
-import { StrengthsWeaknesses } from "@/components/player/StrengthsWeaknesses";
-import { SearchCombobox } from "@/components/ui/SearchCombobox";
-import { Icon } from "@/components/ui/Icon";
-import { ligueColor } from "@/lib/ligue-colors";
+import { redirect } from "next/navigation";
+import { RadarJoueurs } from "@/components/charts/RadarJoueurs";
+import { EnteteFiche, lireVue } from "@/components/joueur/EnteteFiche";
+import { PctBars } from "@/components/joueur/PctBars";
+import { ProgressionView } from "@/components/joueur/ProgressionView";
+import { SimilarPlayers } from "@/components/joueur/SimilarPlayers";
+import { StrengthsWeaknesses } from "@/components/joueur/StrengthsWeaknesses";
+import { RADAR_AXES } from "@/lib/charts-config";
+import { choisirSaison } from "@/lib/fiche";
+import { DEFAULT_AGE_MAX, DEFAULT_MIN_MIN } from "@/lib/filters";
 import { getLocale } from "@/lib/i18n/getLocale";
-import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
+import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
+import { getGkFiche, getProgressionGk, getTopGkScore } from "@/lib/queries/gardiens";
+import { getRangPoste } from "@/lib/queries/joueurs";
+import { getLigues, getNationalites } from "@/lib/queries/referentiels";
 
-// Portage 1:1 de web/pages/06_Radar_GK.py
-export default async function RadarGkPage({
+// Fiche d'un gardien : même présentation qu'un joueur de champ, autres stats.
+export default async function FicheGardienPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const sp = await searchParams;
-  const joueurIdRaw = typeof sp.joueur_id === "string" ? sp.joueur_id : undefined;
-  const saisonRaw = typeof sp.saison === "string" ? sp.saison : undefined;
-  const prefill = typeof sp.prefill === "string" ? sp.prefill : undefined;
-  const t = getDictionary(await getLocale());
+  const [sp, locale] = await Promise.all([searchParams, getLocale()]);
+  const id = Number(sp.joueur_id);
+  if (!Number.isSafeInteger(id) || id <= 0) redirect("/recherche?postes=GK");
+  const t = getDictionary(locale);
+  const vue = lireVue(sp.vue);
 
-  return (
-    <div>
-      <h1 className="text-[1.8rem] font-extrabold mb-5 flex items-center gap-2">
-        <Icon name="radar" size={28} />
-        {t.radar.titleGk}
-      </h1>
+  const progression = await getProgressionGk(id);
+  const saison = choisirSaison(progression, sp.saison);
+  const row = saison ? await getGkFiche(id, saison) : null;
+  if (!row || !saison) return <p className="wrap pt-10 text-lg">{t.radar.noDataSelection}</p>;
 
-      <div className="mb-6">
-        <SearchCombobox
-          kind="gardiens"
-          placeholder={t.radar.searchPlaceholderGk}
-          defaultValue={prefill}
-        />
-      </div>
-
-      {!joueurIdRaw ? (
-        <p className="text-text-muted">{t.radar.typeNameGk}</p>
-      ) : (
-        <GkProfile joueurId={Number(joueurIdRaw)} saisonParam={saisonRaw} t={t} />
-      )}
-    </div>
-  );
-}
-
-async function GkProfile({
-  joueurId,
-  saisonParam,
-  t,
-}: {
-  joueurId: number;
-  saisonParam?: string;
-  t: Dictionary;
-}) {
-  const saisons = await getSaisons();
-  const saison = saisonParam ?? saisons[0] ?? "";
-  const row = await getGkFiche(joueurId, saison);
-
-  if (!row) {
-    return <p className="text-warning">{t.radar.noDataSelection}</p>;
-  }
-
-  const nomGk = row.nom_court || row.nom_complet || "Gardien";
-  const color = ligueColor(row.ligue_id);
-
-  const metrics = {
-    [t.metrics.pct_saves_p90]: row.pct_saves_p90,
-    [t.metrics.pct_goals_prevented]: row.pct_goals_prevented,
-    [t.metrics.pct_save_pct]: row.pct_save_pct,
-    [t.metrics.pct_clean_sheets_pct]: row.pct_clean_sheets_pct,
-    [t.metrics.pct_long_balls_pct]: row.pct_long_balls_pct,
-  };
+  const [rangPoste, ligues, pays] = await Promise.all([getRangPoste(id, saison), getLigues(), getNationalites()]);
+  const autres =
+    vue === "similaires"
+      ? await getTopGkScore(saison, ligues.map((l) => l.ligue_id), DEFAULT_MIN_MIN, DEFAULT_AGE_MAX, 9, null)
+      : [];
+  const M = t.metrics;
+  const S = t.metricsShort;
+  const axes = RADAR_AXES.GK.filter((a) => row[a as keyof typeof row] != null);
 
   return (
     <>
-      <PlayerHeader row={row} isGk />
+      <EnteteFiche
+        row={row}
+        poste="GK"
+        pays={pays.find((p) => p.nationalite_id === row.nationalite_principale)?.nom_fr ?? null}
+        rangPoste={rangPoste}
+        saisons={progression.map((p) => p.saison_id).reverse()}
+        vue={vue}
+        locale={locale}
+        t={t}
+      />
+      <div className="wrap pt-8">
+        {vue === "profil" && (
+          <div className="grid lg:grid-cols-2 gap-x-14 gap-y-8 items-start">
+            <div>
+              <h2 className="titre mb-2">{t.fiche.profileTitle}</h2>
+              <p className="text-text-muted mb-5">
+                {interpolate(t.fiche.percentileHint, { position: t.postes.labels.GK.toLowerCase(), season: saison })}
+              </p>
+              <PctBars
+                metrics={{
+                  [M.pct_saves_p90]: row.pct_saves_p90,
+                  [M.pct_goals_prevented]: row.pct_goals_prevented,
+                  [M.pct_save_pct]: row.pct_save_pct,
+                  [M.pct_clean_sheets_pct]: row.pct_clean_sheets_pct,
+                  [M.pct_long_balls_pct]: row.pct_long_balls_pct,
+                }}
+              />
+              {!row.has_fbref_data && <p className="text-text-muted mt-4">{t.radar.fbrefNotice}</p>}
+              {/* Avec 3 axes ou moins, un radar n'apprend rien de plus que les barres */}
+              {axes.length >= 4 && (
+                <RadarJoueurs axes={axes} labels={M} joueurs={[{ nom: row.nom_court || row.nom_complet, row }]} />
+              )}
+            </div>
+            <StrengthsWeaknesses row={row} />
+          </div>
+        )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-8">
-        <div className="pitch-container">
-          <TerrainSvg poste="GK" width={150} />
-        </div>
-        <div>
-          <RadarSingle row={row} poste="GK" name={nomGk} color={color} labels={t.metrics} />
-        </div>
+        {vue === "progression" && (
+          <ProgressionView
+            key={id}
+            data={progression}
+            metrics={[
+              { col: "score_pepite_corrige", label: "Score Pépite" },
+              { col: "saves_p90", label: S.saves_p90 },
+              { col: "goals_prevented", label: S.goals_prevented },
+            ]}
+            tableCols={[
+              { col: "saison_courte", label: t.progression.colSeason },
+              { col: "minutes", label: t.progression.colMinutes },
+              { col: "matchs_joues", label: t.progression.colMatches },
+              { col: "saves_p90", label: S.saves_p90, highlight: true },
+              { col: "goals_prevented", label: S.goals_prevented, highlight: true },
+              { col: "save_pct", label: M.pct_save_pct, highlight: true },
+              { col: "clean_sheets_pct", label: `${M.pct_clean_sheets_pct} %`, highlight: true },
+              { col: "score_pepite_corrige", label: "Score", highlight: true },
+            ]}
+            fbrefNotice
+          />
+        )}
+
+        {vue === "similaires" && (
+          <>
+            <h2 className="titre mb-2">{t.fiche.keepersTitle}</h2>
+            <p className="text-text-muted mb-4">{interpolate(t.fiche.keepersHint, { season: saison })}</p>
+            <SimilarPlayers
+              players={autres
+                .filter((g) => g.joueur_id !== id)
+                .slice(0, 8)
+                .map((g) => ({ ...g, poste_id: "GK", score: g.score_corrige }))}
+              saison={saison}
+              locale={locale}
+              t={t}
+            />
+          </>
+        )}
       </div>
-
-      <hr className="border-border my-6" />
-      <h4 className="text-[1.05rem] font-bold mb-3 flex items-center gap-1.5">
-        <Icon name="bar_chart" size={18} />
-        {t.radar.percentiles}
-      </h4>
-
-      {!row.has_fbref_data && (
-        <p className="text-text-muted text-sm mb-2">ℹ️ {t.radar.fbrefNotice}</p>
-      )}
-      <PctBars metrics={metrics} />
-
-      <hr className="border-border my-6" />
-      <StrengthsWeaknesses row={row} />
     </>
   );
 }

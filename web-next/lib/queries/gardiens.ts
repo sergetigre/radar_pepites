@@ -31,6 +31,7 @@ export type GkFiche = {
   nationalite_principale: string | null;
   pied_dominant: string | null;
   taille_cm: number | null;
+  valeur_marchande: number | null;
   player_id_ss: number | null;
   equipe: string;
   team_id_ss: number | null;
@@ -56,7 +57,7 @@ export async function getGkFiche(joueurId: number, saison: string): Promise<GkFi
       f.score_rang_ligue, f.score_rang_global,
       f.has_fbref_data, f.has_sofascore_data,
       j.nom_complet, j.nom_court, j.date_naissance,
-      j.nationalite_principale, j.pied_dominant, j.taille_cm, j.player_id_ss,
+      j.nationalite_principale, j.pied_dominant, j.taille_cm, j.valeur_marchande, j.player_id_ss,
       f.equipes as equipe, e.team_id_ss,
       l.nom_complet as ligue, l.nom_court as ligue_court, l.couleur_hex,
       s.saison_courte
@@ -108,55 +109,13 @@ export async function getProgressionGk(joueurId: number): Promise<ProgressionGkR
   return rows as ProgressionGkRow[];
 }
 
-export type ClassementGkRow = {
-  player_id_ss: number;
-  player_name: string;
-  team_name: string;
-  ligue_id: string;
-  age_actuel: number;
-  saves_p90: number | null;
-  goals_prevented_ss: number | null;
-  save_pct_fb: number | null;
-  clean_sheets_fb: number | null;
-  minutes_ss: number;
-  team_id_ss: number | null;
-};
-
-// Portage de web/utils/db.py::get_classement_gk() — listing seulement
-// (gold.vue_top_u23_gk, sourcée de silver.keepers_combined), SANS Score
-// Pépite : incohérence connue avec /championnats (get_top_gk_score/
-// fact_saison, avec score), tranchée explicitement avec l'utilisateur —
-// ne pas corriger ici, reproduire le comportement actuel à l'identique.
-// Ajout de team_id_ss (logo club) : vue_top_u23_gk garde une ligne par club
-// et n'expose que team_name, d'où la jointure sur le club exact. Joindre sur
-// joueur + saison seulement doublait les gardiens transférés.
-export async function getClassementGk(
-  saison: string,
-  ligues: string[],
-  minMin: number
-): Promise<ClassementGkRow[]> {
-  if (ligues.length === 0) return [];
-  const rows = await query`
-    SELECT
-      g.player_id_ss, g.player_name, g.team_name, g.ligue_id, g.age_actuel,
-      g.saves_p90, g.goals_prevented_ss, g.save_pct_fb, g.clean_sheets_fb, g.minutes_ss,
-      k.team_id AS team_id_ss
-    FROM gold.vue_top_u23_gk g
-    LEFT JOIN silver.keepers_combined k
-      ON k.player_id_ss = g.player_id_ss AND k.saison_id = g.saison_id AND k.team_name = g.team_name
-    WHERE g.saison_id = ${saison} AND g.ligue_id = ANY(${ligues})
-      AND g.minutes_ss >= ${minMin}
-    ORDER BY g.saves_p90 DESC NULLS LAST
-  `;
-  return rows as ClassementGkRow[];
-}
-
 export type TopGkScoreRow = {
   joueur_id: number;
   joueur: string;
   equipe: string;
   age: number;
   score_corrige: number | null;
+  valeur_marchande: number | null;
   ligue: string;
   ligue_id: string;
   team_id_ss: number | null;
@@ -176,15 +135,15 @@ export async function getTopGkScore(
   minMin: number,
   ageMax: number,
   n: number,
-  nationalites: string[],
+  nationalites: string[] | null, // null = toutes, y compris inconnue
   orderBy: "score" | "saves_p90" = "score"
 ): Promise<TopGkScoreRow[]> {
-  if (ligueIds.length === 0 || nationalites.length === 0) return [];
+  if (ligueIds.length === 0) return [];
   const rows =
     orderBy === "saves_p90"
       ? await query`
           SELECT f.joueur_id, j.nom_complet AS joueur, e.nom_complet AS equipe,
-                 f.age, f.score_pepite_corrige AS score_corrige,
+                 f.age, f.score_pepite_corrige AS score_corrige, j.valeur_marchande,
                  l.nom_complet AS ligue, f.ligue_id, e.team_id_ss, f.saves_p90
           FROM public.fact_saison f
           JOIN public.dim_joueurs j ON f.joueur_id = j.joueur_id
@@ -192,13 +151,14 @@ export async function getTopGkScore(
           JOIN public.dim_ligues  l ON f.ligue_id  = l.ligue_id
           WHERE f.poste_id = 'GK' AND f.est_u23 = TRUE AND f.ligue_id = ANY(${ligueIds})
             AND f.saison_id = ${saison} AND f.minutes >= ${minMin}
-            AND f.age <= ${ageMax} AND j.nationalite_principale = ANY(${nationalites})
+            AND f.age <= ${ageMax}
+            AND (${nationalites}::text[] IS NULL OR j.nationalite_principale = ANY(${nationalites}::text[]))
           ORDER BY f.saves_p90 DESC NULLS LAST
           LIMIT ${n}
         `
       : await query`
           SELECT f.joueur_id, j.nom_complet AS joueur, e.nom_complet AS equipe,
-                 f.age, f.score_pepite_corrige AS score_corrige,
+                 f.age, f.score_pepite_corrige AS score_corrige, j.valeur_marchande,
                  l.nom_complet AS ligue, f.ligue_id, e.team_id_ss, f.saves_p90
           FROM public.fact_saison f
           JOIN public.dim_joueurs j ON f.joueur_id = j.joueur_id
@@ -206,7 +166,8 @@ export async function getTopGkScore(
           JOIN public.dim_ligues  l ON f.ligue_id  = l.ligue_id
           WHERE f.poste_id = 'GK' AND f.est_u23 = TRUE AND f.ligue_id = ANY(${ligueIds})
             AND f.saison_id = ${saison} AND f.minutes >= ${minMin}
-            AND f.age <= ${ageMax} AND j.nationalite_principale = ANY(${nationalites})
+            AND f.age <= ${ageMax}
+            AND (${nationalites}::text[] IS NULL OR j.nationalite_principale = ANY(${nationalites}::text[]))
           ORDER BY f.score_pepite_corrige DESC NULLS LAST
           LIMIT ${n}
         `;

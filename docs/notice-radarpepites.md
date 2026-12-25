@@ -11,94 +11,76 @@ niveaux différents.
 
 ## 1. Prise en main
 
+### Menu
+
+En haut de page (et en bas de l'écran sur mobile), trois entrées :
+**Découvrir**, **Recruter** et **Comparer**. Le champ de recherche de
+l'en-tête trouve un joueur ou un club depuis n'importe quelle page
+(2 lettres minimum).
+
 ### Langue et thème
 
-En haut de la barre latérale gauche :
-- **FR / EN / ES** — change la langue de toute l'interface (sauf le jargon
-  foot : xG, CB, RW, Key Passes... reste identique dans les 3 langues,
-  volontairement).
-- **Clair / Sombre** — bascule le thème.
+À droite de l'en-tête :
+- **FR / EN / ES** : langue de l'interface. Une partie du jargon foot (xG,
+  Key Passes...) reste identique dans les 3 langues, volontairement.
+- **Soleil / lune** : thème clair (par défaut) ou sombre.
 
-Les deux choix sont mémorisés (cookie), pas besoin de les refaire à chaque
-visite.
-
-### Filtres
-
-Dans le panneau **Filtres** (repliable) de la barre latérale :
-- **Saison** — une des 4 saisons disponibles (2023-2024 → 2026-2027).
-- **Ligues** — les 10 championnats, cochables individuellement ou via
-  *Tout* / *Aucun*.
-- **Postes** — regroupés par famille (Attaquants / Milieux / Défenseurs),
-  mêmes boutons *Tout* / *Aucun*.
-
-Ces filtres s'appliquent au Tableau de bord, à Explorer, à Golden boys et au
-Classement Gardiens. Les pages Radar/Comparaison/Progression n'en ont pas
-besoin : on y cherche un joueur précis par son nom.
+Les deux choix sont mémorisés dans un cookie.
 
 ---
 
 ## 2. Les pages
 
-### Tableau de bord (`/`)
+### Découvrir (`/`)
 
-Vue d'ensemble sur la sélection filtrée : nombre de joueurs U23, nombre de
-ligues, score moyen, meilleur score, le classement **Top 10 Score Pépite**,
-le nuage de points **xG vs Buts** (logo du club comme marqueur), et une carte
-par ligue montrant sa meilleure pépite du moment.
+Filtres en haut de page : saison, âge maximum, championnat, nationalité,
+minutes minimum. Ils s'appliquent à toute la page.
 
-### Golden boys (`/championnats`)
+- **Onze type U23** : le meilleur Score Pépite à chaque poste, avec les
+  remplaçants.
+- **Pépites à moins de 10 M€** et lien vers la recherche correspondante.
+- **En forte progression** : plus forte hausse du Score Pépite sur trois
+  saisons au plus.
+- **Les meilleurs par catégorie** : buteurs, passeurs, dribbleurs, créateurs,
+  défenseurs, gardiens.
+- **Pépites sous-cotées** : score dans le top 20 % de la sélection mais temps
+  de jeu sous la médiane.
+- **La meilleure pépite de chaque championnat**.
 
-Vue recrutement, sur une ou plusieurs ligues à la fois, avec un filtre
-**Nationalité** en plus des filtres globaux :
-- **Top 5 par catégorie** — Buteurs, Passeurs, Dribbleurs, Défenseurs,
-  Créateurs, Gardiens (Arrêts/90), onglet par onglet.
-- **Onze type proposé** — un titulaire + des doublures par poste, toutes
-  ligues/nationalités sélectionnées confondues.
-- **Pépites sous-cotées** — Score Pépite dans le top 20 % de la sélection
-  mais temps de jeu sous la médiane : des joueurs au potentiel pas encore
-  pleinement exploité (peu de minutes).
+### Recruter (`/recherche`)
 
-### Recherche recruteur (`/recherche`)
-
-Recherche multicritère : poste, championnat, saison, âge, valeur marchande,
-minutes, Score Pépite, taille, pied, nationalité et stats minimales. La page a
-ses propres critères, indépendants des filtres de la barre latérale.
+Recherche multicritère, joueurs de champ ou gardiens : poste, championnat,
+saison, âge, valeur marchande, minutes, Score Pépite, taille, pied,
+nationalité et stats minimales. Les résultats s'affichent en tableau ou en
+graphique (300 joueurs au plus).
 
 - La valeur marchande est la **dernière connue**, pas celle de la saison
   choisie. Fixer un minimum ou un maximum écarte les joueurs sans valeur.
-- « Enregistrer » garde la recherche dans le navigateur utilisé, sans compte.
+- « Enregistrer la recherche » la garde dans le navigateur utilisé, sans
+  compte.
 - « Copier le lien » donne une adresse qui rouvre la même recherche.
+- « Exporter en CSV » télécharge les résultats (3 000 lignes au plus).
 
-### Radar Joueur / Radar GK
+### Fiche joueur ou gardien (`/radar-joueur`, `/radar-gk`)
 
-Recherchez un joueur par son nom (2 lettres minimum). La fiche affiche :
-position sur le terrain, radar des stats clés du poste (comparé à la
-moyenne), percentiles détaillés par catégorie (Offensif/Passes/Défense),
-points forts et axes d'amélioration en langage clair, et les profils de
-joueurs similaires.
+On y arrive en cliquant sur un nom. Trois onglets :
+- **Profil** : radar comparé à la moyenne du poste, rangs sur 100, points
+  forts et points faibles.
+- **Progression** : évolution saison par saison, en courbe ou en barres, avec
+  le tableau détaillé.
+- **Profils similaires** (ou autres gardiens).
 
-### Comparaison / Comparaison GK
+### Comparer (`/comparaison`, `/comparaison-gk`)
 
-Choisissez deux joueurs (ou le même joueur sur deux saisons différentes) :
-radar superposé + tableau de stats détaillées. Pour les joueurs de champ, un
-sélecteur libre permet de choisir 4 à 8 stats à comparer.
+Deux ou trois joueurs, ou le même joueur sur plusieurs saisons : radars
+superposés et tableau des valeurs. Pour les joueurs de champ, on choisit les
+stats à comparer (4 à 8).
 
-### Progression / Progression GK
+### Anciennes adresses
 
-Suivez l'évolution saison par saison d'un joueur : courbe ou barres
-groupées, saisons et métriques sélectionnables, tableau détaillé en dessous
-(meilleure valeur en vert, pire en rouge atténué).
-
-### Explorer et Classement Gardiens — accès direct uniquement
-
-Ces deux pages ne sont **pas dans le menu** (comportement hérité de
-l'ancienne version du site) :
-- Explorer : **https://radarpepites.vercel.app/explorer**
-- Classement Gardiens : **https://radarpepites.vercel.app/classement-gk**
-
-Explorer liste tous les joueurs filtrés en tableau triable, exportable en
-CSV, avec un onglet Graphiques. Classement Gardiens trie par Arrêts/90 (pas
-par Score Pépite, volontairement, pour rester fidèle à l'original).
+`/championnats`, `/explorer`, `/classement-gk`, `/progression` et
+`/progression-gk` renvoient vers la page qui les remplace. Les anciens liens
+restent donc valables.
 
 ---
 
