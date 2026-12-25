@@ -115,7 +115,8 @@ précédente — un bouton reste bloqué/grisé pendant qu'une étape tourne.
 
 L'historique s'écrit à l'étape **Score Pépite**. Il faut donc aller jusqu'à
 cette étape après chaque collecte : une collecte jamais consolidée n'apparaît
-pas. Relancer l'étape sans nouvelle collecte remplace le dernier état.
+pas. Relancer l'étape sans nouvelle collecte remplace le dernier état. Un seul
+état est gardé par semaine, le plus récent.
 
 ### Historique des lancements
 
@@ -144,7 +145,39 @@ lancés en ligne de commande.
 
 ---
 
-## 5. Problèmes connus
+## 5. Mise à jour automatique chaque jour
+
+À lancer une seule fois, depuis la racine du projet :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\programmer_maj.ps1
+```
+
+Le Planificateur de tâches Windows lance alors `tools/maj_quotidienne.py`
+chaque jour à 7 h (`-Heure 06:30` pour changer, `-Supprimer` pour arrêter).
+Le PC doit être allumé ou en veille, avec la session ouverte. S'il est éteint
+à cette heure, la mise à jour part dès que possible ensuite.
+
+Contenu d'un passage :
+1. Sofascore puis FBref, **saison en cours seulement**.
+2. Profils des nouveaux joueurs, et un joueur U23 sur 28 pour rafraîchir les
+   valeurs marchandes sur un mois.
+3. Archivage des anciens fichiers bronze dans `_ARCHIVES_DOUBLONS/`.
+4. Silver, Public, Score Pépite, puis Images.
+
+Si Sofascore ne répond pas, la base n'est pas modifiée. Si un championnat
+revient avec nettement moins de joueurs que la veille, son fichier est mis de
+côté (`TRONQUE_...`) et le précédent reste utilisé. Le résultat de chaque
+passage est dans `logs/maj_quotidienne_*.log`.
+
+Pour lancer un passage à la main : `python tools/maj_quotidienne.py`.
+
+Chaque été, ajouter la nouvelle saison dans `config/scraping_config.json` et
+ses identifiants dans `SEASON_IDS` (`etl/extract/datafc_scraper_all.py`).
+
+---
+
+## 6. Problèmes connus
 
 - **Un `[FAIL]` sur `keeper_adv` pendant FBref** : n'existe plus — ce type
   de stat n'était pas supporté par la bibliothèque `soccerdata` et a été

@@ -13,10 +13,15 @@ silver.players_sofascore mais absents de silver.players_info, et
 appelle datafc.player_data() sur cette liste précise (bypass complet
 de standings/squad).
 
+Avec --renouveler, il rafraîchit aussi un joueur U23 de la saison en cours sur
+28, différents chaque jour : la valeur marchande de chacun a donc un mois au
+plus. À environ 6 s par joueur, tout reprendre d'un coup prend des heures.
+
 Sortie : data/bronze/YYYYMMDD_HHMMSS_GAP_players_info.csv
 Logs   : logs/players_info_gap_YYYYMMDD_HHMMSS.log
 """
 
+import argparse
 import logging
 import os
 import sys
@@ -74,6 +79,10 @@ def get_engine():
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--renouveler", action="store_true", help="Rafraîchir aussi les profils U23 du jour")
+    args = parser.parse_args()
+
     logger = setup_logger()
     engine = get_engine()
 
@@ -100,9 +109,26 @@ def main():
             WHERE pi.player_id_ss IS NULL
             ORDER BY src.player_id_ss, src.saison_id DESC
         """), conn)
+        logger.info(f"  Joueurs manquants à combler : {len(df_gap)}")
+
+        if args.renouveler:
+            df_du_jour = pd.read_sql(text("""
+                SELECT pi.player_id_ss AS player_id, pi.player_name
+                FROM silver.players_info pi
+                WHERE pi.is_u23
+                  AND pi.player_id_ss IN (
+                      SELECT player_id_ss FROM silver.players_sofascore
+                      WHERE saison_id = (SELECT MAX(saison_id) FROM silver.players_sofascore)
+                      UNION
+                      SELECT player_id_ss FROM silver.keepers_sofascore
+                      WHERE saison_id = (SELECT MAX(saison_id) FROM silver.keepers_sofascore)
+                  )
+                  AND pi.player_id_ss % 28 = :jour
+            """), conn, params={"jour": datetime.now().toordinal() % 28})
+            logger.info(f"  Profils U23 à rafraîchir : {len(df_du_jour)}")
+            df_gap = pd.concat([df_gap, df_du_jour], ignore_index=True)
 
     total = len(df_gap)
-    logger.info(f"  Joueurs manquants à combler : {total}")
 
     if total == 0:
         logger.info("  Rien à faire — players_info est déjà complet.")

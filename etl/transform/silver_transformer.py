@@ -115,6 +115,10 @@ def get_engine():
         pool_pre_ping=True,
         pool_recycle=280,
         connect_args={"connect_timeout": 10},
+        # Par défaut, une requête par ligne : 50 min pour un passage complet vers
+        # Neon. Groupées par 500, elles ne font plus qu'un aller-retour par lot.
+        executemany_mode="values_plus_batch",
+        executemany_batch_page_size=500,
     )
 
     database_url = os.environ.get("DATABASE_URL")

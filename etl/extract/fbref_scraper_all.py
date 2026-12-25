@@ -12,6 +12,7 @@ Logs    : logs/fbref_all_YYYYMMDD_HHMMSS.log
 
 import json
 import logging
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -143,12 +144,18 @@ def build_output_path(league_id: str, saison: str, stat_type: str) -> Path:
 
 # ── Scraping d'un bloc ─────────────────────────────────────────────────────────
 def scrape_one(league_id: str, saison: str, stat_type: str,
-               logger: logging.Logger) -> bool:
+               logger: logging.Logger, en_cours: bool = False) -> bool:
     league_code = FBREF_LEAGUE_CODES[league_id]
     year        = saison_to_fbref(saison)
 
     try:
         fbref = sd.FBref(leagues=league_code, seasons=year)
+        # soccerdata garde chaque page sur le disque sans limite de durée : sans
+        # cette suppression, la saison en cours resterait figée à la première
+        # collecte.
+        if en_cours:
+            for s in fbref.seasons:
+                (fbref.data_dir / f"players_{league_code}_{s}_{stat_type}.html").unlink(missing_ok=True)
         df    = fbref.read_player_season_stats(stat_type=stat_type)
 
         if df is None or df.empty:
@@ -173,6 +180,8 @@ def scrape_one(league_id: str, saison: str, stat_type: str,
 def main():
     logger  = setup_logger()
     saisons, league_ids = load_config()
+    if "--saison-en-cours" in sys.argv:
+        saisons = saisons[-1:]
 
     tasks = [
         (lid, sai, st)
@@ -197,7 +206,7 @@ def main():
             f"[{i:>{len(str(total))}}/{total}] "
             f"{league_id} | {saison} | {stat_type}"
         )
-        ok = scrape_one(league_id, saison, stat_type, logger)
+        ok = scrape_one(league_id, saison, stat_type, logger, en_cours=saison == saisons[-1])
         if ok:
             success += 1
         else:

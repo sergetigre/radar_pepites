@@ -12,6 +12,7 @@ Logs    : logs/datafc_all_YYYYMMDD_HHMMSS.log
 
 import json
 import logging
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -328,6 +329,8 @@ def scrape_one(league_id: str, saison: str,
 def main():
     logger           = setup_logger()
     saisons, league_ids = load_config()
+    if "--saison-en-cours" in sys.argv:
+        saisons = saisons[-1:]
 
     tasks   = [(lid, sai) for lid in league_ids for sai in saisons]
     total   = len(tasks)

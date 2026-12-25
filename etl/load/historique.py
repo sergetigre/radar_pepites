@@ -6,6 +6,9 @@ L'état est daté par le dernier fichier bronze de la saison, pas par l'heure
 d'exécution : relancer le calcul sans nouvelle collecte remplace le dernier
 état au lieu d'en créer un faux. Une saison terminée n'est donc plus copiée
 tant que ses fichiers ne changent pas.
+
+Un seul état est gardé par semaine, le plus récent : avec une collecte par
+jour, tout garder remplirait la base gratuite.
 """
 
 import re
@@ -62,7 +65,8 @@ def enregistrer_historique(conn, log, dir_bronze: Path = DIR_BRONZE):
         p = {"saison": saison, "jour": dates[saison]}
         conn.execute(text("""
             DELETE FROM public.fact_saison_historique
-            WHERE saison_id = :saison AND collecte_le = :jour
+            WHERE saison_id = :saison
+              AND date_trunc('week', collecte_le) = date_trunc('week', CAST(:jour AS date))
         """), p)
         n = conn.execute(text(f"""
             INSERT INTO public.fact_saison_historique (collecte_le, {cols})
