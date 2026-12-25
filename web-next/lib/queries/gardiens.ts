@@ -1,7 +1,6 @@
 import { query } from "@/lib/db";
 
 export type GkFiche = {
-  stat_id: number;
   joueur_id: number;
   ligue_id: string;
   saison_id: string;
@@ -41,12 +40,12 @@ export type GkFiche = {
   saison_courte: string;
 };
 
-// Portage 1:1 de web/utils/db.py::get_gk_fiche() — sourcée de fact_stats
+// Portage 1:1 de web/utils/db.py::get_gk_fiche() — sourcée de fact_saison
 // (pas keepers_combined) pour disposer des percentiles et du score_pepite.
 export async function getGkFiche(joueurId: number, saison: string): Promise<GkFiche | null> {
   const rows = await query`
     SELECT
-      f.stat_id, f.joueur_id, f.ligue_id, f.saison_id,
+      f.joueur_id, f.ligue_id, f.saison_id,
       f.est_u23, f.age,
       f.minutes, f.matchs_joues,
       f.saves_p90, f.goals_prevented, f.save_pct, f.clean_sheets_pct,
@@ -58,10 +57,10 @@ export async function getGkFiche(joueurId: number, saison: string): Promise<GkFi
       f.has_fbref_data, f.has_sofascore_data,
       j.nom_complet, j.nom_court, j.date_naissance,
       j.nationalite_principale, j.pied_dominant, j.taille_cm, j.player_id_ss,
-      e.nom_complet as equipe, e.team_id_ss,
+      f.equipes as equipe, e.team_id_ss,
       l.nom_complet as ligue, l.nom_court as ligue_court, l.couleur_hex,
       s.saison_courte
-    FROM public.fact_stats f
+    FROM public.fact_saison f
     JOIN public.dim_joueurs j ON f.joueur_id = j.joueur_id
     JOIN public.dim_equipes e ON f.equipe_id = e.equipe_id
     JOIN public.dim_ligues  l ON f.ligue_id  = l.ligue_id
@@ -100,7 +99,7 @@ export async function getProgressionGk(joueurId: number): Promise<ProgressionGkR
       f.saves_p90, f.goals_prevented, f.save_pct, f.clean_sheets_pct,
       f.rating, f.has_fbref_data, f.score_pepite_corrige,
       j.nom_complet, j.nom_court
-    FROM public.fact_stats f
+    FROM public.fact_saison f
     JOIN public.dim_saisons s ON f.saison_id = s.saison_id
     JOIN public.dim_joueurs j ON f.joueur_id = j.joueur_id
     WHERE f.joueur_id = ${joueurId} AND f.poste_id = 'GK'
@@ -126,11 +125,11 @@ export type ClassementGkRow = {
 // Portage de web/utils/db.py::get_classement_gk() — listing seulement
 // (gold.vue_top_u23_gk, sourcée de silver.keepers_combined), SANS Score
 // Pépite : incohérence connue avec /championnats (get_top_gk_score/
-// fact_stats, avec score), tranchée explicitement avec l'utilisateur —
+// fact_saison, avec score), tranchée explicitement avec l'utilisateur —
 // ne pas corriger ici, reproduire le comportement actuel à l'identique.
-// Ajout de team_id_ss (logo club) : vue_top_u23_gk n'a pas d'equipe_id
-// direct, donc jointure via dim_joueurs.player_id_ss -> fact_stats (même
-// joueur_id + saison_id) -> dim_equipes, sans duplication de lignes.
+// Ajout de team_id_ss (logo club) : vue_top_u23_gk garde une ligne par club
+// et n'expose que team_name, d'où la jointure sur le club exact. Joindre sur
+// joueur + saison seulement doublait les gardiens transférés.
 export async function getClassementGk(
   saison: string,
   ligues: string[],
@@ -141,11 +140,10 @@ export async function getClassementGk(
     SELECT
       g.player_id_ss, g.player_name, g.team_name, g.ligue_id, g.age_actuel,
       g.saves_p90, g.goals_prevented_ss, g.save_pct_fb, g.clean_sheets_fb, g.minutes_ss,
-      e.team_id_ss
+      k.team_id AS team_id_ss
     FROM gold.vue_top_u23_gk g
-    LEFT JOIN public.dim_joueurs j ON j.player_id_ss = g.player_id_ss
-    LEFT JOIN public.fact_stats f ON f.joueur_id = j.joueur_id AND f.saison_id = g.saison_id
-    LEFT JOIN public.dim_equipes e ON e.equipe_id = f.equipe_id
+    LEFT JOIN silver.keepers_combined k
+      ON k.player_id_ss = g.player_id_ss AND k.saison_id = g.saison_id AND k.team_name = g.team_name
     WHERE g.saison_id = ${saison} AND g.ligue_id = ANY(${ligues})
       AND g.minutes_ss >= ${minMin}
     ORDER BY g.saves_p90 DESC NULLS LAST
@@ -166,7 +164,7 @@ export type TopGkScoreRow = {
 };
 
 // Portage de web/utils/db.py::get_top_gk_score() — sourcé directement de
-// fact_stats (pas gold.vue_top_u23_gk, dont le player_id_ss n'est pas
+// fact_saison (pas gold.vue_top_u23_gk, dont le player_id_ss n'est pas
 // compatible avec joueur_id/get_gk_fiche) : donne le vrai joueur_id
 // utilisable pour un lien Radar GK et le score_pepite_corrige. ligueId
 // (string) devenu ligueIds (string[]) + ajout nationalites : page
@@ -188,7 +186,7 @@ export async function getTopGkScore(
           SELECT f.joueur_id, j.nom_complet AS joueur, e.nom_complet AS equipe,
                  f.age, f.score_pepite_corrige AS score_corrige,
                  l.nom_complet AS ligue, f.ligue_id, e.team_id_ss, f.saves_p90
-          FROM public.fact_stats f
+          FROM public.fact_saison f
           JOIN public.dim_joueurs j ON f.joueur_id = j.joueur_id
           JOIN public.dim_equipes e ON f.equipe_id = e.equipe_id
           JOIN public.dim_ligues  l ON f.ligue_id  = l.ligue_id
@@ -202,7 +200,7 @@ export async function getTopGkScore(
           SELECT f.joueur_id, j.nom_complet AS joueur, e.nom_complet AS equipe,
                  f.age, f.score_pepite_corrige AS score_corrige,
                  l.nom_complet AS ligue, f.ligue_id, e.team_id_ss, f.saves_p90
-          FROM public.fact_stats f
+          FROM public.fact_saison f
           JOIN public.dim_joueurs j ON f.joueur_id = j.joueur_id
           JOIN public.dim_equipes e ON f.equipe_id = e.equipe_id
           JOIN public.dim_ligues  l ON f.ligue_id  = l.ligue_id

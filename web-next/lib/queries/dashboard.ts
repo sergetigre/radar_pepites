@@ -52,8 +52,7 @@ export type TopLigueRow = {
 
 // Portage de la requête top_par_ligue() inline dans
 // web/pages/00_Tableau_de_bord.py — ajout de team_id_ss (logo club) et
-// nationalite_principale (drapeau), même jointure que getClassement()
-// (lib/queries/joueurs.ts).
+// nationalite_principale (drapeau), portés par la vue.
 export async function topParLigue(
   saison: string,
   ligues: string[],
@@ -66,10 +65,8 @@ export async function topParLigue(
       r.joueur_id, r.joueur, r.poste_id, r.ligue, r.ligue_id,
       r.equipe, r.age, r.score_corrige, r.couleur_hex,
       r.nationalite_principale,
-      e.team_id_ss
+      r.team_id_ss
     FROM gold.vue_score_pepite_ranking r
-    LEFT JOIN public.fact_stats f ON f.joueur_id = r.joueur_id AND f.saison_id = r.saison_id
-    LEFT JOIN public.dim_equipes e ON e.equipe_id = f.equipe_id
     WHERE r.est_u23=TRUE AND r.saison_id=${saison}
       AND r.ligue_id = ANY(${ligues}) AND r.poste_id = ANY(${postes})
       AND r.minutes>=${minMin} AND r.age<=${ageMax}

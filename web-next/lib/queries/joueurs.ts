@@ -33,10 +33,9 @@ export type ClassementRow = {
   team_id_ss: number | null;
 };
 
-// Portage de web/utils/db.py::get_classement() — ajout de team_id_ss (logo
-// club) absent de gold.vue_score_pepite_ranking, récupéré via fact_stats/
-// dim_equipes (même (joueur_id, saison_id), donc pas de duplication de
-// lignes malgré le LEFT JOIN).
+// Portage de web/utils/db.py::get_classement(). Une ligne par joueur et par
+// saison : la vue lit public.fact_saison, qui regroupe les clubs d'un joueur
+// transféré en cours de saison. team_id_ss (logo) = club où il a le plus joué.
 export async function getClassement(
   saison: string,
   ligues: string[],
@@ -57,10 +56,8 @@ export async function getClassement(
       r.tackles_p90, r.interceptions_p90,
       r.minutes, r.couleur_hex, r.rating_reference,
       r.has_fbref_data, r.has_sofascore_data,
-      e.team_id_ss
+      r.team_id_ss
     FROM gold.vue_score_pepite_ranking r
-    LEFT JOIN public.fact_stats f ON f.joueur_id = r.joueur_id AND f.saison_id = r.saison_id
-    LEFT JOIN public.dim_equipes e ON e.equipe_id = f.equipe_id
     WHERE r.est_u23 = TRUE
       AND r.saison_id = ${saison}
       AND r.minutes   >= ${minMin}
@@ -73,7 +70,6 @@ export async function getClassement(
 }
 
 export type JoueurFiche = {
-  stat_id: number;
   joueur_id: number;
   ligue_id: string;
   saison_id: string;
@@ -143,7 +139,7 @@ export type JoueurFiche = {
 export async function getJoueurFiche(joueurId: number, saison: string): Promise<JoueurFiche | null> {
   const rows = await query`
     SELECT
-      f.stat_id, f.joueur_id, f.ligue_id, f.saison_id,
+      f.joueur_id, f.ligue_id, f.saison_id,
       f.poste_id, f.est_u23, f.age,
       f.minutes, f.matchs_joues, f.matchs_titulaire,
       f.buts, f.passes_dec, f.xg, f.xag, f.tirs, f.tirs_cadres,
@@ -165,10 +161,10 @@ export async function getJoueurFiche(joueurId: number, saison: string): Promise<
       j.nom_complet, j.nom_court, j.date_naissance,
       j.nationalite_principale, j.poste_principal, j.poste_detail,
       j.pied_dominant, j.taille_cm, j.player_id_ss,
-      e.nom_complet as equipe, e.team_id_ss,
+      f.equipes as equipe, e.team_id_ss,
       l.nom_complet as ligue, l.nom_court as ligue_court, l.couleur_hex,
       s.saison_courte
-    FROM public.fact_stats f
+    FROM public.fact_saison f
     JOIN public.dim_joueurs j ON f.joueur_id = j.joueur_id
     JOIN public.dim_equipes e ON f.equipe_id = e.equipe_id
     JOIN public.dim_ligues  l ON f.ligue_id  = l.ligue_id
@@ -238,7 +234,7 @@ export async function getProfilsSimilaires(
       f.pct_shots_p90, f.pct_key_passes_p90,
       f.pct_dribbles_p90, f.pct_tackles_p90,
       f.pct_interceptions_p90, f.pct_passes_pct
-    FROM public.fact_stats f
+    FROM public.fact_saison f
     JOIN public.dim_joueurs j ON f.joueur_id = j.joueur_id
     JOIN public.dim_equipes e ON f.equipe_id = e.equipe_id
     JOIN public.dim_ligues  l ON f.ligue_id  = l.ligue_id
@@ -303,7 +299,7 @@ export async function getProgressionJoueur(joueurId: number): Promise<Progressio
       f.dribbles_p90, f.tackles_p90, f.interceptions_p90,
       f.score_pepite_corrige, f.rating,
       j.nom_complet, j.nom_court
-    FROM public.fact_stats f
+    FROM public.fact_saison f
     JOIN public.dim_saisons s ON f.saison_id = s.saison_id
     JOIN public.dim_joueurs j ON f.joueur_id = j.joueur_id
     WHERE f.joueur_id = ${joueurId}

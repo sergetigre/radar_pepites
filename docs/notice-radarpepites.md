@@ -106,6 +106,10 @@ Une fois le seuil franchi, le score combine :
   sont pas jugés sur les mêmes critères),
 - une **correction par niveau de ligue**.
 
+Un joueur transféré en cours de saison a **un seul score**, calculé sur ses
+minutes et ses stats de tous ses clubs. Il est classé avec le club où il a le
+plus joué ; sa fiche affiche tous ses clubs.
+
 Plus de détail technique dans `etl/load/gold_builder.py`.
 
 ---

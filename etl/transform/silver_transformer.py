@@ -672,6 +672,23 @@ def _upsert_sofascore_players(df: pd.DataFrame, engine, logger) -> int:
     return len(rows)
 
 
+def regrouper_fbref_par_ligue(df: pd.DataFrame, sommes: list, moyennes: list) -> pd.DataFrame:
+    """Une ligne FBref par joueur, ligue et saison. Quand un joueur change de
+    club dans la MÊME ligue, Sofascore donne une seule ligne avec le total de
+    la saison, FBref une ligne par club : on additionne les clubs FBref avant
+    de rapprocher les deux sources. `moyennes` est pondéré par les minutes."""
+    cles = ["name_norm", "born", "ligue_id", "saison_id"]
+    d = df.copy()
+    for col in moyennes:
+        d[f"_poids_{col}"] = d["minutes_fb"].where(d[col].notna())
+        d[col] = d[col] * d[f"_poids_{col}"]
+    poids = [f"_poids_{c}" for c in moyennes]
+    out = d.groupby(cles, dropna=False)[sommes + moyennes + poids].sum(min_count=1)
+    for col in moyennes:
+        out[col] = out[col] / out[f"_poids_{col}"].where(out[f"_poids_{col}"] > 0)
+    return out.drop(columns=poids).reset_index()
+
+
 # ── 3. players_combined ────────────────────────────────────────────────────────
 def build_players_combined(engine, logger: logging.Logger):
     logger.info("[3/7] Construction silver.players_combined")
@@ -746,6 +763,12 @@ def build_players_combined(engine, logger: logging.Logger):
         "interceptions": "interceptions_fb", "aerial_won_pct": "aerial_won_pct_fb",
         "minutes": "minutes_fb", "shots_p90": "shots_p90_fb",
     })
+    df_fb = regrouper_fbref_par_ligue(
+        df_fb,
+        sommes=["goals_fb", "assists_fb", "shots_fb", "shots_on_target_fb",
+                "tackles_won_fb", "interceptions_fb", "minutes_fb"],
+        moyennes=["aerial_won_pct_fb", "shots_p90_fb"],
+    )
 
     df_merged = df_ss.merge(
         df_fb[["name_norm","born","ligue_id","saison_id",
@@ -1083,7 +1106,7 @@ def build_keepers_combined(engine, logger: logging.Logger):
         """), conn)
 
         df_fb_raw = pd.read_sql(text("""
-            SELECT player_name, born, ligue_id, saison_id,
+            SELECT player_name, born, ligue_id, saison_id, minutes AS minutes_fb,
                    saves AS saves_fb, save_pct AS save_pct_fb,
                    goals_against AS goals_against_fb,
                    goals_against_p90 AS goals_against_p90_fb,
@@ -1096,8 +1119,14 @@ def build_keepers_combined(engine, logger: logging.Logger):
     df_fb_raw["name_norm"] = df_fb_raw["player_name"].apply(normalize_name)
     df_ss["name_norm"]     = df_ss["player_name"].apply(normalize_name)
 
+    df_fb = regrouper_fbref_par_ligue(
+        df_fb_raw,
+        sommes=["minutes_fb", "saves_fb", "goals_against_fb", "clean_sheets_fb", "pk_saved_fb"],
+        moyennes=["save_pct_fb", "goals_against_p90_fb", "clean_sheets_pct_fb"],
+    )
+
     df_merged = df_ss.merge(
-        df_fb_raw[["name_norm","born","ligue_id","saison_id",
+        df_fb[["name_norm","born","ligue_id","saison_id",
                    "saves_fb","save_pct_fb","goals_against_fb","goals_against_p90_fb",
                    "clean_sheets_fb","clean_sheets_pct_fb","pk_saved_fb"]],
         on=["name_norm","born","ligue_id","saison_id"],

@@ -24,14 +24,15 @@ ON CONFLICT (ligue_id) DO NOTHING;
 
 
 -- -------------------------------------------------------------
--- silver.ref_saisons : 4 saisons couvertes, 2025-2026 = courante
+-- silver.ref_saisons : 5 saisons, 2026-2027 = courante
 -- -------------------------------------------------------------
 INSERT INTO silver.ref_saisons (saison_id, annee_debut, annee_fin, saison_courte, est_courante)
 VALUES
     ('2022-2023', 2022, 2023, '22/23', FALSE),
     ('2023-2024', 2023, 2024, '23/24', FALSE),
     ('2024-2025', 2024, 2025, '24/25', FALSE),
-    ('2025-2026', 2025, 2026, '25/26', TRUE)
+    ('2025-2026', 2025, 2026, '25/26', FALSE),
+    ('2026-2027', 2026, 2027, '26/27', TRUE)
 ON CONFLICT (saison_id) DO NOTHING;
 
 

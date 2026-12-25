@@ -2,7 +2,8 @@
 # RadarPépites — Gold Builder — Score Pépite
 # Fichier  : etl/load/gold_builder.py
 # Rôle     : Calcule le Score Pépite RadarPépites pour chaque
-#            joueur dans public.fact_stats
+#            joueur et chaque saison, dans public.fact_saison
+#            - Regroupement des clubs d'une même saison (transferts)
 #            - Percentiles par poste x saison
 #            - Pondération par poste (poids définis)
 #            - Correction par niveau de ligue
@@ -26,6 +27,8 @@ from sqlalchemy import text
 DIR_ROOT = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(DIR_ROOT / "etl" / "transform"))
 from silver_transformer import get_engine  # noqa: E402 — pool_pre_ping/retry Neon
+sys.path.insert(0, str(DIR_ROOT / "etl" / "load"))
+from agregation_saison import agreger_par_saison  # noqa: E402
 
 engine = get_engine()
 
@@ -180,18 +183,35 @@ def prepare_columns():
             ADD COLUMN IF NOT EXISTS score_rang_ligue       INT,
             ADD COLUMN IF NOT EXISTS score_rang_global      INT;
     """
+    ddl_saison = (DIR_ROOT / "db" / "schema" / "11_create_fact_saison.sql").read_text(encoding="utf-8")
     with engine.connect() as conn:
         conn.execute(text(sql))
+        conn.exec_driver_sql(ddl_saison)
         conn.commit()
-    log.info("  Colonnes creees / verifiees")
+    log.info("  Colonnes et table fact_saison creees / verifiees")
 
 
 def load_fact_stats() -> pd.DataFrame:
+    # Sofascore donne une seule ligne par joueur et par ligue, au dernier club
+    # connu et avec le total de la saison. Si le joueur change de club dans la
+    # meme ligue entre deux collectes, l'ancienne ligne reste en base : on ne
+    # garde que la plus recemment collectee, sinon ses minutes compteraient
+    # deux fois.
     query = """
-        SELECT
-            f.stat_id, f.joueur_id, f.ligue_id, f.saison_id,
-            f.poste_id, f.est_u23, f.minutes, f.minutes_p90,
+        WITH vus AS (
+            SELECT player_id_ss, team_id, saison_id, MAX(date_maj) AS vu_le
+            FROM (
+                SELECT player_id_ss, team_id, saison_id, date_maj FROM silver.players_sofascore
+                UNION ALL
+                SELECT player_id_ss, team_id, saison_id, date_maj FROM silver.keepers_sofascore
+            ) t
+            GROUP BY 1, 2, 3
+        )
+        SELECT DISTINCT ON (f.joueur_id, f.saison_id, f.ligue_id)
+            f.joueur_id, f.equipe_id, e.nom_complet AS equipe,
+            f.ligue_id, f.saison_id, f.poste_id, f.age, f.minutes,
             f.matchs_joues, f.matchs_titulaire,
+            f.buts, f.passes_dec, f.tirs, f.tirs_cadres, f.xg, f.xag,
             f.buts_p90, f.passes_dec_p90, f.xg_p90, f.xag_p90,
             f.tirs_p90, f.tirs_cadres_p90,
             f.dribbles_p90, f.key_passes_p90,
@@ -199,9 +219,15 @@ def load_fact_stats() -> pd.DataFrame:
             f.degagements_p90, f.duels_aeriens_pct, f.passes_pct,
             f.saves_p90, f.goals_prevented, f.save_pct,
             f.clean_sheets_pct, f.long_balls_pct,
-            f.rating
+            f.rating, f.has_fbref_data, f.has_sofascore_data
         FROM public.fact_stats f
+        JOIN public.dim_equipes e ON e.equipe_id = f.equipe_id
+        LEFT JOIN vus v
+            ON v.player_id_ss::text = f.joueur_id
+           AND v.team_id::text = f.equipe_id
+           AND v.saison_id = f.saison_id
         WHERE f.poste_id IS NOT NULL
+        ORDER BY f.joueur_id, f.saison_id, f.ligue_id, v.vu_le DESC NULLS LAST
     """
     df = pd.read_sql(query, engine)
     log.info(f"  {len(df)} lignes lues depuis public.fact_stats")
@@ -286,7 +312,7 @@ def compute_score_pepite(df: pd.DataFrame) -> pd.DataFrame:
                 deno += poids_val
 
         score      = round(num / deno, 2) if deno > 0 else None
-        coeff      = COEFF_LIGUE.get(row.get("ligue_id", ""), 1.0)
+        coeff      = row["coeff_ligue"]
         score_corr = min(round(score * coeff, 2), 100.0) if score is not None else None
 
         scores.append(score)
@@ -315,45 +341,55 @@ def compute_rangs(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def update_fact_stats(df: pd.DataFrame):
-    all_cols = [
-        "pct_goals_p90", "pct_xg_p90", "pct_assists_p90",
-        "pct_xag_p90", "pct_shots_p90", "pct_tirs_cadres_p90",
-        "pct_key_passes_p90", "pct_dribbles_p90",
-        "pct_tackles_p90", "pct_interceptions_p90",
-        "pct_degagements_p90", "pct_duels_aeriens_pct",
-        "pct_passes_pct", "pct_goals_prevented",
-        "pct_save_pct", "pct_saves_p90",
-        "pct_clean_sheets_pct", "pct_long_balls_pct",
-        "score_pepite", "score_pepite_corrige",
-        "score_rang_ligue", "score_rang_global",
-    ]
+COLS_SCORE = [
+    "pct_goals_p90", "pct_xg_p90", "pct_assists_p90",
+    "pct_xag_p90", "pct_shots_p90", "pct_tirs_cadres_p90",
+    "pct_key_passes_p90", "pct_dribbles_p90",
+    "pct_tackles_p90", "pct_interceptions_p90",
+    "pct_degagements_p90", "pct_duels_aeriens_pct",
+    "pct_passes_pct", "pct_goals_prevented",
+    "pct_save_pct", "pct_saves_p90",
+    "pct_clean_sheets_pct", "pct_long_balls_pct",
+    "score_pepite", "score_pepite_corrige",
+    "score_rang_ligue", "score_rang_global",
+]
 
-    cols_dispo = [c for c in all_cols if c in df.columns]
-    df_update  = df[["stat_id"] + cols_dispo].copy()
 
+def save_scores(df: pd.DataFrame):
+    """Remplace fact_saison et reporte le score de la saison sur chaque ligne
+    club de fact_stats (encore lue par l'app Streamlit). Une seule
+    transaction : le site ne voit jamais un etat intermediaire."""
+    df_out = df.copy()
     for col in ["score_rang_ligue", "score_rang_global"]:
-        if col in df_update.columns:
-            df_update[col] = df_update[col].astype(float)
+        df_out[col] = df_out[col].astype(float)
 
-    log.info(f"  Chargement de {len(df_update)} lignes dans tmp_score_pepite...")
-    df_update.to_sql(
-        "tmp_score_pepite", engine,
+    log.info(f"  Chargement de {len(df_out)} lignes dans tmp_fact_saison...")
+    df_out.to_sql(
+        "tmp_fact_saison", engine,
         schema="public", if_exists="replace", index=False
     )
 
-    set_clause = ", ".join([f"{c} = t.{c}" for c in cols_dispo])
-    with engine.connect() as conn:
+    cols = list(df_out.columns)
+    set_clause = ", ".join(f"{c} = t.{c}" for c in COLS_SCORE)
+    with engine.begin() as conn:
+        types = dict(conn.execute(text("""
+            SELECT column_name, data_type FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'fact_saison'
+        """)).fetchall())
+        select = ", ".join(f"CAST({c} AS {types[c]})" for c in cols)
+        conn.execute(text("DELETE FROM public.fact_saison"))
+        conn.execute(text(
+            f"INSERT INTO public.fact_saison ({', '.join(cols)}) SELECT {select} FROM public.tmp_fact_saison"
+        ))
         conn.execute(text(f"""
             UPDATE public.fact_stats f
             SET {set_clause}
-            FROM public.tmp_score_pepite t
-            WHERE f.stat_id = t.stat_id
+            FROM public.fact_saison t
+            WHERE f.joueur_id = t.joueur_id AND f.saison_id = t.saison_id
         """))
-        conn.execute(text("DROP TABLE IF EXISTS public.tmp_score_pepite"))
-        conn.commit()
+        conn.execute(text("DROP TABLE public.tmp_fact_saison"))
 
-    log.info(f"  {len(df_update)} lignes mises a jour dans fact_stats")
+    log.info(f"  {len(df_out)} lignes ecrites dans fact_saison")
 
 
 def create_score_view():
@@ -400,8 +436,11 @@ def create_score_view():
             ROUND(f.rating::numeric, 2)                 AS rating_reference,
             f.est_u23,
             f.has_fbref_data,
-            f.has_sofascore_data
-        FROM public.fact_stats  f
+            f.has_sofascore_data,
+            e.team_id_ss,
+            f.equipes,
+            f.nb_clubs
+        FROM public.fact_saison f
         JOIN public.dim_joueurs j ON f.joueur_id  = j.joueur_id
         JOIN public.dim_equipes e ON f.equipe_id  = e.equipe_id
         JOIN public.dim_ligues  l ON f.ligue_id   = l.ligue_id
@@ -421,7 +460,7 @@ def verify():
         SELECT COUNT(*) as total,
                COUNT(score_pepite) as avec_score,
                COUNT(CASE WHEN est_u23=TRUE AND score_pepite IS NOT NULL THEN 1 END) as u23_score
-        FROM public.fact_stats
+        FROM public.fact_saison
     """
     q_top10 = """
         SELECT rang_global AS rang, joueur, poste_id, ligue, equipe,
@@ -448,7 +487,7 @@ def verify():
     log.info("\n" + "=" * 65)
     log.info("  VERIFICATION FINALE")
     log.info("=" * 65)
-    log.info(f"  Total fact_stats    : {stats['total'].iloc[0]}")
+    log.info(f"  Total fact_saison   : {stats['total'].iloc[0]}")
     log.info(f"  Avec Score Pepite   : {stats['avec_score'].iloc[0]}")
     log.info(f"  U23 avec Score      : {stats['u23_score'].iloc[0]}")
     log.info("\n=== TOP 10 PEPITES U23 — 2024-2025 ===")
@@ -468,10 +507,12 @@ def run():
     try:
         prepare_columns()
         df = load_fact_stats()
+        df = agreger_par_saison(df, COEFF_LIGUE)
+        log.info(f"  {len(df)} joueurs-saisons, dont {(df['nb_clubs'] > 1).sum()} avec plusieurs clubs")
         df = compute_percentiles(df)
         df = compute_score_pepite(df)
         df = compute_rangs(df)
-        update_fact_stats(df)
+        save_scores(df)
         create_score_view()
         verify()
         duree = datetime.now() - start

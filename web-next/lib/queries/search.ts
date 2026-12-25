@@ -53,7 +53,7 @@ export async function searchGk(nom: string): Promise<GkSearchResult[]> {
       f.joueur_id, j.nom_complet as joueur,
       e.nom_complet as equipe, f.ligue_id, f.saison_id,
       CONCAT(j.nom_complet, ' — ', e.nom_complet, ' — ', f.saison_id) as joueur_saison
-    FROM public.fact_stats f
+    FROM public.fact_saison f
     JOIN public.dim_joueurs j ON f.joueur_id = j.joueur_id
     JOIN public.dim_equipes e ON f.equipe_id = e.equipe_id
     WHERE f.poste_id = 'GK' AND f.est_u23 = TRUE
@@ -91,7 +91,7 @@ export async function searchGkUnique(nom: string): Promise<UniqueSearchResult[]>
     SELECT joueur_id, joueur FROM (
       SELECT DISTINCT ON (f.joueur_id)
         f.joueur_id, j.nom_complet as joueur, f.saison_id
-      FROM public.fact_stats f
+      FROM public.fact_saison f
       JOIN public.dim_joueurs j ON f.joueur_id = j.joueur_id
       WHERE f.poste_id = 'GK' AND f.est_u23 = TRUE
         AND unaccent(LOWER(j.nom_complet)) LIKE unaccent(LOWER(${"%" + nom + "%"}))
