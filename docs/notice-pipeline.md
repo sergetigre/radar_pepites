@@ -103,7 +103,21 @@ L'écran est organisé en 3 blocs, dans l'ordre où ils doivent être lancés :
 bas, de gauche à droite dans chaque bloc. Chaque étape attend la fin de la
 précédente — un bouton reste bloqué/grisé pendant qu'une étape tourne.
 
-### Historique
+### Historique des données
+
+- **Bronze** : un fichier daté par collecte. Les anciens sont déplacés dans
+  `_ARCHIVES_DOUBLONS/`, jamais supprimés.
+- **Silver** : le dernier état nettoyé.
+- **Gold** : le dernier état, plus les états précédents dans
+  `public.fact_saison_historique` (stats et Score Pépite) et
+  `public.valeur_marchande_historique`. La vue `gold.vue_evolution_joueur`
+  donne l'évolution d'une collecte à l'autre.
+
+L'historique s'écrit à l'étape **Score Pépite**. Il faut donc aller jusqu'à
+cette étape après chaque collecte : une collecte jamais consolidée n'apparaît
+pas. Relancer l'étape sans nouvelle collecte remplace le dernier état.
+
+### Historique des lancements
 
 En bas de page : chaque lancement (manuel ou en ligne de commande, voir
 plus bas) apparaît avec sa date, sa durée et son statut (🟢 succès /

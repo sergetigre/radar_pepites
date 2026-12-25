@@ -8,6 +8,7 @@
 #            - Pondération par poste (poids définis)
 #            - Correction par niveau de ligue
 #            - Rangs ligue et global
+#            - Historique : état gardé à chaque collecte (historique.py)
 # Usage    : python etl/load/gold_builder.py
 # =============================================================
 
@@ -29,6 +30,7 @@ sys.path.insert(0, str(DIR_ROOT / "etl" / "transform"))
 from silver_transformer import get_engine  # noqa: E402 — pool_pre_ping/retry Neon
 sys.path.insert(0, str(DIR_ROOT / "etl" / "load"))
 from agregation_saison import agreger_par_saison  # noqa: E402
+from historique import enregistrer_historique  # noqa: E402
 
 engine = get_engine()
 
@@ -388,6 +390,7 @@ def save_scores(df: pd.DataFrame):
             WHERE f.joueur_id = t.joueur_id AND f.saison_id = t.saison_id
         """))
         conn.execute(text("DROP TABLE public.tmp_fact_saison"))
+        enregistrer_historique(conn, log)
 
     log.info(f"  {len(df_out)} lignes ecrites dans fact_saison")
 
