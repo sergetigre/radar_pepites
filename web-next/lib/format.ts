@@ -18,3 +18,15 @@ export function unaccent(s: string): string {
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase();
 }
+
+// Valeur marchande en euros -> "4,2 M€" / "350 k€", selon la langue.
+export function formatValeur(euros: number | null | undefined, locale: string): string {
+  if (euros == null) return "—";
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "EUR",
+    notation: "compact",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  }).format(euros);
+}

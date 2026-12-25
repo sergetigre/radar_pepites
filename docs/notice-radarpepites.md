@@ -58,6 +58,17 @@ Vue recrutement, sur une ou plusieurs ligues à la fois, avec un filtre
   mais temps de jeu sous la médiane : des joueurs au potentiel pas encore
   pleinement exploité (peu de minutes).
 
+### Recherche recruteur (`/recherche`)
+
+Recherche multicritère : poste, championnat, saison, âge, valeur marchande,
+minutes, Score Pépite, taille, pied, nationalité et stats minimales. La page a
+ses propres critères, indépendants des filtres de la barre latérale.
+
+- La valeur marchande est la **dernière connue**, pas celle de la saison
+  choisie. Fixer un minimum ou un maximum écarte les joueurs sans valeur.
+- « Enregistrer » garde la recherche dans le navigateur utilisé, sans compte.
+- « Copier le lien » donne une adresse qui rouvre la même recherche.
+
 ### Radar Joueur / Radar GK
 
 Recherchez un joueur par son nom (2 lettres minimum). La fiche affiche :

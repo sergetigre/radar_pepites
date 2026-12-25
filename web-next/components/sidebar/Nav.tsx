@@ -42,6 +42,7 @@ export function Nav() {
 
   const topLink: NavLink = { href: "/", label: t.nav.dashboard, icon: "dashboard" };
   const topPepitesLink: NavLink = { href: "/championnats", label: t.nav.topPepites, icon: "emoji_events" };
+  const scoutLink: NavLink = { href: "/recherche", label: t.nav.scoutSearch, icon: "person_search" };
   const navGroups: NavGroup[] = [
     {
       section: t.nav.fieldPlayersSection,
@@ -96,6 +97,7 @@ export function Nav() {
 
       <NavItem item={topLink} pathname={pathname} />
       <NavItem item={topPepitesLink} pathname={pathname} />
+      <NavItem item={scoutLink} pathname={pathname} />
 
       {navGroups.map((group) => {
         const open = isOpen(group);
