@@ -1,0 +1,125 @@
+// Recherche recruteur : critères <-> URL. Client-safe (aucun accès base) :
+// une recherche EST une URL, donc partageable et enregistrable sans compte.
+
+import { ALL_POSTES } from "@/lib/constants/postes";
+import { getParam, parseList } from "@/lib/filters";
+
+// Stats proposées en seuil minimum. La clé sert de paramètre d'URL et de nom
+// de colonne dans public.fact_saison (requête : lib/queries/recherche.ts).
+export const STATS_JOUEUR = [
+  "buts_p90", "xg_p90", "passes_dec_p90", "xag_p90", "key_passes_p90",
+  "dribbles_p90", "tackles_p90", "interceptions_p90", "passes_pct",
+] as const;
+export const STATS_GARDIEN = ["saves_p90", "goals_prevented"] as const;
+export const STATS = [...STATS_JOUEUR, ...STATS_GARDIEN] as const;
+export type Stat = (typeof STATS)[number];
+
+// MF et DF : joueurs dont la source ne donne pas le poste précis (115 U23 en
+// 2025-2026). Sans eux ici, la recherche ne les trouverait jamais.
+export const POSTES_RECHERCHE = [...ALL_POSTES, "MF", "DF", "GK"];
+export const PIEDS = ["Right", "Left", "Both"] as const;
+export const TRIS = ["score", "valeur_asc", "valeur_desc", "age", "minutes", ...STATS] as const;
+export type Tri = (typeof TRIS)[number];
+
+export const PAR_PAGE = 25;
+
+export type Recherche = {
+  saison: string;
+  ligues: string[];
+  postes: string[];
+  nationalites: string[] | null; // null = toutes, y compris inconnue
+  pied: string | null;
+  ageMin: number | null;
+  ageMax: number | null;
+  tailleMin: number | null;
+  minutesMin: number | null;
+  scoreMin: number | null;
+  valeurMin: number | null; // euros
+  valeurMax: number | null; // euros ; exclut les joueurs sans valeur connue
+  stats: Partial<Record<Stat, number>>;
+  tri: Tri;
+  page: number;
+};
+
+type Params = URLSearchParams | Record<string, string | string[] | undefined>;
+
+function nombre(params: Params, cle: string): number | null {
+  const brut = getParam(params, cle)?.trim().replace(",", ".");
+  if (!brut) return null;
+  const n = Number(brut);
+  return Number.isFinite(n) ? n : null;
+}
+
+// Les colonnes comparées sont entières en base : 20.5 y ferait échouer la requête.
+function entier(params: Params, cle: string): number | null {
+  const n = nombre(params, cle);
+  return n === null || Math.abs(n) > 2_000_000_000 ? null : Math.round(n);
+}
+
+export function lireRecherche(params: Params, ligueIds: string[], saisons: string[]): Recherche {
+  const saison = getParam(params, "saison");
+  const nat = getParam(params, "nat");
+  const pied = getParam(params, "pied");
+  const tri = getParam(params, "tri");
+  const stats: Recherche["stats"] = {};
+  for (const s of STATS) {
+    const min = nombre(params, s);
+    if (min !== null) stats[s] = min;
+  }
+  return {
+    saison: saison && saisons.includes(saison) ? saison : (saisons[0] ?? ""),
+    ligues: parseList(getParam(params, "ligues"), ligueIds),
+    postes: parseList(getParam(params, "postes"), POSTES_RECHERCHE),
+    nationalites: nat === undefined ? null : parseList(nat, []),
+    pied: PIEDS.find((p) => p === pied) ?? null,
+    ageMin: entier(params, "age_min"),
+    ageMax: entier(params, "age_max"),
+    tailleMin: entier(params, "taille_min"),
+    minutesMin: entier(params, "min_min"),
+    scoreMin: nombre(params, "score_min"),
+    valeurMin: entier(params, "valeur_min"),
+    valeurMax: entier(params, "valeur_max"),
+    stats,
+    tri: TRIS.find((x) => x === tri) ?? "score",
+    page: Math.min(Math.max(entier(params, "page") ?? 1, 1), 10_000),
+  };
+}
+
+// --- Recherches enregistrées (dans le navigateur, sans compte) -------------
+
+export type RechercheEnregistree = { nom: string; url: string };
+const CLE_STOCKAGE = "radarpepites.recherches";
+const MAX_ENREGISTREES = 30;
+
+export function listerRecherches(stockage: Pick<Storage, "getItem">): RechercheEnregistree[] {
+  try {
+    const lu: unknown = JSON.parse(stockage.getItem(CLE_STOCKAGE) ?? "[]");
+    if (!Array.isArray(lu)) return [];
+    return lu.filter((r) => typeof r?.nom === "string" && typeof r?.url === "string");
+  } catch {
+    return []; // stockage bloqué ou contenu illisible
+  }
+}
+
+/** Même nom = remplacement. La page courante n'est pas retenue. */
+export function enregistrerRecherche(
+  stockage: Pick<Storage, "getItem" | "setItem">,
+  nom: string,
+  params: URLSearchParams
+): RechercheEnregistree[] {
+  const propres = new URLSearchParams(params);
+  propres.delete("page");
+  const autres = listerRecherches(stockage).filter((r) => r.nom !== nom);
+  const liste = [{ nom, url: propres.toString() }, ...autres].slice(0, MAX_ENREGISTREES);
+  stockage.setItem(CLE_STOCKAGE, JSON.stringify(liste));
+  return liste;
+}
+
+export function supprimerRecherche(
+  stockage: Pick<Storage, "getItem" | "setItem">,
+  nom: string
+): RechercheEnregistree[] {
+  const liste = listerRecherches(stockage).filter((r) => r.nom !== nom);
+  stockage.setItem(CLE_STOCKAGE, JSON.stringify(liste));
+  return liste;
+}

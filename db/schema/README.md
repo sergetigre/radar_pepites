@@ -27,6 +27,7 @@ vue_top_u23_par_ligue, vue_radar_joueur, vue_progression_saison
 09_create_media_assets.sql
 10_create_pipeline_runs.sql
 11_create_fact_saison.sql (aussi exécuté par etl/load/gold_builder.py)
+12_add_valeur_marchande.sql (aussi exécuté par silver_transformer.py)
 
 ## Sources de données
 - fbref via soccerdata → Big 5 (ENG, ESP, GER, ITA, FRA)

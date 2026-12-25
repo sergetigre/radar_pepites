@@ -200,6 +200,12 @@ def league_from_filename(fname: str) -> Optional[str]:
     return m.group(1) if m else None
 
 
+def valeur_en_euros(valeur, devise) -> Optional[int]:
+    """Valeur marchande, uniquement si elle est positive et en euros."""
+    v = pd.to_numeric(valeur, errors="coerce")
+    return int(v) if pd.notna(v) and v > 0 and devise == "EUR" else None
+
+
 # ── 0. Infos bio joueurs (players_info) ────────────────────────────────────────
 POSITION_MAP = {"G": "GK", "D": "DF", "M": "MF", "F": "FW"}
 
@@ -233,6 +239,10 @@ def load_players_info(engine, logger: logging.Logger):
         if pd.notna(r.nom_en)
     }
 
+    ddl = (ROOT / "db" / "schema" / "12_add_valeur_marchande.sql").read_text(encoding="utf-8")
+    with engine.begin() as conn:
+        conn.exec_driver_sql(ddl)
+
     total_upserted = 0
     unique_ids: set = set()
 
@@ -261,6 +271,14 @@ def load_players_info(engine, logger: logging.Logger):
         df["pied_dominant"]     = df.get("preferred_foot")
         df["taille_cm"]         = pd.to_numeric(df.get("height"), errors="coerce")
         df["poids_kg"]          = pd.to_numeric(df.get("weight"), errors="coerce")
+        df["valeur_marchande"]  = pd.Series(
+            [valeur_en_euros(v, d) for v, d in zip(df.get("market_value", [None] * len(df)),
+                                                   df.get("market_currency", [None] * len(df)))],
+            index=df.index, dtype=object,
+        )
+        df["valeur_maj"] = pd.to_datetime(
+            df.get("_scraped_at", pd.Series(index=df.index, dtype=object)), errors="coerce"
+        ).dt.date.where(df["valeur_marchande"].notna(), None)
         df["nom_court"]         = None
         df["nationalite2_id"]   = None
         df["player_name_fbref"] = None
@@ -272,6 +290,7 @@ def load_players_info(engine, logger: logging.Logger):
             "player_id_ss","player_name","nom_court","date_naissance","annee_naissance",
             "is_u23","nationalite_id","nationalite2_id","poste_principal","poste_detail",
             "pied_dominant","taille_cm","poids_kg","player_name_fbref","born_fbref","date_maj",
+            "valeur_marchande","valeur_maj",
         ]
         for c in silver_cols:
             if c not in df.columns:
@@ -286,11 +305,13 @@ def load_players_info(engine, logger: logging.Logger):
             INSERT INTO silver.players_info
                 (player_id_ss, player_name, nom_court, date_naissance, annee_naissance,
                  is_u23, nationalite_id, nationalite2_id, poste_principal, poste_detail,
-                 pied_dominant, taille_cm, poids_kg, player_name_fbref, born_fbref, date_maj)
+                 pied_dominant, taille_cm, poids_kg, player_name_fbref, born_fbref, date_maj,
+                 valeur_marchande, valeur_maj)
             VALUES
                 (:player_id_ss, :player_name, :nom_court, :date_naissance, :annee_naissance,
                  :is_u23, :nationalite_id, :nationalite2_id, :poste_principal, :poste_detail,
-                 :pied_dominant, :taille_cm, :poids_kg, :player_name_fbref, :born_fbref, :date_maj)
+                 :pied_dominant, :taille_cm, :poids_kg, :player_name_fbref, :born_fbref, :date_maj,
+                 :valeur_marchande, :valeur_maj)
             ON CONFLICT (player_id_ss) DO UPDATE SET
                 player_name      = EXCLUDED.player_name,
                 date_naissance    = EXCLUDED.date_naissance,
@@ -302,6 +323,9 @@ def load_players_info(engine, logger: logging.Logger):
                 pied_dominant     = EXCLUDED.pied_dominant,
                 taille_cm         = EXCLUDED.taille_cm,
                 poids_kg          = EXCLUDED.poids_kg,
+                -- une collecte sans valeur n'efface pas la dernière connue
+                valeur_maj        = COALESCE(EXCLUDED.valeur_maj, players_info.valeur_maj),
+                valeur_marchande  = COALESCE(EXCLUDED.valeur_marchande, players_info.valeur_marchande),
                 date_maj          = EXCLUDED.date_maj
         """)
         execute_with_retry(engine, sql, rows, logger)

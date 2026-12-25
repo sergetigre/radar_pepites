@@ -188,7 +188,9 @@ def load_dim_joueurs(engine, logger):
                 pi.poste_detail,
                 u.pied_dominant,
                 u.taille_cm,
-                pi.poids_kg
+                pi.poids_kg,
+                pi.valeur_marchande,
+                pi.valeur_maj
             FROM (
                 SELECT player_id_ss, player_name, date_naissance, nationalite_id,
                        poste_principal, pied_dominant, taille_cm
@@ -215,13 +217,20 @@ def load_dim_joueurs(engine, logger):
     df["poste_principal"] = df["poste_principal"].where(df["poste_principal"].isin(valid_poste), None)
 
     rows = to_records(df)
+    execute_with_retry(engine, text("""
+        ALTER TABLE public.dim_joueurs
+            ADD COLUMN IF NOT EXISTS valeur_marchande BIGINT,
+            ADD COLUMN IF NOT EXISTS valeur_maj       DATE
+    """), {}, logger)
     sql = text("""
         INSERT INTO dim_joueurs
             (joueur_id, player_id_ss, nom_complet, nom_court, date_naissance, nationalite_principale,
-             deuxieme_nationalite, poste_principal, poste_detail, pied_dominant, taille_cm, poids_kg)
+             deuxieme_nationalite, poste_principal, poste_detail, pied_dominant, taille_cm, poids_kg,
+             valeur_marchande, valeur_maj)
         VALUES
             (:joueur_id, :player_id_ss, :nom_complet, :nom_court, :date_naissance, :nationalite_principale,
-             :deuxieme_nationalite, :poste_principal, :poste_detail, :pied_dominant, :taille_cm, :poids_kg)
+             :deuxieme_nationalite, :poste_principal, :poste_detail, :pied_dominant, :taille_cm, :poids_kg,
+             :valeur_marchande, :valeur_maj)
         ON CONFLICT (joueur_id) DO UPDATE SET
             player_id_ss = EXCLUDED.player_id_ss,
             nom_complet = EXCLUDED.nom_complet, nom_court = EXCLUDED.nom_court,
@@ -230,7 +239,9 @@ def load_dim_joueurs(engine, logger):
             deuxieme_nationalite = EXCLUDED.deuxieme_nationalite,
             poste_principal = EXCLUDED.poste_principal, poste_detail = EXCLUDED.poste_detail,
             pied_dominant = EXCLUDED.pied_dominant, taille_cm = EXCLUDED.taille_cm,
-            poids_kg = EXCLUDED.poids_kg, date_maj = NOW()
+            poids_kg = EXCLUDED.poids_kg,
+            valeur_marchande = EXCLUDED.valeur_marchande, valeur_maj = EXCLUDED.valeur_maj,
+            date_maj = NOW()
     """)
     execute_with_retry(engine, sql, rows, logger)
 
