@@ -14,7 +14,7 @@ export function GraphiqueProgression({ data, metrics, type }: { data: Progressio
   const { theme } = useTheme();
   const { locale } = useI18n();
   const c = CHART_COLORS[theme];
-  const palette = [...c.joueurs, ...(theme === "dark" ? ["#E8BD62", "#E58BC1", "#5CC8D0"] : ["#8A6A00", "#9C2F78", "#0D7480"])];
+  const palette = [...c.joueurs, ...(theme === "dark" ? ["#4CC38A", "#E58BC1", "#5CC8D0"] : ["#8A6A00", "#9C2F78", "#5A6072"])];
   // Le score va de 0 à 100, les autres stats dépassent rarement 5.
   const decimales = metrics.every((m) => m.col === "score_pepite_corrige") ? 0 : 2;
 

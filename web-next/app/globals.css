@@ -1,74 +1,74 @@
 @import "tailwindcss";
 
-/* Palette RadarPépites : vert terrain, jaune pour le Score Pépite.
+/* Palette RadarPépites : bleu nuit, citron vert pour le Score Pépite.
    Thème clair par défaut, variante sombre pilotée par l'attribut data-theme
    sur <html> (cf. ThemeProvider) : mêmes noms de variables réassignés, donc
    toutes les classes Tailwind (bg-bg, text-text, border-border...) suivent.
    Copie JS pour les graphiques : lib/theme/chartColors.ts. */
 @theme {
-  --color-primary: #157a50;
-  --color-primary-light: #0e4a33;
+  --color-primary: #2450c4;
+  --color-primary-light: #162f78;
   --color-on-primary: #ffffff;
   /* Bonnes valeurs : toujours vert, même si la couleur du site change. */
   --color-good: #157a50;
 
-  /* Bandeaux verts en haut des pages : identiques dans l'esprit des deux
+  /* Bandeaux bleus en haut des pages : identiques dans l'esprit des deux
      thèmes, toujours avec du texte clair dessus. */
-  --color-header: #0a3525;
-  --color-hero: #0e4a33;
-  --color-hero-line: #7fae97;
-  --color-hero-muted: #dcebe2;
+  --color-header: #0a1536;
+  --color-hero: #122558;
+  --color-hero-line: #8197d1;
+  --color-hero-muted: #dbe3f7;
 
   /* Réservé au Score Pépite, à l'onglet actif et à l'action principale. */
-  --color-accent: #ffd23f;
-  --color-on-accent: #10201a;
-  --color-accent-dark: #e6b41f;
+  --color-accent: #c9f04d;
+  --color-on-accent: #0a1536;
+  --color-accent-dark: #a5cc2c;
 
   /* Terrains dessinés et silhouette sans photo. */
-  --color-pitch: #0f5138;
-  --color-pitch-alt: #12583d;
-  --color-pitch-line: #7fae97;
-  --color-silhouette: #5f8573;
+  --color-pitch: #15306f;
+  --color-pitch-alt: #19377c;
+  --color-pitch-line: #7f97d8;
+  --color-silhouette: #647bb5;
 
-  --color-bg: #f3f6f1;
+  --color-bg: #f2f4fa;
   --color-card: #ffffff;
-  --color-border: #d5ddd6;
-  --color-field: #9aaba1;
-  --color-track: #dbe5de;
+  --color-border: #d4daea;
+  --color-field: #97a1bd;
+  --color-track: #d9dfee;
 
-  --color-text: #10201a;
-  --color-text-muted: #4b5d54;
-  --color-text-nav: #25382f;
+  --color-text: #0e1530;
+  --color-text-muted: #4a5470;
+  --color-text-nav: #232c49;
 
   --color-danger: #b23a2e;
   --color-warning: #8a5a10;
   --color-versus: #b04c17;
 
-  --color-overlay: rgba(16, 32, 26, 0.06);
+  --color-overlay: rgba(14, 21, 48, 0.06);
 
   --font-sans: var(--font-barlow), Arial, Helvetica, sans-serif;
   --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
 }
 
 :root[data-theme="dark"] {
-  --color-primary: #4cc38a;
-  --color-primary-light: #7ddcae;
-  --color-on-primary: #07130d;
+  --color-primary: #86a6ff;
+  --color-primary-light: #b0c5ff;
+  --color-on-primary: #0a1230;
   --color-good: #4cc38a;
 
-  --color-header: #071e15;
-  --color-hero: #0c3a29;
-  --color-hero-line: #5f8f79;
+  --color-header: #070e26;
+  --color-hero: #0f1f4b;
+  --color-hero-line: #6278b3;
 
-  --color-bg: #0b1511;
-  --color-card: #13221b;
-  --color-border: #2a3d33;
-  --color-field: #4f665a;
-  --color-track: #2a3d33;
+  --color-bg: #0a0f1e;
+  --color-card: #131a2e;
+  --color-border: #29334f;
+  --color-field: #4d5a7d;
+  --color-track: #29334f;
 
-  --color-text: #eef5f0;
-  --color-text-muted: #a3b8ad;
-  --color-text-nav: #d3e0d8;
+  --color-text: #eef1fa;
+  --color-text-muted: #a4aec8;
+  --color-text-nav: #d2d9ea;
 
   --color-danger: #f08a7d;
   --color-warning: #e8bd62;
