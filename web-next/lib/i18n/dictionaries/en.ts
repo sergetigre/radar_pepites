@@ -237,6 +237,8 @@ const en = {
     nationality: "Nationality",
     addCountry: "Add a country",
     remove: "Remove {name}",
+    removed: "“{name}” removed",
+    undo: "Undo",
     stats: "Minimum stats",
     statsHint: "Per 90 minutes, except pass accuracy (%) and goals prevented (season total). Unless you set “Min. minutes”, only players with 450 minutes or more count (270 for a goalkeeper).",
     search: "Search",

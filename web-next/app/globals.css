@@ -197,7 +197,7 @@ body {
   border-color: var(--color-primary);
 }
 .puce[aria-pressed="true"],
-.puce[aria-current="true"] {
+.puce[aria-current="true"]:not(.onglet) {
   background: var(--color-primary);
   border-color: var(--color-primary);
   color: var(--color-on-primary);
@@ -315,4 +315,120 @@ body {
 .stat-best {
   color: var(--color-primary);
   font-weight: 700;
+}
+
+/* ── Mouvement ────────────────────────────────────────── */
+/* Une transition CSS repart toujours de l'état affiché : changer d'avis en
+   cours de route répond tout de suite. */
+.btn,
+.puce,
+.critere,
+.appui {
+  transition:
+    scale 0.4s cubic-bezier(0.3, 2.2, 0.5, 1),
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.btn:active,
+.puce:active,
+.critere:active,
+.appui:active {
+  scale: 0.95;
+  transition-duration: 0.08s, 0.15s, 0.15s, 0.15s;
+}
+
+/* Fond de l'onglet actif, déplacé par components/ui/Onglets.tsx */
+.onglet {
+  position: relative;
+}
+.onglet[aria-current] {
+  isolation: isolate;
+  z-index: 1;
+}
+.onglet[aria-current]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--onglet, var(--color-primary));
+}
+.puce.onglet[aria-current] {
+  border-color: transparent;
+  background: none;
+  color: var(--color-on-primary);
+}
+.puce.onglet[aria-current]::before {
+  top: -1px;
+  left: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+}
+
+.icones-theme {
+  display: grid;
+}
+.icones-theme > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.25s ease,
+    rotate 0.35s ease,
+    scale 0.35s ease;
+}
+.icones-theme[data-montre="soleil"] > :last-child,
+.icones-theme[data-montre="lune"] > :first-child {
+  opacity: 0;
+  rotate: 90deg;
+  scale: 0.3;
+}
+
+.barre {
+  animation: remplir 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes remplir {
+  from {
+    width: 0;
+  }
+}
+.apparait {
+  animation: apparaitre 0.25s ease-out;
+}
+@keyframes apparaitre {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+/* Volets <details> : s'ouvrent depuis leur place (sans effet si le
+   navigateur ne connaît pas ces propriétés). */
+:root {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  height: 0;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+  transition:
+    height 0.3s ease,
+    content-visibility 0.3s allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::details-content {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+  }
 }

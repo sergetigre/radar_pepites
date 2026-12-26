@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ChoixSaison } from "@/components/ui/ChoixSaison";
+import { Compteur } from "@/components/ui/Compteur";
+import { Onglets } from "@/components/ui/Onglets";
 import { SafeImg } from "@/components/ui/SafeImg";
-import { formatNumber, formatValeur } from "@/lib/format";
+import { formatValeur } from "@/lib/format";
 import { flagImageUrl, ligueLogoInvert, ligueLogoUrl, playerPhotoUrl, teamLogoUrl } from "@/lib/media";
 import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
 import type { GkFiche } from "@/lib/queries/gardiens";
@@ -77,7 +79,7 @@ export function EnteteFiche({
           </div>
           {score != null && (
             <div className="bg-accent text-on-accent rounded-[10px] px-4 md:px-6 pt-2.5 pb-2 text-center">
-              <div className="font-display font-bold leading-[0.95] text-[4.2rem] md:text-[6rem]">{formatNumber(score, 0)}</div>
+              <div className="font-display font-bold leading-[0.95] text-[4.2rem] md:text-[6rem]"><Compteur valeur={score} locale={locale} /></div>
               <div className="font-bold text-sm md:text-base">Score Pépite</div>
             </div>
           )}
@@ -123,21 +125,21 @@ export function EnteteFiche({
           ))}
         </dl>
 
-        <nav aria-label={tf.sections} className="flex gap-1">
+        <Onglets actif={vue} aria-label={tf.sections} className="flex gap-1 relative">
           {VUES.map((v) => (
             <Link
               key={v}
               href={onglet(v)}
               scroll={false}
               aria-current={v === vue ? "page" : undefined}
-              className={`font-display font-bold text-[1.15rem] md:text-[1.35rem] min-h-[50px] px-3 md:px-5 flex items-center rounded-t-lg text-center leading-none ${
-                v === vue ? "bg-bg text-text" : "bg-header hover:underline"
+              className={`onglet [--onglet:var(--color-bg)] font-display font-bold text-[1.15rem] md:text-[1.35rem] min-h-[50px] px-3 md:px-5 flex items-center rounded-t-lg text-center leading-none ${
+                v === vue ? "text-text" : "bg-header hover:underline"
               }`}
             >
               {libelles[v]}
             </Link>
           ))}
-        </nav>
+        </Onglets>
       </div>
     </section>
   );

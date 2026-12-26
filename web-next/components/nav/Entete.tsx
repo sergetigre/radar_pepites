@@ -7,6 +7,7 @@ import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { RechercheGlobale } from "@/components/nav/RechercheGlobale";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Icon } from "@/components/ui/Icon";
+import { Onglets } from "@/components/ui/Onglets";
 
 // Trois entrées seulement : joueurs de champ et gardiens partagent les mêmes
 // pages, et une fiche joueur s'ouvre depuis une liste ou la recherche.
@@ -31,7 +32,7 @@ export function Entete() {
           </svg>
           RadarPépites
         </Link>
-        <nav aria-label={t.nav.main} className="hidden md:flex gap-1">
+        <Onglets actif={pathname} aria-label={t.nav.main} className="hidden md:flex gap-1 relative">
           {LIENS.map((l) => {
             const actif = (l.actif as readonly string[]).includes(pathname);
             return (
@@ -39,15 +40,15 @@ export function Entete() {
                 key={l.href}
                 href={l.href}
                 aria-current={actif ? "page" : undefined}
-                className={`font-display text-[1.35rem] font-semibold rounded-md px-4 min-h-[44px] flex items-center ${
-                  actif ? "bg-accent text-on-accent" : "hover:bg-hero"
+                className={`onglet appui [--onglet:var(--color-accent)] font-display text-[1.35rem] font-semibold rounded-md px-4 min-h-[44px] flex items-center ${
+                  actif ? "text-on-accent" : "hover:bg-hero"
                 }`}
               >
                 {t.nav[l.cle]}
               </Link>
             );
           })}
-        </nav>
+        </Onglets>
         <div className="flex gap-2 ml-auto md:order-last">
           <LanguageSwitcher />
           <ThemeToggle />
@@ -64,7 +65,8 @@ export function BarreMobile() {
   const pathname = usePathname();
   const { t } = useI18n();
   return (
-    <nav
+    <Onglets
+      actif={pathname}
       aria-label={t.nav.main}
       className="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-3 gap-1 bg-header text-white px-3 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]"
     >
@@ -75,8 +77,8 @@ export function BarreMobile() {
             key={l.href}
             href={l.href}
             aria-current={actif ? "page" : undefined}
-            className={`flex flex-col items-center justify-center min-h-[52px] rounded-lg text-sm font-semibold ${
-              actif ? "bg-accent text-on-accent" : ""
+            className={`onglet appui [--onglet:var(--color-accent)] flex flex-col items-center justify-center min-h-[52px] rounded-lg text-sm font-semibold ${
+              actif ? "text-on-accent" : ""
             }`}
           >
             <Icon name={l.icone} size={24} />
@@ -84,6 +86,6 @@ export function BarreMobile() {
           </Link>
         );
       })}
-    </nav>
+    </Onglets>
   );
 }

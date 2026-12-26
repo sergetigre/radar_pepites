@@ -11,7 +11,7 @@ export function PctBars({ metrics, title }: { metrics: [string, number][]; title
           <div key={label} className="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)_34px] gap-3 items-center text-text-muted">
             <dt className="leading-tight">{label}</dt>
             <span aria-hidden className="h-2 rounded-[3px] bg-track overflow-hidden">
-              <span className="block h-full rounded-[3px] bg-text-muted" style={{ width: `${value}%` }} />
+              <span className="barre block h-full rounded-[3px] bg-text-muted" style={{ width: `${value}%` }} />
             </span>
             <dd className="text-right tabular-nums">{Math.round(value)}</dd>
           </div>

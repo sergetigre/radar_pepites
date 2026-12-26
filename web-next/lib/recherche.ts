@@ -134,6 +134,18 @@ export function supprimerRecherche(
   return liste;
 }
 
+/** Annule une suppression : la recherche revient à la même place. */
+export function restaurerRecherche(
+  stockage: Pick<Storage, "getItem" | "setItem">,
+  recherche: RechercheEnregistree,
+  position: number
+): RechercheEnregistree[] {
+  const liste = listerRecherches(stockage).filter((r) => r.nom !== recherche.nom);
+  liste.splice(position, 0, recherche);
+  stockage.setItem(CLE_STOCKAGE, JSON.stringify(liste));
+  return liste;
+}
+
 // L'enregistrement et la liste sont dans deux composants distincts : cet
 // évènement les accorde (l'évènement "storage" ne prévient que les AUTRES
 // onglets).

@@ -237,6 +237,8 @@ const es = {
     nationality: "Nacionalidad",
     addCountry: "Añadir un país",
     remove: "Quitar {name}",
+    removed: "«{name}» eliminada",
+    undo: "Deshacer",
     stats: "Estadísticas mínimas",
     statsHint: "Por 90 minutos, salvo precisión de pase (%) y goles evitados (total de la temporada). Sin «Minutos mín.», solo cuentan los jugadores con 450 minutos o más (270 para un portero).",
     search: "Buscar",

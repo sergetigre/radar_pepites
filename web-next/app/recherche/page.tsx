@@ -1,6 +1,7 @@
 import { ActionsRecherche } from "@/components/recherche/ActionsRecherche";
 import { PanneauCriteres } from "@/components/recherche/PanneauCriteres";
 import { ResultatsRecherche } from "@/components/recherche/ResultatsRecherche";
+import { Compteur } from "@/components/ui/Compteur";
 import { criteresActifs } from "@/lib/criteres";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
@@ -31,6 +32,8 @@ export default async function RecherchePage({
   );
   const total = resultats[0]?.total ?? 0;
 
+  const [avantNombre, apresNombre] = (total === 1 ? t.recherche.matchesOne : t.recherche.matches).split("{n}");
+
   const params = new URLSearchParams();
   for (const [cle, v] of Object.entries(sp)) {
     const valeur = Array.isArray(v) ? v[0] : v;
@@ -45,7 +48,9 @@ export default async function RecherchePage({
         <div className="wrap py-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>
             <h1 className="titre-page">
-              {interpolate(total === 1 ? t.recherche.matchesOne : t.recherche.matches, { n: total.toLocaleString(locale) })}
+              {avantNombre}
+              <Compteur valeur={total} locale={locale} />
+              {apresNombre}
             </h1>
             <p className="text-hero-muted text-lg mt-1.5">
               {interpolate(t.recherche.scope, { season: recherche.saison })}

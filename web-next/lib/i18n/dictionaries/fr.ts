@@ -248,6 +248,8 @@ const fr = {
     nationality: "Nationalité",
     addCountry: "Ajouter un pays",
     remove: "Retirer {name}",
+    removed: "« {name} » retirée",
+    undo: "Annuler",
     stats: "Stats minimales",
     statsHint: "Par 90 minutes, sauf précision des passes (%) et buts évités (total de la saison). Sans « Minutes min. », seuls comptent les joueurs à 450 minutes ou plus (270 pour un gardien).",
     search: "Rechercher",

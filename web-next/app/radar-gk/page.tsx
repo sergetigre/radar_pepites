@@ -1,10 +1,11 @@
 import { redirect } from "next/navigation";
 import { RadarJoueurs } from "@/components/charts/RadarJoueurs";
-import { EnteteFiche, lireVue } from "@/components/joueur/EnteteFiche";
+import { EnteteFiche, lireVue, VUES } from "@/components/joueur/EnteteFiche";
 import { ProgressionView } from "@/components/joueur/ProgressionView";
 import { SimilarPlayers } from "@/components/joueur/SimilarPlayers";
 import { StatsCles } from "@/components/joueur/StatsCles";
 import { StrengthsWeaknesses } from "@/components/joueur/StrengthsWeaknesses";
+import { Glissement } from "@/components/ui/Glissement";
 import { statsDuPoste } from "@/lib/charts-config";
 import { choisirSaison } from "@/lib/fiche";
 import { DEFAULT_AGE_MAX, DEFAULT_MIN_MIN } from "@/lib/filters";
@@ -52,7 +53,7 @@ export default async function FicheGardienPage({
         locale={locale}
         t={t}
       />
-      <div className="wrap pt-8">
+      <Glissement position={VUES.indexOf(vue)} className="wrap pt-8">
         {vue === "profil" && (
           <>
             <StatsCles row={row} stats={statsDuPoste("GK")} locale={locale} t={t} />
@@ -112,7 +113,7 @@ export default async function FicheGardienPage({
             />
           </>
         )}
-      </div>
+      </Glissement>
     </>
   );
 }

@@ -85,6 +85,15 @@ Deux ou trois joueurs, ou le même joueur sur plusieurs saisons : radars
 superposés et tableau des valeurs. Pour les joueurs de champ, on choisit les
 stats à comparer (4 à 8).
 
+### Animations
+
+Discrètes et liées à un geste : appui sur un bouton, onglet actif qui glisse,
+lignes du tableau qui rejoignent leur place après un tri, nombres qui défilent
+quand on change de saison. Une recherche enregistrée puis retirée peut être
+annulée pendant 7 secondes. Tout s'arrête si « réduire les animations » est
+activé dans le système. Code : `components/ui/` (`Onglets`, `Glissement`,
+`ListeAnimee`, `Compteur`) et la section « Mouvement » de `globals.css`.
+
 ### Anciennes adresses
 
 `/championnats`, `/explorer`, `/classement-gk`, `/progression` et

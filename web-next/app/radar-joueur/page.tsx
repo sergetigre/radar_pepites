@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import { RadarJoueurs } from "@/components/charts/RadarJoueurs";
-import { EnteteFiche, lireVue } from "@/components/joueur/EnteteFiche";
+import { EnteteFiche, lireVue, VUES } from "@/components/joueur/EnteteFiche";
 import { PctBars } from "@/components/joueur/PctBars";
 import { ProgressionView } from "@/components/joueur/ProgressionView";
 import { SimilarPlayers } from "@/components/joueur/SimilarPlayers";
 import { StatsCles } from "@/components/joueur/StatsCles";
 import { StrengthsWeaknesses } from "@/components/joueur/StrengthsWeaknesses";
 import { TerrainSvg } from "@/components/joueur/TerrainSvg";
+import { Glissement } from "@/components/ui/Glissement";
 import { ALL_STATS_COMPARE, statsDuPoste } from "@/lib/charts-config";
 import { choisirSaison } from "@/lib/fiche";
 import { getLocale } from "@/lib/i18n/getLocale";
@@ -63,7 +64,7 @@ export default async function FicheJoueurPage({
         locale={locale}
         t={t}
       />
-      <div className="wrap pt-8">
+      <Glissement position={VUES.indexOf(vue)} className="wrap pt-8">
         {vue === "profil" && (
           <>
             <StatsCles row={row} stats={cles} locale={locale} t={t} />
@@ -134,7 +135,7 @@ export default async function FicheJoueurPage({
             />
           </>
         )}
-      </div>
+      </Glissement>
     </>
   );
 }

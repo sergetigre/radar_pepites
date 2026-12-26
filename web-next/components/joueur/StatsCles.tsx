@@ -1,4 +1,4 @@
-import { formatNumber } from "@/lib/format";
+import { Compteur } from "@/components/ui/Compteur";
 import { colonneStat, estFaible, estFort } from "@/lib/rangs";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
@@ -28,12 +28,12 @@ export function StatsCles({ row, stats, locale, t }: { row: object; stats: strin
               <dt className="font-semibold leading-tight">{t.metrics[pct as keyof typeof t.metrics]}</dt>
               <dd>
                 <span className="block font-display font-bold text-[2.3rem] leading-tight tabular-nums">
-                  {formatNumber(valeur, pct.endsWith("_pct") ? 0 : 2, locale)}
+                  <Compteur valeur={valeur} decimales={pct.endsWith("_pct") ? 0 : 2} locale={locale} />
                   {pct.endsWith("_pct") && " %"}
                 </span>
                 <span aria-hidden className="block h-1.5 rounded-[3px] bg-track overflow-hidden my-1.5">
                   <span
-                    className="block h-full rounded-[3px]"
+                    className="barre block h-full rounded-[3px]"
                     style={{ width: `${rang}%`, background: couleur ?? "var(--color-text-muted)" }}
                   />
                 </span>

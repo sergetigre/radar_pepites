@@ -17,9 +17,13 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={libelle}
       title={libelle}
-      className="border border-hero-line rounded-md min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer hover:bg-hero"
+      className="appui border border-hero-line rounded-md min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer hover:bg-hero"
     >
-      <Icon name={sombre ? "light_mode" : "dark_mode"} size={22} />
+      {/* Les deux icônes sont superposées : le CSS fait tourner l'une vers l'autre */}
+      <span className="icones-theme" data-montre={sombre ? "soleil" : "lune"}>
+        <Icon name="light_mode" size={22} />
+        <Icon name="dark_mode" size={22} />
+      </span>
     </button>
   );
 }

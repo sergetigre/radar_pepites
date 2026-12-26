@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { NuageRecherche } from "@/components/charts/NuageRecherche";
 import { TriRecherche } from "@/components/recherche/TriRecherche";
+import { Glissement } from "@/components/ui/Glissement";
+import { ListeAnimee } from "@/components/ui/ListeAnimee";
+import { Onglets } from "@/components/ui/Onglets";
 import { SafeImg } from "@/components/ui/SafeImg";
 import { Score } from "@/components/ui/Score";
 import { LegendeTeinte, ValeurTeintee } from "@/components/ui/ValeurTeintee";
@@ -55,6 +58,7 @@ export function ResultatsRecherche({
       : undefined;
 
   const lignes = resultats.slice(0, PAR_PAGE);
+  const ordre = lignes.map((r) => r.joueur_id).join();
   const graphique = recherche.vue === "graphique";
 
   return (
@@ -81,14 +85,14 @@ export function ResultatsRecherche({
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div className="flex gap-2" role="group" aria-label={tr.display}>
-              <Link href={lienAvec((p) => p.delete("vue"))} scroll={false} className="puce" aria-current={!graphique}>
+            <Onglets actif={recherche.vue} aria-label={tr.display} className="flex gap-2 relative">
+              <Link href={lienAvec((p) => p.delete("vue"))} scroll={false} className="puce onglet" aria-current={!graphique || undefined}>
                 {tr.table}
               </Link>
-              <Link href={lienAvec((p) => p.set("vue", "graphique"))} scroll={false} className="puce" aria-current={graphique}>
+              <Link href={lienAvec((p) => p.set("vue", "graphique"))} scroll={false} className="puce onglet" aria-current={graphique || undefined}>
                 {tr.chart}
               </Link>
-            </div>
+            </Onglets>
             <TriRecherche url={url} tri={recherche.tri} />
           </div>
 
@@ -102,88 +106,91 @@ export function ResultatsRecherche({
           ) : (
             <>
               <LegendeTeinte t={t} />
-              {/* Ordinateur : tableau */}
-              <div className="hidden md:block overflow-x-auto">
-                <table className="tableau">
-                  <thead>
-                    <tr>
-                      <th scope="col">{tr.player}</th>
-                      <th scope="col" className="gauche">{tr.position}</th>
-                      {[tr.age, tr.sortMinutes, ...colonnes.map((s) => tr.statLabels[s]), tr.marketValue, "Score"].map((c) => (
-                        <th scope="col" key={c}>{c}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lignes.map((r) => (
-                      <tr key={r.joueur_id} className="hover:bg-overlay">
-                        <td>
-                          <Link href={lienFiche(r, recherche.saison)} className="font-bold text-[1.05rem] hover:underline">
-                            <SafeImg src={flagImageUrl(r.nationalite_principale)} className="flag-icon" />
-                            {r.joueur}
-                          </Link>
-                          <span className="flex flex-wrap items-center gap-x-3 text-[0.92rem] text-text-muted">
-                            <span className="flex items-center gap-1.5">
-                              <SafeImg src={teamLogoUrl(r.team_id_ss)} className="club-logo" />
-                              {r.equipes}
-                            </span>
-                            <span className="flex items-center gap-1.5 whitespace-nowrap">
-                              <SafeImg
-                                src={ligueLogoUrl(r.ligue_id)}
-                                className={`ligue-logo${ligueLogoInvert(r.ligue_id) ? " ligue-logo-invert" : ""}`}
-                              />
-                              {r.ligue}
-                            </span>
-                          </span>
-                        </td>
-                        <td className="gauche whitespace-nowrap">{poste(r)}</td>
-                        <td className="tabular-nums">{r.age}</td>
-                        <td className="tabular-nums whitespace-nowrap">{r.minutes.toLocaleString(locale)}</td>
-                        {colonnes.map((s) => (
-                          <td key={s} className="tabular-nums whitespace-nowrap">
-                            <ValeurTeintee rang={lireRang(r, s)} t={t}>{formatNumber(r[s], 2, locale)}</ValeurTeintee>
-                          </td>
+              <Glissement position={recherche.page}>
+                {/* Ordinateur : tableau */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="tableau">
+                    <thead>
+                      <tr>
+                        <th scope="col">{tr.player}</th>
+                        <th scope="col" className="gauche">{tr.position}</th>
+                        {[tr.age, tr.sortMinutes, ...colonnes.map((s) => tr.statLabels[s]), tr.marketValue, "Score"].map((c) => (
+                          <th scope="col" key={c}>{c}</th>
                         ))}
-                        <td className="tabular-nums whitespace-nowrap font-semibold" title={dateValeur(r)}>
-                          {formatValeur(r.valeur_marchande, locale)}
-                        </td>
-                        <td><Score valeur={r.score} decimales={1} locale={locale} /></td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Mobile : une carte par joueur, le tableau ne tiendrait pas */}
-              <ul className="md:hidden flex flex-col gap-2">
-                {lignes.map((r) => (
-                  <li key={r.joueur_id}>
-                    <Link href={lienFiche(r, recherche.saison)} className="block bg-card rounded-lg px-3.5 py-3">
-                      <span className="flex items-start justify-between gap-3">
-                        <span className="min-w-0">
-                          <b className="block text-[1.05rem]">{r.joueur}</b>
-                          <span className="block text-[0.95rem] text-text-muted">{r.equipes}</span>
-                          <span className="block text-[0.95rem] text-text-muted">{poste(r)}, {r.age} {t.common.years}</span>
-                        </span>
-                        <span className="text-right shrink-0">
-                          <Score valeur={r.score} />
-                          <span className="block font-bold text-[0.95rem] mt-1">{formatValeur(r.valeur_marchande, locale)}</span>
-                        </span>
-                      </span>
-                      <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted mt-2">
-                        {colonnes.map((s) => (
-                          <span key={s}>
-                            {tr.statLabels[s]}{" "}
-                            <b className="text-text tabular-nums">
+                    </thead>
+                    <ListeAnimee comme="tbody" ordre={ordre}>
+                      {lignes.map((r) => (
+                        <tr key={r.joueur_id} data-id={r.joueur_id} className="hover:bg-overlay">
+                          <td>
+                            <Link href={lienFiche(r, recherche.saison)} className="font-bold text-[1.05rem] hover:underline">
+                              <SafeImg src={flagImageUrl(r.nationalite_principale)} className="flag-icon" />
+                              {r.joueur}
+                            </Link>
+                            <span className="flex flex-wrap items-center gap-x-3 text-[0.92rem] text-text-muted">
+                              <span className="flex items-center gap-1.5">
+                                <SafeImg src={teamLogoUrl(r.team_id_ss)} className="club-logo" />
+                                {r.equipes}
+                              </span>
+                              <span className="flex items-center gap-1.5 whitespace-nowrap">
+                                <SafeImg
+                                  src={ligueLogoUrl(r.ligue_id)}
+                                  className={`ligue-logo${ligueLogoInvert(r.ligue_id) ? " ligue-logo-invert" : ""}`}
+                                />
+                                {r.ligue}
+                              </span>
+                            </span>
+                          </td>
+                          <td className="gauche whitespace-nowrap">{poste(r)}</td>
+                          <td className="tabular-nums">{r.age}</td>
+                          <td className="tabular-nums whitespace-nowrap">{r.minutes.toLocaleString(locale)}</td>
+                          {colonnes.map((s) => (
+                            <td key={s} className="tabular-nums whitespace-nowrap">
                               <ValeurTeintee rang={lireRang(r, s)} t={t}>{formatNumber(r[s], 2, locale)}</ValeurTeintee>
-                            </b>
+                            </td>
+                          ))}
+                          <td className="tabular-nums whitespace-nowrap font-semibold" title={dateValeur(r)}>
+                            {formatValeur(r.valeur_marchande, locale)}
+                          </td>
+                          <td><Score valeur={r.score} decimales={1} locale={locale} /></td>
+                        </tr>
+                      ))}
+                    </ListeAnimee>
+                  </table>
+                </div>
+
+                {/* Mobile : une carte par joueur, le tableau ne tiendrait pas */}
+                <ListeAnimee comme="ul" ordre={ordre} className="md:hidden flex flex-col gap-2">
+                  {lignes.map((r) => (
+                    <li key={r.joueur_id} data-id={r.joueur_id}>
+                      <Link href={lienFiche(r, recherche.saison)} className="block bg-card rounded-lg px-3.5 py-3">
+                        <span className="flex items-start justify-between gap-3">
+                          <span className="min-w-0">
+                            <b className="block text-[1.05rem]">{r.joueur}</b>
+                            <span className="block text-[0.95rem] text-text-muted">{r.equipes}</span>
+                            <span className="block text-[0.95rem] text-text-muted">{poste(r)}, {r.age} {t.common.years}</span>
                           </span>
-                        ))}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                          <span className="text-right shrink-0">
+                            <Score valeur={r.score} />
+                            <span className="block font-bold text-[0.95rem] mt-1">{formatValeur(r.valeur_marchande, locale)}</span>
+                          </span>
+                        </span>
+                        <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted mt-2">
+                          {colonnes.map((s) => (
+                            <span key={s}>
+                              {tr.statLabels[s]}{" "}
+                              <b className="text-text tabular-nums">
+                                <ValeurTeintee rang={lireRang(r, s)} t={t}>{formatNumber(r[s], 2, locale)}</ValeurTeintee>
+                              </b>
+                            </span>
+                          ))}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ListeAnimee>
+
+              </Glissement>
 
               {pages > 1 && (
                 <nav aria-label={tr.pages} className="flex items-center justify-between gap-4 mt-5">
