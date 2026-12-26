@@ -1,0 +1,47 @@
+# Prévient par une issue (donc par e-mail) quand la mise à jour quotidienne n'a
+# pas abouti, PC éteint compris, ou quand le site ne répond plus. L'issue se
+# ferme seule quand tout est rentré dans l'ordre.
+name: Surveillance de la mise à jour
+
+on:
+  schedule:
+    - cron: "17 11 * * *" # la mise à jour du PC part à 7 h, heure de Paris
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PROPRIETAIRE: ${{ github.repository_owner }}
+      SITE: https://radarpepites.vercel.app
+      HEURES_MAX: 26 # celle de la veille au matin est alors trop ancienne
+      TITRE: La mise à jour des données n'a pas abouti
+    steps:
+      - name: Lire l'état du site, puis ouvrir ou fermer l'alerte
+        run: |
+          ouverte=$(gh issue list --state open --author "app/github-actions" --json number,title \
+            --jq "[.[] | select(.title == env.TITRE)][0].number // empty")
+
+          if etat=$(curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 30 "$SITE/api/etat"); then
+            heures=$(jq -r '.heures // empty' <<< "$etat")
+            if [ -n "$heures" ] && [ "$heures" -le "$HEURES_MAX" ]; then
+              echo "Données calculées il y a $heures h."
+              [ -z "$ouverte" ] || gh issue close "$ouverte" --comment "La mise à jour a de nouveau abouti."
+              exit 0
+            fi
+            probleme="Dernière mise à jour réussie il y a ${heures:-?} h."
+          else
+            probleme="Le site ne répond pas."
+          fi
+
+          echo "$probleme"
+          [ -z "$ouverte" ] || exit 0 # déjà signalé
+          gh issue create --title "$TITRE" --assignee "$PROPRIETAIRE" --body "$probleme
+
+          À vérifier : le PC est allumé et la session Windows ouverte, puis l'étape en échec sur $SITE/suivi. Le bouton « Tout mettre à jour » relance la mise à jour."

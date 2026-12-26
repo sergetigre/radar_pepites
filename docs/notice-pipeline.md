@@ -198,6 +198,16 @@ Pour lancer un passage à la main : `python tools/maj_quotidienne.py`, ou
 Chaque été, ajouter la nouvelle saison dans `config/scraping_config.json` et
 ses identifiants dans `SEASON_IDS` (`etl/extract/datafc_scraper_all.py`).
 
+### Être prévenu quand elle échoue
+
+Chaque jour vers midi, GitHub lit https://radarpepites.vercel.app/api/etat
+(`.github/workflows/surveillance.yml`). Si les Scores n'ont pas été recalculés
+depuis plus de 26 heures, PC éteint compris, ou si le site ne répond pas, il
+ouvre une issue assignée au propriétaire du dépôt, que GitHub envoie par e-mail.
+Elle se ferme seule quand la mise à jour aboutit de nouveau. Après 60 jours sans
+aucun commit, GitHub suspend la vérification et propose par e-mail de la
+réactiver.
+
 ### Lancer depuis le site
 
 La page privée https://radarpepites.vercel.app/suivi montre le même schéma, avec

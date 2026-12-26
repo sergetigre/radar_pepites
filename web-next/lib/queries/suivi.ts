@@ -27,6 +27,16 @@ export async function getSuivi(): Promise<{ runs: Run[]; succes: Run[]; maintena
   return { runs, succes, maintenant: Date.now() };
 }
 
+/** Heures depuis le dernier calcul des Scores, la dernière étape indispensable
+ *  d'une mise à jour. Null s'il n'y en a jamais eu. */
+export async function getAgeDonnees(): Promise<number | null> {
+  const [{ heures }] = await query<{ heures: number | null }>`
+    SELECT ROUND(EXTRACT(EPOCH FROM LOCALTIMESTAMP - MAX(finished_at)) / 3600)::int AS heures
+    FROM public.pipeline_runs WHERE step = 'score' AND status = 'success'
+  `;
+  return heures;
+}
+
 /** La dernière demande faite depuis le site, ou undefined tant que le PC n'a
  *  pas créé la table (tools/ecouter_site.ps1 pas encore installé). */
 export async function getDemande(): Promise<Demande | null | undefined> {
