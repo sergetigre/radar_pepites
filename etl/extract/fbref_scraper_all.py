@@ -53,6 +53,7 @@ STAT_TYPES = [
 ]
 
 REQUEST_DELAY_SEC = 4.0
+MAX_ECHECS_DE_SUITE = 2
 
 
 # ── Logging ────────────────────────────────────────────────────────────────────
@@ -192,6 +193,7 @@ def main():
     total   = len(tasks)
     success = 0
     failures = []
+    echecs_de_suite = 0
 
     logger.info("=" * 65)
     logger.info(f"  FBref — Scraping All Stats")
@@ -209,8 +211,16 @@ def main():
         ok = scrape_one(league_id, saison, stat_type, logger, en_cours=saison == saisons[-1])
         if ok:
             success += 1
+            echecs_de_suite = 0
         else:
+            echecs_de_suite += 1
             failures.append(f"{league_id} | {saison} | {stat_type}")
+
+        # Chaque page refusée coûte une dizaine de minutes d'essais : quand FBref
+        # bloque, la mise à jour quotidienne ne doit pas y passer des heures.
+        if "--saison-en-cours" in sys.argv and echecs_de_suite == MAX_ECHECS_DE_SUITE:
+            logger.warning(f"  FBref ne répond plus : arrêt au bloc {i}/{total}")
+            break
 
         if i < total:
             time.sleep(REQUEST_DELAY_SEC)
