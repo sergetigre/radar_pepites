@@ -63,7 +63,7 @@ export default async function RecherchePage({
           <ActionsRecherche url={url} vide={total === 0} />
         </div>
       </section>
-      <div className="wrap pt-6 grid lg:grid-cols-[300px_minmax(0,1fr)] gap-x-10 gap-y-6 items-start">
+      <div className="wrap pt-6 grid lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)] gap-x-8 xl:gap-x-10 gap-y-6 items-start">
         {/* key : le formulaire repart de l'URL à chaque navigation */}
         <PanneauCriteres
           key={url}

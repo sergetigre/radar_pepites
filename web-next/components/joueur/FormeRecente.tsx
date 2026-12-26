@@ -31,7 +31,7 @@ export function FormeRecente({ releves, valeurs, gardien, locale, t }: { releves
       {periodes.length > 0 && (
         <section className="mb-9">
           <h2 className="titre mb-3">{tf.title}</h2>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="tableau tabular-nums max-w-[860px]">
               <thead>
                 <tr>

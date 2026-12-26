@@ -66,7 +66,7 @@ export default async function MatchsPage({
           <section className="mb-10">
             <h2 className="titre">{tm.formTitle}</h2>
             <p className="text-text-muted mb-3">{interpolate(tm.formHint, { n: MINUTES_FORME })}</p>
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="tableau tabular-nums">
                 <thead>
                   <tr>

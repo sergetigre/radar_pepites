@@ -33,7 +33,7 @@ export function DerniersMatchs({ matchs, gardien, locale, t }: {
   return (
     <section className="border-t border-border mt-8 pt-7">
       <h2 className="titre mb-3">{tm.last5}</h2>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="tableau tabular-nums">
           <thead>
             <tr>

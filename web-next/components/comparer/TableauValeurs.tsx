@@ -23,7 +23,7 @@ export function TableauValeurs({
   t: Dictionary;
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="tableau tabular-nums">
         <thead>
           <tr>

@@ -79,7 +79,7 @@ export function ProgressionView({
             <p className="text-text-muted mb-3">{t.progression.fbrefNotice}</p>
           )}
           <LegendeTeinte t={t} />
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="tableau tabular-nums">
               <thead>
                 <tr>{tableCols.map((c) => <th scope="col" key={c.col} className="whitespace-nowrap">{c.label}</th>)}</tr>

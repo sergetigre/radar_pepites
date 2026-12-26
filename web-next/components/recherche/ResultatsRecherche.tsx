@@ -109,12 +109,11 @@ export function ResultatsRecherche({
               <LegendeTeinte t={t} />
               <Glissement position={recherche.page}>
                 {/* Ordinateur : tableau */}
-                <div className="hidden md:block overflow-x-auto">
-                  <table className="tableau">
+                <div className="hidden md:block relative overflow-x-auto">
+                  <table className="tableau max-xl:[&_td]:px-1.5 max-xl:[&_th]:px-1.5">
                     <thead>
                       <tr>
                         <th scope="col">{tr.player}</th>
-                        <th scope="col" className="gauche">{tr.position}</th>
                         {[tr.age, tr.sortMinutes, ...colonnes.map((s) => tr.statLabels[s]), tr.marketValue, "Score"].map((c) => (
                           <th scope="col" key={c}>{c}</th>
                         ))}
@@ -129,6 +128,8 @@ export function ResultatsRecherche({
                               <SafeImg src={flagImageUrl(r.nationalite_principale)} className="flag-icon" />
                               {r.joueur}
                             </Link>
+                            {/* Sous le nom, et non en colonne : le tableau tient sans défilement. */}
+                            <span className="block text-[0.92rem]">{poste(r)}</span>
                             <span className="flex flex-wrap items-center gap-x-3 text-[0.92rem] text-text-muted">
                               <span className="flex items-center gap-1.5">
                                 <SafeImg src={teamLogoUrl(r.team_id_ss)} className="club-logo" />
@@ -143,7 +144,6 @@ export function ResultatsRecherche({
                               </span>
                             </span>
                           </td>
-                          <td className="gauche whitespace-nowrap">{poste(r)}</td>
                           <td className="tabular-nums">{r.age}</td>
                           <td className="tabular-nums whitespace-nowrap">{r.minutes.toLocaleString(locale)}</td>
                           {colonnes.map((s) => (
@@ -154,7 +154,7 @@ export function ResultatsRecherche({
                           <td className="tabular-nums whitespace-nowrap font-semibold" title={dateValeur(r)}>
                             {formatValeur(r.valeur_marchande, locale)}
                             {r.fin_contrat && (
-                              <span className="block text-sm font-normal text-text-muted">{interpolate(tr.contractUntil, { date: moisAnnee(r.fin_contrat, locale) })}</span>
+                              <span className="block text-sm font-normal text-text-muted max-xl:whitespace-normal">{interpolate(tr.contractUntil, { date: moisAnnee(r.fin_contrat, locale) })}</span>
                             )}
                           </td>
                           <td><Score valeur={r.score} decimales={1} locale={locale} /></td>
