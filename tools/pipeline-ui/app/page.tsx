@@ -52,6 +52,7 @@ export default function PagePipeline() {
   const [maintenant, setMaintenant] = useState(0);
   const [erreur, setErreur] = useState("");
   const [choix, setChoix] = useState<StepKey | null>(null);
+  const [suite, setSuite] = useState(true);
   const [envoi, setEnvoi] = useState(false);
   const journal = useRef<HTMLPreElement>(null);
 
@@ -110,7 +111,7 @@ export default function PagePipeline() {
     setErreur(message);
     setEnvoi(false);
   }
-  const lancer = (op: Operation, toutesSaisons = false) => envoyer("POST", { operation: op, toutesSaisons });
+  const lancer = (op: Operation, options: { toutesSaisons?: boolean; suite?: boolean } = {}) => envoyer("POST", { operation: op, ...options });
 
   if (!etat) return <main className="cadre"><p className={erreur ? "message" : "titre"}>{erreur || "Lecture de la base…"}</p></main>;
 
@@ -122,16 +123,16 @@ export default function PagePipeline() {
   // La collecte est faite : inutile de la reprendre pour finir le travail.
   const aCharger = v.etat === "acharger" || (v.etat === "echec" && v.etape !== "sofascore");
 
-  const nodes: Node<StepNodeData>[] = STEPS.map((step) => ({
+  const nodes: Node<StepNodeData>[] = STEPS.map((step, i) => ({
     id: step.key,
     type: "step",
     position: step.position,
     data: {
-      step, maintenant, occupe,
+      step, maintenant, occupe, numero: i + 1,
       dernier: runs.find((r) => r.step === step.key) ?? etat.succes.find((r) => r.step === step.key),
       choisi: choix === step.key,
       onClick: () => setChoix(choix === step.key ? null : step.key),
-      onRun: () => lancer(step.key),
+      onRun: () => lancer(step.key, { suite }),
       onStop: () => envoyer("DELETE"),
     },
   }));
@@ -192,6 +193,10 @@ export default function PagePipeline() {
         )}
 
         <h2 className="titre">Les étapes</h2>
+        <label className="enchainer">
+          <input type="checkbox" checked={suite} onChange={(e) => setSuite(e.target.checked)} />
+          Enchaîner les étapes suivantes
+        </label>
         <div className="atelier">
           <div className="defile">
             <div className="schema">
@@ -221,7 +226,7 @@ export default function PagePipeline() {
               runs={runs.filter((r) => r.step === choix)}
               maintenant={maintenant}
               occupe={occupe}
-              onRun={(toutes) => lancer(choix, toutes)}
+              onRun={(toutesSaisons) => lancer(choix, { toutesSaisons })}
               onClose={() => setChoix(null)}
             />
           )}

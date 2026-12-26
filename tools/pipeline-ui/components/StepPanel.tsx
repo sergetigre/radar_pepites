@@ -30,7 +30,7 @@ export function StepPanel({
         <p>{step.description}</p>
         {aide && <p style={{ marginTop: 8 }}><b>{aide}</b></p>}
         <button type="button" className="btn btn-bleu" style={{ marginTop: 14 }} disabled={occupe} onClick={() => onRun(false)}>
-          Lancer cette étape
+          Lancer seulement cette étape
         </button>
         {step.toutesSaisons && (
           <button type="button" className="lien" style={{ display: "block", marginTop: 8 }} disabled={occupe} onClick={() => onRun(true)}>

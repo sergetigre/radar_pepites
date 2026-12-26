@@ -569,6 +569,8 @@ const en = {
     requestFailed: "The last request ({step}) failed. The log is on your PC, in the logs folder.",
     requestExpired: "The last request ({step}) was not run: your PC did not answer within 24 hours.",
     install: "To run updates from this page, run this command once in the project folder, on your PC:",
+    chain: "Also run the following steps",
+    andNext: "{step} and the rest",
   },
   pied: {
     madeBy: "Made by Serge Christian Tigré",

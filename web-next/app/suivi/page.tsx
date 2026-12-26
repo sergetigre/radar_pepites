@@ -9,7 +9,7 @@ import { titrePage } from "@/lib/fiche-meta";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDemande, getSuivi } from "@/lib/queries/suivi";
-import { corrigerCoupures, ETAPES, LIENS, passages, PLACES, verdict, type Bilan, type Etape, type Operation, type Run } from "@/lib/suivi";
+import { corrigerCoupures, ETAPES, LIENS, passages, PLACES, premiereEtape, verdict, type Bilan, type Etape, type Operation, type Run } from "@/lib/suivi";
 
 // Page sans intérêt pour un moteur de recherche, et liée depuis nulle part.
 export async function generateMetadata(): Promise<Metadata> {
@@ -87,7 +87,12 @@ export default async function SuiviPage() {
     return `${jour} ${new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Paris" }).format(ms)}`;
   };
 
-  const nom = (o: Operation) => (o === "maj" ? ts.updateAll : o === "charger" ? ts.load : ts.steps[o]);
+  const nom = (o: Operation) => {
+    const e = premiereEtape(o);
+    if (e === "maj") return ts.updateAll;
+    if (e === "charger") return ts.load;
+    return e === o ? ts.steps[e] : interpolate(ts.andNext, { step: ts.steps[e] });
+  };
   const attend = demande?.statut === "attente";
   const active = attend || demande?.statut === "encours";
   const etapeActive = runs.find((r) => r.statut === "running")?.etape;
@@ -147,7 +152,13 @@ export default async function SuiviPage() {
           <p className="mb-6 text-text-muted">{interpolate(ts.requestExpired, { step: nom(demande.operation) })}</p>
         )}
         <h2 className="titre mb-3">{ts.stepsTitle}</h2>
-        <div className="border border-border rounded-lg bg-card p-3 lg:p-5">
+        <form action={lancer} className="border border-border rounded-lg bg-card p-3 lg:p-5">
+          {demande !== undefined && (
+            <label className="inline-flex items-center gap-2.5 mb-4 min-h-[32px] font-semibold cursor-pointer">
+              <input type="checkbox" name="suite" defaultChecked className="w-5 h-5 accent-primary" />
+              {ts.chain}
+            </label>
+          )}
           <div className="lg:relative">
             <svg viewBox="0 0 100 426" preserveAspectRatio="none" aria-hidden className="hidden lg:block w-full h-[426px]">
               {LIENS.map((l) => (
@@ -162,11 +173,11 @@ export default async function SuiviPage() {
               ))}
             </svg>
             <ul className="grid sm:grid-cols-2 gap-2.5">
-              {ETAPES.map((e) => {
+              {ETAPES.map((e, i) => {
                 const r = runs.find((x) => x.etape === e) ?? succes.find((x) => x.etape === e);
                 const bilan = r && bilanEtape(r);
                 const tourne = bilan === "running";
-                const demandee = attend && demande.operation === e;
+                const demandee = attend && premiereEtape(demande.operation) === e;
                 return (
                   <li
                     key={e}
@@ -174,16 +185,12 @@ export default async function SuiviPage() {
                     style={{ "--x": `${gauche(e)}%`, "--y": `${sommet(e)}px`, "--l": `${LARGEUR}%`, "--h": `${HAUT}px` } as CSSProperties}
                   >
                     {demande !== undefined && (tourne && active ? (
-                      <form action={arreter}>
-                        <BoutonEnvoi disabled={demande?.arret} className="lecture-suivi bg-danger" nom={`${ts.stop} : ${ts.steps[e]}`}>{CARRE}</BoutonEnvoi>
-                      </form>
+                      <BoutonEnvoi action={arreter} disabled={demande?.arret} className="lecture-suivi bg-danger" nom={`${ts.stop} : ${ts.steps[e]}`}>{CARRE}</BoutonEnvoi>
                     ) : (
-                      <form action={lancer}>
-                        <BoutonEnvoi operation={e} disabled={occupe} className="lecture-suivi" nom={`${ts.run} : ${ts.steps[e]}`}>{TRIANGLE}</BoutonEnvoi>
-                      </form>
+                      <BoutonEnvoi operation={e} disabled={occupe} className="lecture-suivi" nom={`${ts.run} : ${ts.steps[e]}`}>{TRIANGLE}</BoutonEnvoi>
                     ))}
                     <div>
-                      <b className="block leading-tight">{ts.steps[e]}</b>
+                      <b className="block leading-tight">{i + 1}. {ts.steps[e]}</b>
                       <span className="text-[0.93rem]">
                         {demandee ? <Etat bilan="running" texte={ts.waiting} />
                           : bilan ? <Etat bilan={bilan} texte={bilan === "partial" ? ts.toCheck : ts.status[bilan]} />
@@ -196,7 +203,7 @@ export default async function SuiviPage() {
               })}
             </ul>
           </div>
-        </div>
+        </form>
 
         <h2 className="titre mt-10 mb-3">{ts.historyTitle}</h2>
         {runs.length === 0 && <p className="text-lg">{ts.noHistory}</p>}

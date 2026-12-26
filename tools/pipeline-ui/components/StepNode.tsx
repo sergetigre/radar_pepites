@@ -7,6 +7,7 @@ import { duree, type Run } from "@/lib/suivi";
 
 export type StepNodeData = {
   step: StepConfig;
+  numero: number;
   dernier: Run | undefined;
   choisi: boolean;
   maintenant: number;
@@ -39,7 +40,7 @@ export function StepNode({ data }: { data: StepNodeData }) {
       <Handle id="haut" type="target" position={Position.Top} style={{ opacity: 0 }} />
       <Handle id="gauche" type="target" position={Position.Left} style={{ opacity: 0 }} />
       <button type="button" className="noeud-detail" aria-expanded={choisi} onClick={onClick}>
-        <b>{step.label}</b>
+        <b>{data.numero}. {step.label}</b>
         <span className={classeEtat(step.key, etat)}>{nomEtat(step.key, etat)}</span>
         {dernier && (
           <small>

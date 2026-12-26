@@ -27,6 +27,7 @@ export type StepConfig = {
   position: { x: number; y: number };
 };
 
+// Dans l'ordre de la mise à jour : CHAINE dans tools/pipeline_shared.py.
 export const STEPS: StepConfig[] = [
   {
     key: "sofascore", stage: "collecte", label: "Sofascore", essentielle: true, toutesSaisons: true,
@@ -49,54 +50,45 @@ export const STEPS: StepConfig[] = [
     position: { x: 750, y: 0 },
   },
   {
-    key: "images", stage: "collecte", label: "Images",
-    description: "Photos et logos manquants. Écrit directement dans la base.",
-    position: { x: 1000, y: 0 },
-  },
-  {
     key: "matchs", stage: "collecte", label: "Matchs",
     description: "Matchs terminés depuis le dernier passage, avec les statistiques de chaque joueur. Écrit directement dans la base.",
-    position: { x: 1000, y: 170 },
+    position: { x: 1000, y: 0 },
   },
   {
     key: "silver", stage: "consolidation", label: "Bronze → Silver", essentielle: true,
     description: "Nettoie et fusionne les fichiers collectés.",
-    position: { x: 375, y: 170 },
+    position: { x: 250, y: 170 },
   },
   {
     key: "public", stage: "modelisation", label: "Silver → Public", essentielle: true,
     description: "Reconstruit les tables lues par le site.",
-    position: { x: 125, y: 340 },
+    position: { x: 500, y: 170 },
   },
   {
     key: "score", stage: "modelisation", label: "Score Pépite", essentielle: true,
     description: "Calcule les rangs par poste, puis le Score Pépite.",
-    position: { x: 375, y: 340 },
+    position: { x: 750, y: 170 },
   },
   {
     key: "controle", stage: "modelisation", label: "Contrôle",
     description: "Cherche les joueurs disparus, les statistiques vides et les valeurs impossibles. Ne corrige rien.",
-    position: { x: 625, y: 340 },
+    position: { x: 250, y: 340 },
+  },
+  {
+    key: "images", stage: "collecte", label: "Images",
+    description: "Photos et logos manquants. Écrit directement dans la base.",
+    position: { x: 500, y: 340 },
   },
   {
     key: "gold_views", stage: "modelisation", label: "Vues Gold",
-    description: "Redéploie les vues gold.*. Utile seulement après un changement de leur code.",
-    position: { x: 875, y: 340 },
+    description: "Redéploie les vues gold.*. Leurs calculs se refont seuls à chaque lecture.",
+    position: { x: 750, y: 340 },
   },
 ];
 
 export const STEPS_BY_KEY = Object.fromEntries(STEPS.map((s) => [s.key, s])) as Record<StepKey, StepConfig>;
 
-// Dépendances réelles. Images et Matchs n'alimentent aucune autre étape.
-export const EDGES: { source: StepKey; target: StepKey }[] = [
-  { source: "sofascore", target: "silver" },
-  { source: "fbref", target: "silver" },
-  { source: "effectifs", target: "silver" },
-  { source: "profils", target: "silver" },
-  { source: "silver", target: "public" },
-  { source: "public", target: "score" },
-  { source: "score", target: "controle" },
-];
+export const EDGES = STEPS.slice(1).map((s, i) => ({ source: STEPS[i].key, target: s.key }));
 
 // Ce que la page peut lancer en plus des étapes seules.
 export const OPERATIONS = {

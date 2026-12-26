@@ -580,6 +580,8 @@ const fr = {
     requestFailed: "La dernière demande ({step}) a échoué. Le journal est sur ton PC, dans le dossier logs.",
     requestExpired: "La dernière demande ({step}) n'a pas été lancée : ton PC n'a pas répondu en 24 heures.",
     install: "Pour lancer les mises à jour depuis cette page, exécute une fois cette commande dans le dossier du projet, sur ton PC :",
+    chain: "Enchaîner les étapes suivantes",
+    andNext: "{step} et la suite",
   },
   pied: {
     madeBy: "Fait par Serge Christian Tigré",

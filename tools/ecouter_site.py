@@ -24,7 +24,7 @@ if __name__ == "__main__" and sys.stdout is None:  # pythonw n'a pas d'écran
     LOGS.mkdir(exist_ok=True)
     sys.stdout = sys.stderr = open(LOGS / "ecouter_site.log", "a", encoding="utf-8", buffering=1)
 
-from pipeline_shared import QUOTIDIEN, STEPS_BY_KEY, get_connection  # noqa: E402
+from pipeline_shared import CHAINE, QUOTIDIEN, STEPS_BY_KEY, get_connection  # noqa: E402
 from run_step_cli import arreter  # noqa: E402
 
 SIGNAL = "https://radarpepites.vercel.app/api/signal"
@@ -36,6 +36,9 @@ def commande(operation: str) -> list[str] | None:
     """Seules ces opérations sont possibles, quoi que contienne la base."""
     if operation == "maj":
         return ["tools/maj_quotidienne.py"]
+    if operation.startswith("depuis:"):  # l'étape et toutes les suivantes
+        etape = operation.removeprefix("depuis:")
+        return ["tools/maj_quotidienne.py", "--depuis", etape] if etape in CHAINE else None
     if operation == "controle":
         return ["tools/controle_donnees.py"]
     if operation == "charger":

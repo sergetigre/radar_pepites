@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 const refus = (message: string, status: number) => Response.json({ message }, { status });
 
 export async function POST(req: NextRequest) {
-  const { operation, toutesSaisons } = (await req.json()) as { operation?: unknown; toutesSaisons?: unknown };
+  const { operation, toutesSaisons, suite } = (await req.json()) as Record<string, unknown>;
   if (!estOperation(operation)) return refus("Étape inconnue.", 400);
 
   // Deux étapes à la fois écriraient dans les mêmes tables. La mise à jour de
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   `;
   if (operationEnCours() || actives.length > 0) return refus("Une étape tourne déjà. Attends sa fin ou arrête-la.", 409);
 
-  lancer(operation, toutesSaisons === true);
+  lancer(operation, { toutesSaisons: toutesSaisons === true, suite: suite === true });
   return Response.json({ lance: true }, { status: 202 });
 }
 

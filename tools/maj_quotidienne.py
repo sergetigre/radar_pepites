@@ -7,8 +7,10 @@ Même traçabilité que les autres lancements (public.pipeline_runs), et un
 journal par passage : logs/maj_quotidienne_YYYYMMDD_HHMMSS.log
 
 Usage : python tools/maj_quotidienne.py
+        python tools/maj_quotidienne.py --depuis silver   # cette étape et les suivantes
 """
 
+import argparse
 import json
 import re
 import sys
@@ -16,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 import controle_donnees
-from pipeline_shared import QUOTIDIEN, ROOT, STEPS_BY_KEY
+from pipeline_shared import CHAINE, QUOTIDIEN, ROOT, STEPS_BY_KEY
 from run_step_cli import run_one
 
 sys.path.insert(0, str(ROOT / "etl" / "extract"))
@@ -83,12 +85,15 @@ def fichiers_du_jour(bronze: Path, saison: str, depuis: str) -> int:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--depuis", choices=CHAINE, default=CHAINE[0], help="Première étape à lancer")
+    depuis = parser.parse_args().depuis
     debut = datetime.now().strftime("%Y%m%d_%H%M%S")
     (ROOT / "logs").mkdir(exist_ok=True)
     with open(ROOT / "logs" / f"maj_quotidienne_{debut}.log", "w", encoding="utf-8") as fichier:
         ecran, sys.stdout = sys.stdout, Journal(sys.stdout, fichier)
         try:
-            return mettre_a_jour(debut)
+            return mettre_a_jour(debut, depuis)
         except Exception as e:
             print(f"\n[FAIL] {type(e).__name__} : {e}")
             return 1
@@ -96,52 +101,52 @@ def main() -> int:
             sys.stdout = ecran
 
 
-def mettre_a_jour(debut: str) -> int:
+def ecarter(saison: str) -> None:
+    for nom in ecarter_collectes_tronquees(BRONZE, ARCHIVES, saison):
+        print(f"[ATTENTION] Collecte tronquée mise de côté : {nom}")
+
+
+def mettre_a_jour(debut: str, depuis: str = CHAINE[0]) -> int:
+    """Lance l'étape `depuis` et toutes les suivantes. Seules sofascore, silver,
+    public et score arrêtent la suite quand elles échouent."""
     saison = saison_en_cours()
-    print(f"Mise à jour de la saison {saison}")
+    etapes = CHAINE[CHAINE.index(depuis):]
+    print(f"Mise à jour de la saison {saison}, à partir de : {depuis}")
 
-    run_one(QUOTIDIEN["sofascore"])
-    for nom in ecarter_collectes_tronquees(BRONZE, ARCHIVES, saison):
-        print(f"[ATTENTION] Collecte tronquée mise de côté : {nom}")
-    nouveaux = fichiers_du_jour(BRONZE, saison, debut)
-    if nouveaux == 0:
-        print("\n[FAIL] Sofascore n'a rien donné : la base n'est pas modifiée.")
-        return 1
-    print(f"{nouveaux} championnats collectés")
+    avant, alertes = None, []
+    for cle in etapes:
+        if cle == "silver":
+            ecarter(saison)
+            # Un seul fichier par championnat et par saison, sinon chaque passage
+            # rechargerait toutes les collectes précédentes.
+            clean_bronze_duplicates()
+            try:
+                avant = controle_donnees.lire_etat(saison)
+            except Exception as e:
+                print(f"[ATTENTION] État précédent illisible, pas de comparaison : {e}")
 
-    # Ces trois collectes complètent la première : leur échec n'empêche pas la suite.
-    run_one(QUOTIDIEN["fbref"])
-    run_one(QUOTIDIEN["effectifs"])
-    for nom in ecarter_collectes_tronquees(BRONZE, ARCHIVES, saison):
-        print(f"[ATTENTION] Collecte tronquée mise de côté : {nom}")
-    run_one(QUOTIDIEN["profils"])
+        if cle == "controle":
+            try:
+                alertes = controle_donnees.executer(saison, avant)
+            except Exception as e:
+                alertes = [f"Contrôle impossible : {e}"]
+                print(f"[ATTENTION] {alertes[0]}")
+            continue
 
-    # Un seul fichier par championnat et par saison, sinon chaque passage
-    # rechargerait toutes les collectes précédentes.
-    clean_bronze_duplicates()
-
-    try:
-        avant = controle_donnees.lire_etat(saison)
-    except Exception as e:
-        print(f"[ATTENTION] État précédent illisible, pas de comparaison : {e}")
-        avant = None
-
-    for cle in ("silver", "public", "score"):
-        if not run_one(STEPS_BY_KEY[cle]):
+        reussi = run_one(QUOTIDIEN.get(cle) or STEPS_BY_KEY[cle])
+        if cle == "sofascore":
+            ecarter(saison)
+            nouveaux = fichiers_du_jour(BRONZE, saison, debut)
+            if nouveaux == 0:
+                print("\n[FAIL] Sofascore n'a rien donné : la base n'est pas modifiée.")
+                return 1
+            print(f"{nouveaux} championnats collectés")
+        elif cle in ("silver", "public", "score") and not reussi:
             print("\n[FAIL] Mise à jour interrompue.")
             return 1
 
-    try:
-        alertes = controle_donnees.executer(saison, avant)
-    except Exception as e:
-        alertes = [f"Contrôle impossible : {e}"]
-        print(f"[ATTENTION] {alertes[0]}")
-
-    run_one(STEPS_BY_KEY["images"])
-    # En dernier : le site reçoit d'abord le reste, et le premier passage est long.
-    run_one(QUOTIDIEN["matchs"])
     print(f"\n[OK] Mise à jour terminée, {len(alertes)} point(s) à vérifier" if alertes
-          else "\n[OK] Mise à jour terminée, données contrôlées")
+          else "\n[OK] Mise à jour terminée")
     return 0
 
 

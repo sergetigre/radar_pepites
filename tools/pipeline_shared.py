@@ -87,6 +87,12 @@ QUOTIDIEN = {s["key"]: s for s in (
     _collecte("matchs", "Matchs récents", "datafc_matchs.py"),
 )}
 
+# Ordre d'une mise à jour complète. Même liste que ETAPES (web-next/lib/suivi.ts)
+# et STEPS (tools/pipeline-ui/lib/pipelineConfig.ts).
+CHAINE = ("sofascore", "fbref", "effectifs", "profils", "matchs",
+          "silver", "public", "score",
+          "controle", "images", "gold_views")
+
 
 def get_connection():
     database_url = os.environ.get("DATABASE_URL")

@@ -42,8 +42,10 @@ refuse `npm`). De haut en bas :
   `tools/maj_quotidienne.py`, comme le passage automatique. **Charger la
   collecte** reprend seulement silver, public et score. La mise à jour
   continue si la page est fermée, pas si le terminal l'est.
-- **Les étapes** : ▶ lance une étape seule, pour la saison en cours, et devient
-  un bouton d'arrêt pendant qu'elle tourne. Cliquer sur la case montre ses
+- **Les étapes** forment une chaîne, de Sofascore aux Vues Gold. ▶ lance l'étape
+  **et toutes les suivantes**, pour la saison en cours. Décocher « Enchaîner les
+  étapes suivantes » pour n'en lancer qu'une. ▶ devient un bouton d'arrêt pendant
+  que l'étape tourne. Cliquer sur la case montre ses
   derniers passages. Une seule opération tourne à la fois.
 - **L'historique du mois** : un passage par ligne, avec la durée de chaque
   étape. Cliquer pour lire les erreurs et le journal.
@@ -167,21 +169,21 @@ chaque jour à 7 h (`-Heure 06:30` pour changer, `-Supprimer` pour arrêter).
 Le PC doit être allumé ou en veille, avec la session ouverte. S'il est éteint
 à cette heure, la mise à jour part dès que possible ensuite.
 
-Contenu d'un passage :
+Contenu d'un passage, dans l'ordre (`CHAINE` dans `tools/pipeline_shared.py`) :
 1. Sofascore puis FBref, **saison en cours seulement**.
-2. Profils des nouveaux joueurs, et un joueur U23 sur 28 pour rafraîchir les
-   valeurs marchandes sur un mois.
-3. Archivage des anciens fichiers bronze dans `_ARCHIVES_DOUBLONS/`.
-4. Silver, Public, Score Pépite.
+2. Fins de contrat et valeurs, puis profils des nouveaux joueurs et d'un joueur
+   U23 sur 28, pour rafraîchir les valeurs marchandes sur un mois.
+3. Matchs terminés depuis la veille, avec les statistiques de chaque joueur
+   (`etl/extract/datafc_matchs.py`), une requête par match. Le premier passage
+   reprend les 5 dernières journées, soit environ 450 matchs (52 min). Ils vont
+   dans `public.matchs` et `public.matchs_joueurs`, sans passer par silver.
+   `python etl/load/load_matchs.py` les recharge depuis les fichiers bronze.
+4. Archivage des anciens fichiers bronze dans `_ARCHIVES_DOUBLONS/`, puis Silver,
+   Public et Score Pépite.
 5. Contrôle des données (`tools/controle_donnees.py`) : joueurs disparus d'un
    championnat, stats vides, valeurs impossibles. Chaque anomalie donne une
    ligne `[ATTENTION]` dans le journal, sans bloquer la mise à jour.
-6. Images.
-7. Matchs terminés depuis la veille, avec les statistiques de chaque joueur
-   (`etl/extract/datafc_matchs.py`), une requête par match. Le premier passage
-   reprend les 5 dernières journées, soit environ 450 matchs. Ils vont dans
-   `public.matchs` et `public.matchs_joueurs`, sans passer par silver.
-   `python etl/load/load_matchs.py` les recharge depuis les fichiers bronze.
+6. Images, puis Vues Gold.
 
 Une collecte qui dépasse 90 minutes est arrêtée et la suite continue.
 
@@ -190,7 +192,8 @@ revient avec nettement moins de joueurs que la veille, son fichier est mis de
 côté (`TRONQUE_...`) et le précédent reste utilisé. Le résultat de chaque
 passage est dans `logs/maj_quotidienne_*.log`.
 
-Pour lancer un passage à la main : `python tools/maj_quotidienne.py`.
+Pour lancer un passage à la main : `python tools/maj_quotidienne.py`, ou
+`python tools/maj_quotidienne.py --depuis silver` pour partir d'une étape.
 
 Chaque été, ajouter la nouvelle saison dans `config/scraping_config.json` et
 ses identifiants dans `SEASON_IDS` (`etl/extract/datafc_scraper_all.py`).

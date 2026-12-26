@@ -1,16 +1,24 @@
 // Suivi des mises à jour. Les journaux et les erreurs restent dans la version
 // locale (tools/pipeline-ui) : mêmes règles de calcul que son lib/suivi.ts, même
 // schéma que son lib/pipelineConfig.ts.
+// Dans l'ordre de la mise à jour : CHAINE dans tools/pipeline_shared.py.
 export const ETAPES = [
-  "sofascore", "fbref", "effectifs", "profils", "images", "matchs",
-  "silver", "public", "score", "controle", "gold_views",
+  "sofascore", "fbref", "effectifs", "profils", "matchs",
+  "silver", "public", "score",
+  "controle", "images", "gold_views",
 ] as const;
 export type Etape = (typeof ETAPES)[number];
 
 // Ce que la page peut demander au PC. tools/ecouter_site.py a sa propre liste.
-export const OPERATIONS = ["maj", "charger", ...ETAPES] as const;
-export type Operation = (typeof OPERATIONS)[number];
-export const estOperation = (v: unknown): v is Operation => (OPERATIONS as readonly unknown[]).includes(v);
+// « depuis:silver » : cette étape et toutes les suivantes.
+export type Operation = "maj" | "charger" | Etape | `depuis:${Etape}`;
+const SEULES = ["maj", "charger", ...ETAPES] as const;
+export const lireOperation = (v: unknown, suite: boolean): Operation | null => {
+  const o = SEULES.find((x) => x === v);
+  if (!o) return null;
+  return suite && o !== "maj" && o !== "charger" ? `depuis:${o}` : o;
+};
+export const premiereEtape = (o: Operation) => o.replace("depuis:", "") as "maj" | "charger" | Etape;
 
 export type Demande = {
   operation: Operation;
@@ -21,14 +29,11 @@ export type Demande = {
 
 /** Place de chaque étape : colonne (en largeurs de case) et ligne. */
 export const PLACES: Record<Etape, [number, number]> = {
-  sofascore: [0, 0], fbref: [1, 0], effectifs: [2, 0], profils: [3, 0], images: [4, 0],
-  silver: [1.5, 1], matchs: [4, 1],
-  public: [0.5, 2], score: [1.5, 2], controle: [2.5, 2], gold_views: [3.5, 2],
+  sofascore: [0, 0], fbref: [1, 0], effectifs: [2, 0], profils: [3, 0], matchs: [4, 0],
+  silver: [1, 1], public: [2, 1], score: [3, 1],
+  controle: [1, 2], images: [2, 2], gold_views: [3, 2],
 };
-export const LIENS: [Etape, Etape][] = [
-  ["sofascore", "silver"], ["fbref", "silver"], ["effectifs", "silver"], ["profils", "silver"],
-  ["silver", "public"], ["public", "score"], ["score", "controle"],
-];
+export const LIENS = ETAPES.slice(1).map((e, i): [Etape, Etape] => [ETAPES[i], e]);
 
 export type Statut = "running" | "success" | "failed" | "stopped";
 

@@ -51,6 +51,8 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 
 /* Schéma des étapes */
 .titre { font-size: 1.45rem; font-weight: 700; margin: 32px 0 12px; }
+.enchainer { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; margin-bottom: 12px; font-weight: 600; cursor: pointer; }
+.enchainer input { width: 20px; height: 20px; accent-color: var(--bleu); }
 .atelier { border: 1px solid var(--bordure); border-radius: 8px; background: var(--carte); overflow: hidden; }
 .defile { overflow-x: auto; }
 .schema { height: 460px; min-width: 900px; }

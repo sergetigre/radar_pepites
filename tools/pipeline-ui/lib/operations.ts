@@ -27,17 +27,20 @@ const global = globalThis as unknown as { operation?: EnCours };
 export const operationEnCours = () => (global.operation?.code === null ? global.operation : undefined);
 export const derniereOperation = () => global.operation;
 
-function commande(operation: Operation, toutesSaisons: boolean): string[] {
+export type Options = { toutesSaisons?: boolean; suite?: boolean };
+
+function commande(operation: Operation, { toutesSaisons, suite }: Options): string[] {
   const cli = path.join("tools", "run_step_cli.py");
   if (operation === "maj") return [path.join("tools", "maj_quotidienne.py")];
-  if (operation === "controle") return [path.join("tools", "controle_donnees.py")];
   if (operation === "charger") return [cli, "silver", "public", "score"];
+  if (suite) return [path.join("tools", "maj_quotidienne.py"), "--depuis", operation];
+  if (operation === "controle") return [path.join("tools", "controle_donnees.py")];
   return toutesSaisons ? [cli, operation] : [cli, "--saison-en-cours", operation];
 }
 
 /** Lance le programme et rend la main : il continue si la page est fermée. */
-export function lancer(operation: Operation, toutesSaisons: boolean) {
-  const child = spawn(PYTHON_BIN, commande(operation, toutesSaisons), {
+export function lancer(operation: Operation, options: Options) {
+  const child = spawn(PYTHON_BIN, commande(operation, options), {
     cwd: RACINE,
     // Sans quoi le journal n'arrive qu'à la fin.
     env: { ...process.env, PYTHONUNBUFFERED: "1" },

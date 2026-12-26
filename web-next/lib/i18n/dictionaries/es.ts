@@ -569,6 +569,8 @@ const es = {
     requestFailed: "La última solicitud ({step}) ha fallado. El registro está en tu PC, en la carpeta logs.",
     requestExpired: "La última solicitud ({step}) no se inició: tu PC no respondió en 24 horas.",
     install: "Para iniciar las actualizaciones desde esta página, ejecuta una vez este comando en la carpeta del proyecto, en tu PC:",
+    chain: "Encadenar las etapas siguientes",
+    andNext: "{step} y las siguientes",
   },
   pied: {
     madeBy: "Hecho por Serge Christian Tigré",

@@ -7,6 +7,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import ecouter_site as ecoute  # noqa: E402
+from pipeline_shared import CHAINE  # noqa: E402
 
 
 class Commande(unittest.TestCase):
@@ -14,12 +15,13 @@ class Commande(unittest.TestCase):
         texte = (ROOT / "web-next" / "lib" / "suivi.ts").read_text(encoding="utf-8")
         etapes = re.findall(r'"(\w+)"', re.search(r"ETAPES = \[(.*?)\]", texte, re.S)[1])
         self.assertIn("sofascore", etapes)
-        for operation in ("maj", "charger", *etapes):
+        self.assertEqual(tuple(etapes), CHAINE)
+        for operation in ("maj", "charger", *etapes, *(f"depuis:{e}" for e in etapes)):
             with self.subTest(operation):
                 self.assertTrue((ROOT / ecoute.commande(operation)[0]).exists())
 
     def test_refuse_toute_autre_operation(self):
-        for operation in ("", "maj & calc", "../x", "--all-collecte"):
+        for operation in ("", "maj & calc", "../x", "--all-collecte", "depuis:", "depuis:x"):
             self.assertIsNone(ecoute.commande(operation))
 
 
