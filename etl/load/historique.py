@@ -38,12 +38,17 @@ COLONNES = [
 ]
 
 
-def dates_de_collecte(noms_fichiers) -> dict[str, date]:
-    """{'2026-2027': date du fichier de stats le plus récent de la saison}"""
+def dates_de_collecte(noms_fichiers, charge_le: datetime | None = None) -> dict[str, date]:
+    """{'2026-2027': date du fichier de stats le plus récent de la saison}
+
+    `charge_le` : dernier chargement en silver, à l'heure du PC comme les noms
+    de fichiers. Un fichier collecté après n'est pas encore en base."""
     dates: dict[str, date] = {}
     for nom in noms_fichiers:
         m = PATTERN.match(nom)
         if not m:
+            continue
+        if charge_le and nom[:15] > charge_le.strftime("%Y%m%d_%H%M%S"):
             continue
         jour = datetime.strptime(m[1], "%Y%m%d").date()
         saison = f"{m[2]}-{m[3]}"
@@ -55,7 +60,12 @@ def enregistrer_historique(conn, log, dir_bronze: Path = DIR_BRONZE):
     """À appeler dans la transaction qui vient d'écrire fact_saison."""
     conn.exec_driver_sql(DDL.read_text(encoding="utf-8"))
 
-    dates = dates_de_collecte(f.name for f in dir_bronze.glob("*.csv"))
+    charge_le = conn.execute(text(
+        "SELECT MAX(date_maj) AT TIME ZONE current_setting('TimeZone') FROM silver.players_sofascore"
+    )).scalar()
+    dates = dates_de_collecte(
+        (f.name for f in dir_bronze.glob("*.csv")), charge_le and charge_le.astimezone()
+    )
     cols = ", ".join(COLONNES)
     saisons = conn.execute(text("SELECT DISTINCT saison_id FROM public.fact_saison ORDER BY 1"))
     for saison in saisons.scalars().all():
