@@ -86,3 +86,16 @@ export async function getClubsJeunes(saison: string, ligue: string): Promise<Clu
     LIMIT 50
   `) as ClubJeunes[];
 }
+
+export type ClubListe = { equipe_id: number; nom: string; ligue: string };
+
+/** Tous les clubs qui ont des joueurs, rangés par championnat. */
+export async function getClubs(): Promise<ClubListe[]> {
+  return (await query`
+    SELECT e.equipe_id, e.nom_complet AS nom, l.nom_complet AS ligue
+    FROM public.dim_equipes e
+    JOIN public.dim_ligues l ON l.ligue_id = e.ligue_id
+    WHERE EXISTS (SELECT 1 FROM public.fact_saison f WHERE f.equipe_id = e.equipe_id)
+    ORDER BY l.rang_projet, e.nom_complet
+  `) as ClubListe[];
+}

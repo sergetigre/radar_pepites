@@ -68,6 +68,23 @@ export default async function MethodePage() {
           ))}
         </dl>
 
+        <h2 className="titre mt-10 mb-3">{t.lexique.title}</h2>
+        <dl className="grid md:grid-cols-2 gap-x-10 gap-y-4">
+          {[
+            ["/90", t.lexique.p90],
+            ["xG", t.lexique.xg],
+            ["xAG", t.lexique.xag],
+            [t.metrics.pct_key_passes_p90.replace("/90", ""), t.lexique.keyPass],
+            [t.metrics.pct_goals_prevented, t.lexique.prevented],
+            [t.metrics.pct_clean_sheets_pct, t.lexique.cleanSheet],
+          ].map(([mot, sens]) => (
+            <div key={mot}>
+              <dt className="font-bold">{mot}</dt>
+              <dd className="max-w-[60ch]">{sens}</dd>
+            </div>
+          ))}
+        </dl>
+
         <h2 className="titre mt-10 mb-2">{ts.limitsTitle}</h2>
         <ul className="list-disc pl-5 flex flex-col gap-1.5 max-w-[80ch]">
           <li>{interpolate(ts.limit1, { n: MINUTES_FIABLES, gk: MINUTES_FIABLES_GARDIEN })}</li>

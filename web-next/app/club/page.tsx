@@ -67,6 +67,7 @@ export default async function ClubPage({
               </p>
             </div>
             <BoutonPartager titre={club.nom} />
+            <Link href={`/comparaison-clubs?a=${id}`} className="btn btn-hero">{t.duelClubs.link}</Link>
             <ChoixSaison param="saison" valeur={saison} saisons={saisons} nom={club.nom} />
           </div>
           <dl className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4">

@@ -79,6 +79,22 @@ export function flagImageUrl(countryCode: string | null | undefined): string | n
   return iso ? `https://flagcdn.com/${iso}.svg` : null;
 }
 
+// Nations britanniques : pas de code ISO de pays, donc absentes d'Intl.
+const NATIONS_GB: Record<string, Record<string, string>> = {
+  ENG: { en: "England", es: "Inglaterra" },
+  SCO: { en: "Scotland", es: "Escocia" },
+  WAL: { en: "Wales", es: "Gales" },
+  NIR: { en: "Northern Ireland", es: "Irlanda del Norte" },
+};
+
+/** Nom d'un pays dans la langue du site ; la base ne le connaît qu'en français. */
+export function nomPays(code: string, nomFr: string, locale: string): string {
+  if (locale === "fr") return nomFr;
+  if (NATIONS_GB[code]) return NATIONS_GB[code][locale] ?? nomFr;
+  const iso = COUNTRY_TO_ISO2[code];
+  return (iso && new Intl.DisplayNames(locale, { type: "region" }).of(iso)) || nomFr;
+}
+
 function sofascoreImageUrl(kind: string, entityId: number | null | undefined): string | null {
   if (entityId == null) return null;
   return `${SOFASCORE_IMG_BASE}/${kind}/${entityId}`;
