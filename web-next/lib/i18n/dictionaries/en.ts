@@ -552,6 +552,9 @@ const en = {
     leave: "Lock on this device",
     wrong: "Wrong password.",
   },
+  pied: {
+    madeBy: "Made by Serge Christian Tigré",
+  },
 } satisfies Dictionary;
 
 export default en;

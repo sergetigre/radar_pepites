@@ -11,6 +11,7 @@ export async function Pied() {
     <footer className="wrap pb-24 md:pb-8 text-text-muted">
       {date && <span className="mr-5">{interpolate(t.common.dataDate, { date })}</span>}
       <Link href="/methode" className="underline">{t.score.pageTitle}</Link>
+      <p className="mt-2 font-semibold text-text">{t.pied.madeBy}</p>
     </footer>
   );
 }

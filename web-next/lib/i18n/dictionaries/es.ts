@@ -552,6 +552,9 @@ const es = {
     leave: "Bloquear en este dispositivo",
     wrong: "Contraseña incorrecta.",
   },
+  pied: {
+    madeBy: "Hecho por Serge Christian Tigré",
+  },
 } satisfies Dictionary;
 
 export default es;

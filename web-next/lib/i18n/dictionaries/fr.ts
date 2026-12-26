@@ -563,6 +563,9 @@ const fr = {
     leave: "Verrouiller sur cet appareil",
     wrong: "Mot de passe incorrect.",
   },
+  pied: {
+    madeBy: "Fait par Serge Christian Tigré",
+  },
 };
 
 export default fr;
