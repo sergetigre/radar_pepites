@@ -4,6 +4,7 @@ import ReactECharts from "echarts-for-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { CHART_COLORS } from "@/lib/theme/chartColors";
+import { echapper } from "@/lib/html";
 
 export type JoueurRadar = { nom: string; row: Record<string, unknown> };
 
@@ -60,7 +61,7 @@ export function RadarJoueurs({
       borderColor: c.tooltipBorder,
       textStyle: { color: c.text },
       formatter: (p: { name: string; value: number[] }) =>
-        `<b>${p.name}</b><br/>${noms.map((n, i) => `${n} : ${p.value[i]}`).join("<br/>")}`,
+        `<b>${echapper(p.name)}</b><br/>${noms.map((n, i) => `${n} : ${p.value[i]}`).join("<br/>")}`,
     },
   };
 

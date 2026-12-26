@@ -5,6 +5,28 @@ import type { NextConfig } from "next";
 // n'a pas de repli WASM (contrairement au compilateur Webpack classique).
 // Voir package.json ("dev"/"build" passent --webpack).
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          // Pas d'affichage du site dans la page d'un autre site.
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      {
+        // Les données changent une fois par jour : une même demande répétée
+        // est servie par le cache de Vercel, sans rappeler la base.
+        source: "/api/(search|recherche)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, s-maxage=600, stale-while-revalidate=3600" }],
+      },
+    ];
+  },
   // Anciennes adresses (avant la refonte) : les liens déjà partagés restent
   // valables. Next.js recopie les paramètres d'URL vers la destination.
   async redirects() {

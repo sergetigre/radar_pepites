@@ -10,6 +10,7 @@ import { formatNumber, formatValeur } from "@/lib/format";
 import type { ResultatRecherche } from "@/lib/queries/recherche";
 import { MINUTES_FIABLES, MINUTES_FIABLES_GARDIEN, type Stat } from "@/lib/recherche";
 import { CHART_COLORS } from "@/lib/theme/chartColors";
+import { echapper } from "@/lib/html";
 
 type Axe = Stat | "valeur_marchande";
 type Point = { value: [number, number]; j: ResultatRecherche };
@@ -102,7 +103,7 @@ export function NuageRecherche({
       borderColor: c.tooltipBorder,
       textStyle: { color: c.text },
       formatter: ({ data: { j, value } }: { data: Point }) =>
-        `<b>${j.joueur}</b><br/>${j.equipes} · ${j.age} ${t.common.years}<br/>${nom(x)} : ${valeur(x, value[0])}<br/>${nom(y)} : ${valeur(y, value[1])}`,
+        `<b>${echapper(j.joueur)}</b><br/>${echapper(j.equipes)} · ${j.age} ${t.common.years}<br/>${nom(x)} : ${valeur(x, value[0])}<br/>${nom(y)} : ${valeur(y, value[1])}`,
     },
   };
 

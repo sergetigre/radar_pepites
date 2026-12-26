@@ -4,12 +4,12 @@
   "private": true,
   "description": "RadarPépites — vue visuelle locale du pipeline ETL (jamais déployée). Déclenche tools/run_step_cli.py.",
   "scripts": {
-    "dev": "next dev --webpack",
+    "dev": "next dev --webpack -H 127.0.0.1",
     "build": "next build --webpack",
-    "start": "next start"
+    "start": "next start -H 127.0.0.1"
   },
   "dependencies": {
-    "next": "16.4.4",
+    "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "@xyflow/react": "^12.8.6",

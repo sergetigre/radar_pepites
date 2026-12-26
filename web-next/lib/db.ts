@@ -41,12 +41,18 @@ function coerceNumericStrings<T>(value: T): T {
   return value;
 }
 
+// Postgres refuse le caractère nul : sans ça, "%00" dans une URL donne une erreur 500.
+function sansCaractereNul(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(sansCaractereNul);
+  return typeof v === "string" ? v.replaceAll("\0", "") : v;
+}
+
 // `query` est un tagged template : les valeurs interpolées sont
 // automatiquement paramétrées (pas d'injection SQL possible).
 export async function query<T = Record<string, unknown>>(
   strings: TemplateStringsArray,
   ...values: unknown[]
 ): Promise<T[]> {
-  const rows = await sql(strings, ...values);
+  const rows = await sql(strings, ...values.map(sansCaractereNul));
   return coerceNumericStrings(rows as T[]);
 }
