@@ -551,6 +551,8 @@ const es = {
     enter: "Entrar",
     leave: "Bloquear en este dispositivo",
     wrong: "Contraseña incorrecta.",
+    noPassword: "Página cerrada: no hay ninguna contraseña definida.",
+    shortPassword: "Página cerrada: la contraseña definida es demasiado corta ({n} caracteres como mínimo).",
   },
   pied: {
     madeBy: "Hecho por Serge Christian Tigré",

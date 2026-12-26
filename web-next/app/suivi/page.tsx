@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { sortir } from "@/app/suivi/actions";
 import { MotDePasse } from "@/components/suivi/MotDePasse";
 import { Rafraichir } from "@/components/suivi/Rafraichir";
-import { peutVoirSuivi, suiviActive } from "@/lib/acces-suivi";
+import { LONGUEUR_MIN, peutVoirSuivi, reglageManquant } from "@/lib/acces-suivi";
 import { titrePage } from "@/lib/fiche-meta";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/getLocale";
@@ -38,7 +37,11 @@ function Etat({ bilan, texte }: { bilan: Bilan; texte: string }) {
 // L'état des mises à jour, sans bouton ni détail technique.
 export default async function SuiviPage() {
   // Avant toute lecture de la base : rien ne sort sans le mot de passe.
-  if (!suiviActive()) notFound();
+  const manque = reglageManquant();
+  if (manque) {
+    const { suivi } = getDictionary(await getLocale());
+    return <p className="wrap pt-10 text-lg">{interpolate(suivi[manque], { n: LONGUEUR_MIN })}</p>;
+  }
   if (!(await peutVoirSuivi())) return <MotDePasse />;
 
   const [locale, { runs: bruts, succes, maintenant }] = await Promise.all([getLocale(), getSuivi()]);

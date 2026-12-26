@@ -551,6 +551,8 @@ const en = {
     enter: "Enter",
     leave: "Lock on this device",
     wrong: "Wrong password.",
+    noPassword: "Page closed: no password has been set.",
+    shortPassword: "Page closed: the password that was set is too short (at least {n} characters).",
   },
   pied: {
     madeBy: "Made by Serge Christian Tigré",

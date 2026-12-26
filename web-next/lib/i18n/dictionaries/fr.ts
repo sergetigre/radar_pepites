@@ -562,6 +562,8 @@ const fr = {
     enter: "Entrer",
     leave: "Verrouiller sur cet appareil",
     wrong: "Mot de passe incorrect.",
+    noPassword: "Page fermée : aucun mot de passe n'est défini.",
+    shortPassword: "Page fermée : le mot de passe défini est trop court ({n} caractères au moins).",
   },
   pied: {
     madeBy: "Fait par Serge Christian Tigré",

@@ -3,9 +3,9 @@ import { cookies } from "next/headers";
 
 // Accès à /suivi, réservé au propriétaire du site. Le mot de passe est la
 // variable d'environnement SUIVI_MOT_DE_PASSE (Vercel), jamais dans le code.
-// Absent ou trop court, la page n'existe pas : elle ne s'ouvre jamais à tous.
+// Absent ou trop court, la page reste fermée : elle ne s'ouvre jamais à tous.
 const COOKIE = "suivi";
-const LONGUEUR_MIN = 16; // rien ne limite les essais : il faut un mot de passe long
+export const LONGUEUR_MIN = 16; // rien ne limite les essais : il faut un mot de passe long
 const UN_AN = 365 * 24 * 60 * 60;
 
 function motDePasse(): string | null {
@@ -19,7 +19,11 @@ const jeton = (mdp: string) => createHmac("sha256", mdp).update("acces-suivi").d
 
 const egal = (a: Buffer, b: Buffer) => a.length === b.length && timingSafeEqual(a, b);
 
-export const suiviActive = () => motDePasse() !== null;
+/** Ce qui empêche d'ouvrir la page, à corriger dans Vercel. */
+export function reglageManquant(): "noPassword" | "shortPassword" | null {
+  if (motDePasse() !== null) return null;
+  return process.env.SUIVI_MOT_DE_PASSE?.trim() ? "shortPassword" : "noPassword";
+}
 
 export async function peutVoirSuivi(): Promise<boolean> {
   const mdp = motDePasse();
