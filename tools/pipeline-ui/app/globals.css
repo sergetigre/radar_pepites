@@ -54,9 +54,15 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .atelier { border: 1px solid var(--bordure); border-radius: 8px; background: var(--carte); overflow: hidden; }
 .defile { overflow-x: auto; }
 .schema { height: 460px; min-width: 900px; }
-.noeud { width: 210px; min-height: 92px; padding: 10px 12px; text-align: left; border: 1.5px solid var(--bordure); border-radius: 8px; background: var(--carte); color: var(--texte); pointer-events: auto; }
-.noeud:hover, .noeud[aria-pressed="true"] { border-color: var(--bleu); }
-.noeud[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bleu); }
+.noeud { position: relative; width: 210px; border: 1.5px solid var(--bordure); border-radius: 8px; background: var(--carte); color: var(--texte); pointer-events: auto; }
+.noeud:hover, .noeud[data-choisi="true"] { border-color: var(--bleu); }
+.noeud[data-choisi="true"] { box-shadow: 0 0 0 2px var(--bleu); }
+.noeud-detail { display: block; width: 100%; min-height: 92px; padding: 10px 50px 10px 12px; border: 0; border-radius: 8px; background: none; color: inherit; text-align: left; }
+.lecture { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--bleu); color: #fff; }
+.lecture:hover:not(:disabled) { background: #162f78; }
+.lecture.arret { background: var(--echec); }
+.lecture:disabled { background: var(--piste); color: var(--discret); opacity: 1; }
+.lecture svg { width: 16px; height: 16px; fill: currentColor; }
 .noeud b { display: block; font-size: 1.05rem; line-height: 1.3; }
 .noeud small { display: block; font-size: 0.88rem; line-height: 1.4; color: var(--discret); }
 

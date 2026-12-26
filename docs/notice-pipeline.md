@@ -41,9 +41,9 @@ refuse `npm`). De haut en bas :
   `tools/maj_quotidienne.py`, comme le passage automatique. **Charger la
   collecte** reprend seulement silver, public et score. La mise à jour
   continue si la page est fermée, pas si le terminal l'est.
-- **Les étapes** : cliquer sur l'une d'elles montre ses derniers passages et
-  permet de la lancer seule, pour la saison en cours. Une seule opération
-  tourne à la fois.
+- **Les étapes** : ▶ lance une étape seule, pour la saison en cours, et devient
+  un bouton d'arrêt pendant qu'elle tourne. Cliquer sur la case montre ses
+  derniers passages. Une seule opération tourne à la fois.
 - **L'historique du mois** : un passage par ligne, avec la durée de chaque
   étape. Cliquer pour lire les erreurs et le journal.
 - **Ce que contient la base** : joueurs par championnat, et combien ont joué

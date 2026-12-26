@@ -127,10 +127,12 @@ export default function PagePipeline() {
     type: "step",
     position: step.position,
     data: {
-      step, maintenant,
+      step, maintenant, occupe,
       dernier: runs.find((r) => r.step === step.key) ?? etat.succes.find((r) => r.step === step.key),
       choisi: choix === step.key,
       onClick: () => setChoix(choix === step.key ? null : step.key),
+      onRun: () => lancer(step.key),
+      onStop: () => envoyer("DELETE"),
     },
   }));
   const edges: Edge[] = EDGES.map((e) => ({

@@ -69,7 +69,7 @@ export const STEPS: StepConfig[] = [
     position: { x: 375, y: 340 },
   },
   {
-    key: "controle", stage: "modelisation", label: "Contrôle des données",
+    key: "controle", stage: "modelisation", label: "Contrôle",
     description: "Cherche les joueurs disparus, les statistiques vides et les valeurs impossibles. Ne corrige rien.",
     position: { x: 625, y: 340 },
   },
