@@ -71,14 +71,15 @@ export type JoueurTrouve = {
   poste_id: string;
 };
 
-// Recherche de l'en-tête : un résultat par joueur U23, gardiens compris, par
-// nom de joueur ou de club. Le nom passe avant le club, puis le score.
+// Recherche de l'en-tête : un résultat par joueur, gardiens compris, par nom
+// de joueur ou de club. Le nom passe avant le club, puis les U23 avant les
+// plus âgés (utiles pour leur trouver un remplaçant), puis le score.
 export async function chercherPartout(terme: string): Promise<JoueurTrouve[]> {
   const motif = `%${terme.replace(/[\\%_]/g, "\\$&")}%`;
   const rows = await query`
     SELECT joueur_id, joueur, equipe, poste_id FROM (
       SELECT DISTINCT ON (f.joueur_id)
-        f.joueur_id, j.nom_complet AS joueur, f.equipes AS equipe, f.poste_id,
+        f.joueur_id, j.nom_complet AS joueur, f.equipes AS equipe, f.poste_id, f.est_u23,
         -- meilleur score toutes saisons : celui de la saison en cours manque
         -- tant que le joueur a trop peu joué
         MAX(f.score_pepite_corrige) OVER (PARTITION BY f.joueur_id) AS score,
@@ -86,11 +87,10 @@ export async function chercherPartout(terme: string): Promise<JoueurTrouve[]> {
         unaccent(LOWER(f.equipes)) LIKE unaccent(LOWER(${motif}::text)) AS par_club
       FROM public.fact_saison f
       JOIN public.dim_joueurs j ON j.joueur_id = f.joueur_id
-      WHERE f.est_u23
       ORDER BY f.joueur_id, f.saison_id DESC
     ) t
     WHERE par_nom OR par_club
-    ORDER BY par_nom DESC, score DESC NULLS LAST, joueur
+    ORDER BY par_nom DESC, est_u23 DESC, score DESC NULLS LAST, joueur
     LIMIT 12
   `;
   return rows as JoueurTrouve[];

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NuageRecherche } from "@/components/charts/NuageRecherche";
+import { BoutonSuivre } from "@/components/liste/BoutonSuivre";
 import { TriRecherche } from "@/components/recherche/TriRecherche";
 import { Glissement } from "@/components/ui/Glissement";
 import { ListeAnimee } from "@/components/ui/ListeAnimee";
@@ -117,6 +118,7 @@ export function ResultatsRecherche({
                         {[tr.age, tr.sortMinutes, ...colonnes.map((s) => tr.statLabels[s]), tr.marketValue, "Score"].map((c) => (
                           <th scope="col" key={c}>{c}</th>
                         ))}
+                        <th scope="col"><span className="sr-only">{t.liste.title}</span></th>
                       </tr>
                     </thead>
                     <ListeAnimee comme="tbody" ordre={ordre}>
@@ -153,6 +155,9 @@ export function ResultatsRecherche({
                             {formatValeur(r.valeur_marchande, locale)}
                           </td>
                           <td><Score valeur={r.score} decimales={1} locale={locale} /></td>
+                          <td className="!pl-0">
+                            <BoutonSuivre compact joueur={{ id: r.joueur_id, nom: r.joueur, saison: recherche.saison, score: r.score, valeur: r.valeur_marchande }} />
+                          </td>
                         </tr>
                       ))}
                     </ListeAnimee>

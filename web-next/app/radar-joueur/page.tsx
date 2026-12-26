@@ -3,17 +3,22 @@ import { RadarJoueurs } from "@/components/charts/RadarJoueurs";
 import { EnteteFiche, lireVue, VUES } from "@/components/joueur/EnteteFiche";
 import { PctBars } from "@/components/joueur/PctBars";
 import { ProgressionView } from "@/components/joueur/ProgressionView";
-import { SimilarPlayers } from "@/components/joueur/SimilarPlayers";
+import { Remplacants } from "@/components/joueur/Remplacants";
 import { StatsCles } from "@/components/joueur/StatsCles";
 import { StrengthsWeaknesses } from "@/components/joueur/StrengthsWeaknesses";
 import { TerrainSvg } from "@/components/joueur/TerrainSvg";
 import { Glissement } from "@/components/ui/Glissement";
 import { ALL_STATS_COMPARE, statsDuPoste } from "@/lib/charts-config";
 import { choisirSaison } from "@/lib/fiche";
+import { DEFAULT_AGE_MAX } from "@/lib/filters";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
-import { getJoueurFiche, getProfilsSimilaires, getProgressionJoueur, getRangPoste } from "@/lib/queries/joueurs";
-import { getNationalites } from "@/lib/queries/referentiels";
+import { getJoueurFiche, getProgressionJoueur, getRangPoste } from "@/lib/queries/joueurs";
+import { getLigues, getNationalites } from "@/lib/queries/referentiels";
+import { trouverRemplacants } from "@/lib/queries/remplacants";
+import { lireCriteres } from "@/lib/remplacants";
+
+const AUCUN = { total: 0, joueurs: [] };
 
 // Fiche d'un joueur de champ : profil, progression et profils similaires.
 export default async function FicheJoueurPage({
@@ -34,11 +39,9 @@ export default async function FicheJoueurPage({
   if (row.poste_id === "GK") redirect(`/radar-gk?joueur_id=${id}&saison=${saison}`);
 
   const poste = row.poste_id || row.poste_principal || "CM";
-  const [rangPoste, similaires, pays] = await Promise.all([
-    getRangPoste(id, saison),
-    vue === "similaires" ? getProfilsSimilaires(id, saison, poste, 8) : [],
-    getNationalites(),
-  ]);
+  const [rangPoste, ligues, pays] = await Promise.all([getRangPoste(id, saison), getLigues(), getNationalites()]);
+  const criteres = lireCriteres(sp, ligues.map((l) => l.ligue_id), DEFAULT_AGE_MAX);
+  const remplacants = vue === "similaires" ? await trouverRemplacants(id, saison, poste, criteres) : AUCUN;
   const M = t.metrics;
   const S = t.metricsShort;
   const cles = statsDuPoste(poste);
@@ -124,16 +127,7 @@ export default async function FicheJoueurPage({
         )}
 
         {vue === "similaires" && (
-          <>
-            <h2 className="titre mb-2">{t.radar.similarProfiles}</h2>
-            <p className="text-text-muted mb-4">{t.fiche.similarHint}</p>
-            <SimilarPlayers
-              players={similaires.map((s) => ({ ...s, poste_id: poste }))}
-              saison={saison}
-              locale={locale}
-              t={t}
-            />
-          </>
+          <Remplacants cible={row} poste={poste} resultat={remplacants} criteres={criteres} ligues={ligues} locale={locale} t={t} />
         )}
       </Glissement>
     </>

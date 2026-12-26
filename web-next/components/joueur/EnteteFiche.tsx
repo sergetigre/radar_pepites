@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BoutonSuivre } from "@/components/liste/BoutonSuivre";
 import { ChoixSaison } from "@/components/ui/ChoixSaison";
 import { Compteur } from "@/components/ui/Compteur";
 import { Onglets } from "@/components/ui/Onglets";
@@ -64,7 +65,7 @@ export function EnteteFiche({
 
   const onglet = (v: VueFiche) =>
     `${page}?joueur_id=${row.joueur_id}&saison=${row.saison_id}${v === "profil" ? "" : `&vue=${v}`}`;
-  const libelles = { profil: tf.tabProfile, progression: tf.tabProgress, similaires: gk ? tf.tabKeepers : tf.tabSimilar };
+  const libelles = { profil: tf.tabProfile, progression: tf.tabProgress, similaires: t.remplacants.tab };
 
   return (
     <section className="hero">
@@ -112,6 +113,8 @@ export function EnteteFiche({
             >
               {gk ? tf.compareKeeper : tf.compare}
             </Link>
+            <Link href={onglet("similaires")} scroll={false} className="btn btn-hero">{t.remplacants.open}</Link>
+            <BoutonSuivre joueur={{ id: row.joueur_id, nom: row.nom_complet, saison: row.saison_id, score: row.score_pepite_corrige, valeur: row.valeur_marchande }} />
             <ChoixSaison param="saison" valeur={row.saison_id} saisons={saisons} nom={row.nom_complet} />
           </div>
         </div>

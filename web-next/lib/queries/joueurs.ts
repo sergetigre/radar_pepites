@@ -1,5 +1,4 @@
 import { query } from "@/lib/db";
-import { DEFAULT_AGE_MAX } from "@/lib/filters";
 
 export type ClassementRow = {
   rang_global: number;
@@ -172,102 +171,6 @@ export async function getJoueurFiche(joueurId: number, saison: string): Promise<
     LIMIT 1
   `;
   return (rows[0] as JoueurFiche) ?? null;
-}
-
-const SIMILARITY_COLS = [
-  "pct_goals_p90", "pct_xg_p90", "pct_assists_p90", "pct_xag_p90",
-  "pct_shots_p90", "pct_key_passes_p90", "pct_dribbles_p90",
-  "pct_tackles_p90", "pct_interceptions_p90", "pct_passes_pct",
-] as const;
-
-type SimilarityRow = {
-  joueur_id: number;
-  joueur: string;
-  equipe: string;
-  ligue: string;
-  ligue_id: string;
-  team_id_ss: number | null;
-  score: number | null;
-  valeur_marchande: number | null;
-} & Record<(typeof SIMILARITY_COLS)[number], number | null>;
-
-export type SimilarPlayer = {
-  joueur_id: number;
-  joueur: string;
-  equipe: string;
-  ligue: string;
-  ligue_id: string;
-  team_id_ss: number | null;
-  score: number | null;
-  valeur_marchande: number | null;
-  similarite: number;
-};
-
-function cosineSim(a: number[], b: number[]): number {
-  let dot = 0;
-  let normA = 0;
-  let normB = 0;
-  for (let i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    normA += a[i] * a[i];
-    normB += b[i] * b[i];
-  }
-  const denom = Math.sqrt(normA) * Math.sqrt(normB);
-  return denom > 0 ? dot / denom : 0;
-}
-
-// Portage de web/utils/db.py::get_profils_similaires() — écart volontaire
-// vs. l'original : ajout de "f.age <= DEFAULT_AGE_MAX" absent côté
-// Streamlit, qui pouvait remonter des joueurs hors U23 (ex. Lookman, Saka)
-// comme "profil similaire" d'une pépite. Similarité cosinus calculée ici
-// (TS) et non en SQL, comme en Python (pandas/numpy).
-export async function getProfilsSimilaires(
-  joueurId: number,
-  saison: string,
-  poste: string,
-  n = 3
-): Promise<SimilarPlayer[]> {
-  const rows = (await query`
-    SELECT
-      f.joueur_id, j.nom_complet as joueur,
-      e.nom_complet as equipe, l.nom_complet as ligue,
-      f.ligue_id, e.team_id_ss,
-      f.score_pepite_corrige AS score, j.valeur_marchande,
-      f.pct_goals_p90, f.pct_xg_p90,
-      f.pct_assists_p90, f.pct_xag_p90,
-      f.pct_shots_p90, f.pct_key_passes_p90,
-      f.pct_dribbles_p90, f.pct_tackles_p90,
-      f.pct_interceptions_p90, f.pct_passes_pct
-    FROM public.fact_saison f
-    JOIN public.dim_joueurs j ON f.joueur_id = j.joueur_id
-    JOIN public.dim_equipes e ON f.equipe_id = e.equipe_id
-    JOIN public.dim_ligues  l ON f.ligue_id  = l.ligue_id
-    WHERE f.saison_id = ${saison} AND f.poste_id = ${poste}
-      AND f.minutes >= 450 AND f.score_pepite IS NOT NULL
-      AND (f.age <= ${DEFAULT_AGE_MAX} OR f.joueur_id = ${joueurId})
-  `) as SimilarityRow[];
-
-  const target = rows.find((r) => r.joueur_id === joueurId);
-  if (!target) return [];
-
-  const vec = (r: SimilarityRow) => SIMILARITY_COLS.map((c) => r[c] ?? 50);
-  const targetVec = vec(target);
-
-  return rows
-    .filter((r) => r.joueur_id !== joueurId)
-    .map((r) => ({
-      joueur_id: r.joueur_id,
-      joueur: r.joueur,
-      equipe: r.equipe,
-      ligue: r.ligue,
-      ligue_id: r.ligue_id,
-      team_id_ss: r.team_id_ss,
-      score: r.score,
-      valeur_marchande: r.valeur_marchande,
-      similarite: cosineSim(targetVec, vec(r)),
-    }))
-    .sort((a, b) => b.similarite - a.similarite)
-    .slice(0, n);
 }
 
 export type ProgressionJoueurRow = {

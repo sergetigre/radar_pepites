@@ -2,18 +2,22 @@ import { redirect } from "next/navigation";
 import { RadarJoueurs } from "@/components/charts/RadarJoueurs";
 import { EnteteFiche, lireVue, VUES } from "@/components/joueur/EnteteFiche";
 import { ProgressionView } from "@/components/joueur/ProgressionView";
-import { SimilarPlayers } from "@/components/joueur/SimilarPlayers";
+import { Remplacants } from "@/components/joueur/Remplacants";
 import { StatsCles } from "@/components/joueur/StatsCles";
 import { StrengthsWeaknesses } from "@/components/joueur/StrengthsWeaknesses";
 import { Glissement } from "@/components/ui/Glissement";
 import { statsDuPoste } from "@/lib/charts-config";
 import { choisirSaison } from "@/lib/fiche";
-import { DEFAULT_AGE_MAX, DEFAULT_MIN_MIN } from "@/lib/filters";
+import { DEFAULT_AGE_MAX } from "@/lib/filters";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
-import { getGkFiche, getProgressionGk, getTopGkScore } from "@/lib/queries/gardiens";
+import { getGkFiche, getProgressionGk } from "@/lib/queries/gardiens";
 import { getRangPoste } from "@/lib/queries/joueurs";
 import { getLigues, getNationalites } from "@/lib/queries/referentiels";
+import { trouverRemplacants } from "@/lib/queries/remplacants";
+import { lireCriteres } from "@/lib/remplacants";
+
+const AUCUN = { total: 0, joueurs: [] };
 
 // Fiche d'un gardien : même présentation qu'un joueur de champ, autres stats.
 export default async function FicheGardienPage({
@@ -33,10 +37,8 @@ export default async function FicheGardienPage({
   if (!row || !saison) return <p className="wrap pt-10 text-lg">{t.radar.noDataSelection}</p>;
 
   const [rangPoste, ligues, pays] = await Promise.all([getRangPoste(id, saison), getLigues(), getNationalites()]);
-  const autres =
-    vue === "similaires"
-      ? await getTopGkScore(saison, ligues.map((l) => l.ligue_id), DEFAULT_MIN_MIN, DEFAULT_AGE_MAX, 9, null)
-      : [];
+  const criteres = lireCriteres(sp, ligues.map((l) => l.ligue_id), DEFAULT_AGE_MAX);
+  const remplacants = vue === "similaires" ? await trouverRemplacants(id, saison, "GK", criteres) : AUCUN;
   const M = t.metrics;
   const S = t.metricsShort;
   const axes = statsDuPoste("GK").filter((a) => row[a as keyof typeof row] != null);
@@ -99,19 +101,7 @@ export default async function FicheGardienPage({
         )}
 
         {vue === "similaires" && (
-          <>
-            <h2 className="titre mb-2">{t.fiche.keepersTitle}</h2>
-            <p className="text-text-muted mb-4">{interpolate(t.fiche.keepersHint, { season: saison })}</p>
-            <SimilarPlayers
-              players={autres
-                .filter((g) => g.joueur_id !== id)
-                .slice(0, 8)
-                .map((g) => ({ ...g, poste_id: "GK", score: g.score_corrige }))}
-              saison={saison}
-              locale={locale}
-              t={t}
-            />
-          </>
+          <Remplacants cible={row} poste="GK" resultat={remplacants} criteres={criteres} ligues={ligues} locale={locale} t={t} />
         )}
       </Glissement>
     </>

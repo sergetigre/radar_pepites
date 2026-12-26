@@ -9,12 +9,13 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Icon } from "@/components/ui/Icon";
 import { Onglets } from "@/components/ui/Onglets";
 
-// Trois entrées seulement : joueurs de champ et gardiens partagent les mêmes
+// Quatre entrées seulement : joueurs de champ et gardiens partagent les mêmes
 // pages, et une fiche joueur s'ouvre depuis une liste ou la recherche.
 const LIENS = [
   { href: "/", cle: "discover", icone: "home", actif: ["/"] },
   { href: "/recherche", cle: "scout", icone: "search", actif: ["/recherche"] },
   { href: "/comparaison", cle: "compare", icone: "compare_arrows", actif: ["/comparaison", "/comparaison-gk"] },
+  { href: "/ma-liste", cle: "list", icone: "star", actif: ["/ma-liste"] },
 ] as const;
 
 export function Entete() {
@@ -40,7 +41,7 @@ export function Entete() {
                 key={l.href}
                 href={l.href}
                 aria-current={actif ? "page" : undefined}
-                className={`onglet appui [--onglet:var(--color-accent)] font-display text-[1.35rem] font-semibold rounded-md px-4 min-h-[44px] flex items-center ${
+                className={`onglet appui [--onglet:var(--color-accent)] font-display text-[1.35rem] font-semibold rounded-md px-3 lg:px-4 min-h-[44px] flex items-center ${
                   actif ? "text-on-accent" : "hover:bg-hero"
                 }`}
               >
@@ -68,7 +69,7 @@ export function BarreMobile() {
     <Onglets
       actif={pathname}
       aria-label={t.nav.main}
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-3 gap-1 bg-header text-white px-3 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-4 gap-1 bg-header text-white px-3 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]"
     >
       {LIENS.map((l) => {
         const actif = (l.actif as readonly string[]).includes(pathname);

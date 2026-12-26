@@ -95,6 +95,14 @@ body {
     "opsz" 24;
 }
 
+.icone-pleine {
+  font-variation-settings:
+    "FILL" 1,
+    "wght" 300,
+    "GRAD" 0,
+    "opsz" 24;
+}
+
 /* ── Panneau Filtres repliable (<details> natif, cf. Filters.tsx) ────── */
 .filters-details > summary::-webkit-details-marker {
   display: none;
