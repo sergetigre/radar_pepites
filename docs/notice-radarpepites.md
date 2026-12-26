@@ -132,3 +132,11 @@ Les logos clubs/ligues et photos joueurs sont hébergés directement en base
 où vous consultez le site. S'il manque un logo ou une photo, c'est que
 Sofascore n'en fournit tout simplement pas pour cette entité (pas une panne
 du site).
+
+## Page privée : suivi des mises à jour
+
+`/suivi` montre l'état des alimentations, en lecture seule. Elle demande le mot
+de passe de la variable d'environnement `SUIVI_MOT_DE_PASSE` (Vercel, 16
+caractères au moins). Sans cette variable, la page répond 404. Un changement de
+la variable ne prend effet qu'au déploiement suivant, et oblige chaque appareil
+à saisir le nouveau mot de passe.
