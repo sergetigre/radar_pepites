@@ -54,7 +54,7 @@ export async function getGkFiche(joueurId: number, saison: string): Promise<GkFi
       f.saves_p90, f.goals_prevented, f.save_pct, f.clean_sheets_pct,
       f.long_balls_pct, f.rating,
       f.pct_saves_p90, f.pct_goals_prevented, f.pct_save_pct,
-      f.pct_clean_sheets_pct, f.pct_long_balls_pct,
+      f.pct_clean_sheets_pct, f.pct_long_balls_pct, f.pct_passes_pct,
       f.score_pepite, f.score_pepite_corrige,
       f.score_rang_ligue, f.score_rang_global,
       f.has_fbref_data, f.has_sofascore_data,

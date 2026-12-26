@@ -2,8 +2,10 @@ import Form from "next/form";
 import Link from "next/link";
 import { Terrain } from "@/components/decouvrir/Terrain";
 import { BoutonSuivre } from "@/components/liste/BoutonSuivre";
+import { BoutonPartager } from "@/components/partage/BoutonPartager";
 import { Score } from "@/components/ui/Score";
 import { composerEquipe } from "@/lib/equipe";
+import { titrePage } from "@/lib/fiche-meta";
 import { lienFiche } from "@/lib/fiche";
 import { DEFAULT_AGE_MAX, getParam } from "@/lib/filters";
 import { formatNumber, formatValeur } from "@/lib/format";
@@ -15,6 +17,8 @@ import { getCandidats } from "@/lib/queries/equipe";
 import { getLigues, getSaisons } from "@/lib/queries/referentiels";
 import { MINUTES_FIABLES, MINUTES_FIABLES_GARDIEN } from "@/lib/recherche";
 import { lireCriteres } from "@/lib/remplacants";
+
+export const generateMetadata = () => titrePage((t) => t.equipe.link, "/equipe");
 
 const BUDGET = 100;
 
@@ -88,6 +92,7 @@ export default async function EquipePage({
               {sans.length > 0 && <input type="hidden" name="sans" value={sans.join()} />}
               <button type="submit" className="btn btn-accent col-span-2">{te.submit}</button>
             </Form>
+            <div className="self-start"><BoutonPartager titre={interpolate(te.title, { value: formatValeur(budget, locale) })} /></div>
             {sans.length > 0 && (
               <Link href={lien([])} scroll={false} className="font-bold underline">{interpolate(te.reset, { n: sans.length })}</Link>
             )}

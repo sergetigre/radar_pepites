@@ -3,11 +3,14 @@ import { PanneauCriteres } from "@/components/recherche/PanneauCriteres";
 import { ResultatsRecherche } from "@/components/recherche/ResultatsRecherche";
 import { Compteur } from "@/components/ui/Compteur";
 import { criteresActifs } from "@/lib/criteres";
+import { titrePage } from "@/lib/fiche-meta";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
-import { rechercherJoueurs } from "@/lib/queries/recherche";
+import { contratsConnus, rechercherJoueurs } from "@/lib/queries/recherche";
 import { getLigues, getNationalites, getSaisons } from "@/lib/queries/referentiels";
 import { lireRecherche, MAX_GRAPHIQUE, PAR_PAGE } from "@/lib/recherche";
+
+export const generateMetadata = () => titrePage((t) => t.nav.scout, "/recherche");
 
 // Recherche recruteur. Tous les critères sont dans l'URL (lib/recherche.ts) :
 // la page est donc partageable, et le bouton Précédent du navigateur marche.
@@ -16,12 +19,13 @@ export default async function RecherchePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [sp, ligues, saisons, nationalites, locale] = await Promise.all([
+  const [sp, ligues, saisons, nationalites, locale, contrats] = await Promise.all([
     searchParams,
     getLigues(),
     getSaisons(),
     getNationalites(),
     getLocale(),
+    contratsConnus(),
   ]);
   const t = getDictionary(locale);
   const recherche = lireRecherche(sp, ligues.map((l) => l.ligue_id), saisons);
@@ -68,6 +72,7 @@ export default async function RecherchePage({
           saisons={saisons}
           ligues={ligues}
           nationalites={nationalites}
+          contrats={contrats}
           nbCriteres={criteres.length}
         />
         <ResultatsRecherche

@@ -6,6 +6,7 @@ import { BarreMobile, Entete } from "@/components/nav/Entete";
 import { Pied } from "@/components/nav/Pied";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
+import { SITE } from "@/lib/site";
 import { getTheme } from "@/lib/theme/getTheme";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 
@@ -21,14 +22,15 @@ const barlowCondensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://radarpepites.vercel.app"),
+  metadataBase: new URL(SITE),
   title: "RadarPépites",
-  description: "Analyse U23 · 10 ligues européennes",
+  description: "Les meilleurs joueurs de 23 ans et moins de 10 championnats européens : statistiques, Score Pépite, comparaisons et recherche.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#0a1536",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

@@ -31,3 +31,8 @@ export function formatValeur(euros: number | null | undefined, locale: string): 
     maximumFractionDigits: 1,
   }).format(euros);
 }
+
+/** « 2028-06-30 » -> « juin 2028 ». */
+export function moisAnnee(jour: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${jour}T00:00:00Z`));
+}

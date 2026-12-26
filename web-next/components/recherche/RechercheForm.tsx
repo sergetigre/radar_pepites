@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import type { Ligue } from "@/lib/constants/postes";
 import type { Nationalite } from "@/lib/queries/referentiels";
-import { POSTES_CHAMP, STATS_GARDIEN, STATS_JOUEUR } from "@/lib/recherche";
+import { MOIS_CONTRAT, POSTES_CHAMP, STATS_GARDIEN, STATS_JOUEUR } from "@/lib/recherche";
 
 const LIBELLE = "block font-semibold mb-1.5";
 
@@ -31,12 +31,14 @@ export function RechercheForm({
   saisons,
   ligues,
   nationalites,
+  contrats,
 }: {
   url: string;
   saison: string;
   saisons: string[];
   ligues: Ligue[];
   nationalites: Nationalite[];
+  contrats: boolean;
 }) {
   const router = useRouter();
   const { t, tf } = useI18n();
@@ -180,6 +182,16 @@ export function RechercheForm({
           </select>
         </div>
       </div>
+
+      {contrats && (
+        <div>
+          <label htmlFor="r-contrat" className={LIBELLE}>{t.fiche.contractEnd}</label>
+          <select {...lier("contrat")} className="champ">
+            <option value="">{tr.anyContract}</option>
+            {MOIS_CONTRAT.map((m) => <option key={m} value={m}>{tf(tr.contractWithin, { n: m })}</option>)}
+          </select>
+        </div>
+      )}
 
       <details open={statsActives > 0} className="border-t border-border pt-4">
         <summary className="font-semibold cursor-pointer min-h-[32px]">

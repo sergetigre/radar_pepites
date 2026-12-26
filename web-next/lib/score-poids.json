@@ -1,0 +1,98 @@
+{
+  "postes": {
+    "GK": {
+      "pct_goals_prevented": 0.25,
+      "pct_save_pct": 0.2,
+      "pct_saves_p90": 0.15,
+      "pct_clean_sheets_pct": 0.15,
+      "pct_long_balls_pct": 0.1,
+      "pct_passes_pct": 0.15
+    },
+    "CB": {
+      "pct_interceptions_p90": 0.31,
+      "pct_tackles_p90": 0.25,
+      "pct_degagements_p90": 0.23,
+      "pct_passes_pct": 0.21
+    },
+    "LB": {
+      "pct_key_passes_p90": 0.22,
+      "pct_tackles_p90": 0.18,
+      "pct_dribbles_p90": 0.18,
+      "pct_passes_pct": 0.17,
+      "pct_interceptions_p90": 0.15,
+      "pct_assists_p90": 0.1
+    },
+    "RB": {
+      "pct_key_passes_p90": 0.22,
+      "pct_tackles_p90": 0.18,
+      "pct_dribbles_p90": 0.18,
+      "pct_passes_pct": 0.17,
+      "pct_interceptions_p90": 0.15,
+      "pct_assists_p90": 0.1
+    },
+    "DM": {
+      "pct_tackles_p90": 0.25,
+      "pct_interceptions_p90": 0.25,
+      "pct_passes_pct": 0.25,
+      "pct_key_passes_p90": 0.13,
+      "pct_degagements_p90": 0.12
+    },
+    "CM": {
+      "pct_passes_pct": 0.22,
+      "pct_key_passes_p90": 0.22,
+      "pct_tackles_p90": 0.18,
+      "pct_interceptions_p90": 0.18,
+      "pct_xg_p90": 0.1,
+      "pct_assists_p90": 0.1
+    },
+    "AM": {
+      "pct_xg_p90": 0.22,
+      "pct_xag_p90": 0.22,
+      "pct_key_passes_p90": 0.18,
+      "pct_assists_p90": 0.18,
+      "pct_dribbles_p90": 0.1,
+      "pct_goals_p90": 0.1
+    },
+    "LW": {
+      "pct_goals_p90": 0.22,
+      "pct_xg_p90": 0.2,
+      "pct_dribbles_p90": 0.2,
+      "pct_key_passes_p90": 0.15,
+      "pct_assists_p90": 0.13,
+      "pct_shots_p90": 0.1
+    },
+    "RW": {
+      "pct_goals_p90": 0.22,
+      "pct_xg_p90": 0.2,
+      "pct_dribbles_p90": 0.2,
+      "pct_key_passes_p90": 0.15,
+      "pct_assists_p90": 0.13,
+      "pct_shots_p90": 0.1
+    },
+    "FW": {
+      "pct_goals_p90": 0.33,
+      "pct_xg_p90": 0.26,
+      "pct_shots_p90": 0.18,
+      "pct_assists_p90": 0.12,
+      "pct_dribbles_p90": 0.11
+    },
+    "MF": "CM",
+    "DF": "CB",
+    "FW,MF": "AM",
+    "MF,FW": "CM",
+    "DF,MF": "DM",
+    "DF,FW": "FW"
+  },
+  "ligues": {
+    "ENG": 1.0,
+    "ESP": 0.98,
+    "GER": 0.96,
+    "ITA": 0.94,
+    "FRA": 0.92,
+    "POR": 0.89,
+    "NED": 0.86,
+    "BEL": 0.83,
+    "TUR": 0.8,
+    "AUT": 0.77
+  }
+}

@@ -20,6 +20,7 @@ export type ResultatRecherche = {
   score: number | null;
   valeur_marchande: number | null;
   valeur_maj: string | null;
+  fin_contrat: string | null;
   total: number;
 } & Record<Stat, number | null>;
 
@@ -47,6 +48,7 @@ export async function rechercherJoueurs(
       j.nationalite_principale, j.pied_dominant, j.taille_cm,
       f.minutes, f.score_pepite_corrige AS score,
       j.valeur_marchande, j.valeur_maj::text AS valeur_maj,
+      to_jsonb(j)->>'fin_contrat' AS fin_contrat, -- absent tant que la colonne n'existe pas
       f.buts_p90, f.xg_p90, f.passes_dec_p90, f.xag_p90, f.key_passes_p90,
       f.dribbles_p90, f.tackles_p90, f.interceptions_p90, f.passes_pct,
       f.saves_p90, f.goals_prevented,
@@ -71,6 +73,8 @@ export async function rechercherJoueurs(
       AND (${r.scoreMin}::float8 IS NULL OR f.score_pepite_corrige >= ${r.scoreMin}::float8)
       AND (${r.valeurMin}::bigint IS NULL OR j.valeur_marchande >= ${r.valeurMin}::bigint)
       AND (${r.valeurMax}::bigint IS NULL OR j.valeur_marchande <= ${r.valeurMax}::bigint)
+      AND (${r.contrat}::int IS NULL OR (to_jsonb(j)->>'fin_contrat')::date
+        BETWEEN CURRENT_DATE AND CURRENT_DATE + MAKE_INTERVAL(months => ${r.contrat}::int))
       AND (${r.stats.buts_p90 ?? null}::float8 IS NULL OR f.buts_p90 >= ${r.stats.buts_p90 ?? null}::float8)
       AND (${r.stats.xg_p90 ?? null}::float8 IS NULL OR f.xg_p90 >= ${r.stats.xg_p90 ?? null}::float8)
       AND (${r.stats.passes_dec_p90 ?? null}::float8 IS NULL OR f.passes_dec_p90 >= ${r.stats.passes_dec_p90 ?? null}::float8)
@@ -107,4 +111,11 @@ export async function rechercherJoueurs(
     LIMIT ${limite} OFFSET ${(r.page - 1) * PAR_PAGE}
   `;
   return rows as ResultatRecherche[];
+}
+
+/** Vrai dès que des fins de contrat ont été collectées. */
+export async function contratsConnus(): Promise<boolean> {
+  return (await query`
+    SELECT 1 FROM public.dim_joueurs j WHERE to_jsonb(j)->>'fin_contrat' IS NOT NULL LIMIT 1
+  `).length > 0;
 }

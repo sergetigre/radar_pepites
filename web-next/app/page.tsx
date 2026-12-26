@@ -5,13 +5,14 @@ import { MeilleursParCategorie, type LigneCategorie } from "@/components/decouvr
 import { Remplacants, Terrain } from "@/components/decouvrir/Terrain";
 import { ALL_POSTES } from "@/lib/constants/postes";
 import { getParam, parseFilters, parseList } from "@/lib/filters";
-import { formatValeur } from "@/lib/format";
+import { formatNumber, formatValeur } from "@/lib/format";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { composerOnze, pepitesSousCotees } from "@/lib/onze";
 import { getTopGkScore } from "@/lib/queries/gardiens";
 import { getClassement, getEnProgression, type ClassementRow } from "@/lib/queries/joueurs";
 import { rechercherJoueurs } from "@/lib/queries/recherche";
+import { getSemaine } from "@/lib/queries/historique";
 import { getLigues, getNationalites, getSaisons } from "@/lib/queries/referentiels";
 import { lireRecherche } from "@/lib/recherche";
 
@@ -57,12 +58,13 @@ export default async function DecouvrirPage({
   if (getParam(sp, "ligues")) versRecherche.set("ligues", lus.ligues.join(","));
   if (natBrut) versRecherche.set("nat", natBrut);
 
-  const [tous, gardiens, arrets, abordables, progres] = await Promise.all([
+  const [tous, gardiens, arrets, abordables, progres, semaine] = await Promise.all([
     getClassement(saison, lus.ligues, ALL_POSTES, ageMax, minMin),
     getTopGkScore(saison, lus.ligues, minMin, ageMax, 3, nationalites),
     getTopGkScore(saison, lus.ligues, minMin, ageMax, 5, nationalites, "saves_p90"),
     rechercherJoueurs(lireRecherche(versRecherche, ligueIds, saisons), 6),
     getEnProgression(saison, lus.ligues, nationalites, ageMax, minMin),
+    getSemaine(saison, lus.ligues, ageMax),
   ]);
   const classement = nationalites
     ? tous.filter((r) => nationalites.includes(r.nationalite_principale ?? ""))
@@ -108,6 +110,24 @@ export default async function DecouvrirPage({
 
       {!onzeVide && (
         <div className="wrap pt-9 grid lg:grid-cols-2 gap-x-14 gap-y-10">
+          {([["up", semaine.hausses], ["down", semaine.baisses]] as const).map(([cle, joueurs]) => joueurs.length > 0 && (
+            <section key={cle}>
+              <h2 className="titre mb-2">{t.semaine[cle]}</h2>
+              <p className="text-text-muted mb-3">
+                {interpolate(t.semaine.since, {
+                  date: new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${joueurs[0].depuis}T00:00:00Z`)),
+                })}
+              </p>
+              <ListeJoueurs
+                saison={saison}
+                lignes={joueurs.map((j) => ({
+                  ...j,
+                  sousTitre: j.equipe,
+                  detail: `${j.ecart > 0 ? "+" : "−"}${formatNumber(Math.abs(j.ecart), 1, locale)}`,
+                }))}
+              />
+            </section>
+          ))}
           <section>
             <h2 className="titre mb-2">{interpolate(td.budgetTitle, { value: formatValeur(BUDGET, locale) })}</h2>
             <p className="text-text-muted mb-3">{interpolate(td.budgetHint, { n: minMin })}</p>

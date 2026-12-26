@@ -1,6 +1,6 @@
 import type { Ligue } from "@/lib/constants/postes";
 import { formatValeur } from "@/lib/format";
-import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
 import type { Nationalite } from "@/lib/queries/referentiels";
 import { STATS, type Recherche } from "@/lib/recherche";
 
@@ -35,6 +35,7 @@ export function criteresActifs(
     ...borne("score_min", `${tr.sortScore} ≥`, r.scoreMin),
     ...borne("taille_min", "≥", r.tailleMin, " cm"),
     ...(r.pied === null ? [] : [{ cles: ["pied"], texte: `${tr.foot} : ${pieds[r.pied as keyof typeof pieds]}` }]),
+    ...(r.contrat === null ? [] : [{ cles: ["contrat"], texte: interpolate(tr.contractWithin, { n: r.contrat }) }]),
     ...STATS.flatMap((s) => borne(s, `${tr.statLabels[s]} ≥`, r.stats[s] ?? null)),
   ];
 }

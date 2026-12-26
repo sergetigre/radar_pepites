@@ -2,6 +2,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { SafeImg } from "@/components/ui/SafeImg";
 import { Score } from "@/components/ui/Score";
+import { titrePage } from "@/lib/fiche-meta";
 import { lienFiche } from "@/lib/fiche";
 import { getParam } from "@/lib/filters";
 import { formatNumber, formatValeur } from "@/lib/format";
@@ -10,6 +11,8 @@ import { getLocale } from "@/lib/i18n/getLocale";
 import { teamLogoUrl } from "@/lib/media";
 import { getClubsJeunes } from "@/lib/queries/clubs";
 import { getLigues, getSaisons } from "@/lib/queries/referentiels";
+
+export const generateMetadata = () => titrePage((t) => t.clubs.title, "/clubs");
 
 // Les 50 clubs qui donnent le plus de temps de jeu aux 23 ans et moins.
 export default async function ClubsPage({

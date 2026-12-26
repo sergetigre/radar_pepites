@@ -17,16 +17,21 @@ type Candidat = {
   [rang: `pct_${string}`]: number | null;
 };
 
+// Un modèle doit lui-même être bon à son poste.
+const SCORE_CONFIRME = 55;
+
 export type Remplacant = Candidat & { ressemblance: number; communs: string[]; mieux: string[] };
 
 /** Joueurs U23 du même poste et de la même saison qui ressemblent le plus au
- *  joueur (de tout âge), sur les stats utiles à ce poste. */
+ *  joueur (de tout âge), sur les stats utiles à ce poste. `confirmes` : les
+ *  plus de 23 ans au lieu des jeunes. */
 export async function trouverRemplacants(
   joueurId: number,
   saison: string,
   poste: string,
   c: CriteresRemplacant,
-  n = 10
+  n = 10,
+  confirmes = false
 ): Promise<{ total: number; joueurs: Remplacant[] }> {
   const budget = c.budget === null ? null : Math.round(c.budget * 1_000_000);
   const rows = (await query`
@@ -47,7 +52,9 @@ export async function trouverRemplacants(
     WHERE f.saison_id = ${saison} AND f.poste_id = ${poste}
       AND (f.joueur_id = ${joueurId}::text OR (
         f.minutes >= ${poste === "GK" ? MINUTES_FIABLES_GARDIEN : MINUTES_FIABLES}::int
-        AND f.age <= ${Math.min(c.ageMax, DEFAULT_AGE_MAX)}::int
+        AND CASE WHEN ${confirmes}::boolean
+          THEN f.age > ${DEFAULT_AGE_MAX}::int AND f.score_pepite_corrige >= ${SCORE_CONFIRME}::float8
+          ELSE f.age <= ${Math.min(c.ageMax, DEFAULT_AGE_MAX)}::int END
         AND (${budget}::bigint IS NULL OR j.valeur_marchande <= ${budget}::bigint)
         AND (${c.ligue}::text = '' OR f.ligue_id = ${c.ligue}::text)
         AND (${c.pied}::text = '' OR j.pied_dominant IN (${c.pied}::text, 'Both'))
@@ -65,4 +72,10 @@ export async function trouverRemplacants(
     })
     .sort((a, b) => b.ressemblance - a.ressemblance);
   return { total: proches.length, joueurs: proches.slice(0, n) };
+}
+
+/** Les trois joueurs confirmés qui jouent le plus comme ce jeune. */
+export async function trouverConfirmes(joueurId: number, saison: string, poste: string): Promise<Remplacant[]> {
+  const tous = { budget: null, ageMax: DEFAULT_AGE_MAX, ligue: "", pied: "" };
+  return (await trouverRemplacants(joueurId, saison, poste, tous, 3, true)).joueurs;
 }

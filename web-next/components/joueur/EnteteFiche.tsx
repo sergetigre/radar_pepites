@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { BoutonSuivre } from "@/components/liste/BoutonSuivre";
+import { BoutonPartager } from "@/components/partage/BoutonPartager";
 import { ChoixSaison } from "@/components/ui/ChoixSaison";
 import { Compteur } from "@/components/ui/Compteur";
 import { Icon } from "@/components/ui/Icon";
 import { Onglets } from "@/components/ui/Onglets";
 import { SafeImg } from "@/components/ui/SafeImg";
 import { imageFiche } from "@/lib/fiche-meta";
-import { formatValeur } from "@/lib/format";
+import { formatValeur, moisAnnee } from "@/lib/format";
 import { flagImageUrl, ligueLogoInvert, ligueLogoUrl, playerPhotoUrl, teamLogoUrl } from "@/lib/media";
 import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
 import type { GkFiche } from "@/lib/queries/gardiens";
@@ -53,12 +54,7 @@ export function EnteteFiche({
 
   const faits: [string, string | null][] = [
     [t.recherche.marketValue, row.valeur_marchande == null ? null : formatValeur(row.valeur_marchande, locale)],
-    [
-      tf.contractEnd,
-      row.fin_contrat
-        ? new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${row.fin_contrat}T00:00:00Z`))
-        : null,
-    ],
+    [tf.contractEnd, row.fin_contrat ? moisAnnee(row.fin_contrat, locale) : null],
     [t.progression.colMinutes, row.minutes.toLocaleString(locale)],
     [t.progression.colMatches, String(row.matchs_joues)],
     ...("buts" in row
@@ -127,6 +123,7 @@ export function EnteteFiche({
               <Icon name="download" size={20} />
               {tf.downloadImage}
             </a>
+            <BoutonPartager titre={row.nom_complet} />
             <ChoixSaison param="saison" valeur={row.saison_id} saisons={saisons} nom={row.nom_complet} />
           </div>
         </div>

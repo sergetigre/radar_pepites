@@ -1,8 +1,11 @@
 import { redirect } from "next/navigation";
 import { RadarJoueurs } from "@/components/charts/RadarJoueurs";
 import { EnteteFiche, lireVue, VUES } from "@/components/joueur/EnteteFiche";
+import { FormeRecente } from "@/components/joueur/FormeRecente";
+import { Modeles } from "@/components/joueur/Modeles";
 import { ProgressionView } from "@/components/joueur/ProgressionView";
 import { Remplacants } from "@/components/joueur/Remplacants";
+import { ScoreExplique } from "@/components/joueur/ScoreExplique";
 import { StatsCles } from "@/components/joueur/StatsCles";
 import { StrengthsWeaknesses } from "@/components/joueur/StrengthsWeaknesses";
 import { Glissement } from "@/components/ui/Glissement";
@@ -15,10 +18,11 @@ import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { getGkFiche, getProgressionGk } from "@/lib/queries/gardiens";
 import { getRangPoste } from "@/lib/queries/joueurs";
 import { getLigues, getNationalites } from "@/lib/queries/referentiels";
-import { trouverRemplacants } from "@/lib/queries/remplacants";
+import { getReleves, getValeurs } from "@/lib/queries/historique";
+import { trouverConfirmes, trouverRemplacants } from "@/lib/queries/remplacants";
 import { lireCriteres } from "@/lib/remplacants";
 
-export const generateMetadata = ({ searchParams }: PageProps<"/radar-gk">) => metaFiche(searchParams);
+export const generateMetadata = ({ searchParams }: PageProps<"/radar-gk">) => metaFiche(searchParams, "/radar-gk");
 
 const AUCUN = { total: 0, joueurs: [] };
 
@@ -42,6 +46,12 @@ export default async function FicheGardienPage({
   const [rangPoste, ligues, pays] = await Promise.all([getRangPoste(id, saison), getLigues(), getNationalites()]);
   const criteres = lireCriteres(sp, ligues.map((l) => l.ligue_id), DEFAULT_AGE_MAX);
   const remplacants = vue === "similaires" ? await trouverRemplacants(id, saison, "GK", criteres) : AUCUN;
+  const jeune = row.est_u23 && vue === "profil";
+  const [modeles, releves, valeurs] = await Promise.all([
+    jeune ? trouverConfirmes(id, saison, "GK") : [],
+    vue === "progression" ? getReleves(id, saison) : [],
+    vue === "progression" ? getValeurs(id) : [],
+  ]);
   const M = t.metrics;
   const S = t.metricsShort;
   const axes = statsDuPoste("GK").filter((a) => row[a as keyof typeof row] != null);
@@ -77,9 +87,14 @@ export default async function FicheGardienPage({
               </div>
               <StrengthsWeaknesses row={row} poste="GK" />
             </div>
+            <ScoreExplique row={row} poste="GK" locale={locale} t={t} />
+            <Modeles joueurs={modeles} nom={row.nom_complet} poste="GK" saison={saison} locale={locale} t={t} />
           </>
         )}
 
+        {vue === "progression" && (
+          <FormeRecente releves={releves} valeurs={valeurs} gardien={true} locale={locale} t={t} />
+        )}
         {vue === "progression" && (
           <ProgressionView
             key={id}

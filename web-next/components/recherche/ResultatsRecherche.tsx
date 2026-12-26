@@ -10,7 +10,7 @@ import { Score } from "@/components/ui/Score";
 import { LegendeTeinte, ValeurTeintee } from "@/components/ui/ValeurTeintee";
 import type { Critere } from "@/lib/criteres";
 import { lienFiche } from "@/lib/fiche";
-import { formatNumber, formatValeur } from "@/lib/format";
+import { formatNumber, formatValeur, moisAnnee } from "@/lib/format";
 import { flagImageUrl, ligueLogoInvert, ligueLogoUrl, teamLogoUrl } from "@/lib/media";
 import type { ResultatRecherche } from "@/lib/queries/recherche";
 import { lireRang } from "@/lib/rangs";
@@ -153,6 +153,9 @@ export function ResultatsRecherche({
                           ))}
                           <td className="tabular-nums whitespace-nowrap font-semibold" title={dateValeur(r)}>
                             {formatValeur(r.valeur_marchande, locale)}
+                            {r.fin_contrat && (
+                              <span className="block text-sm font-normal text-text-muted">{interpolate(tr.contractUntil, { date: moisAnnee(r.fin_contrat, locale) })}</span>
+                            )}
                           </td>
                           <td><Score valeur={r.score} decimales={1} locale={locale} /></td>
                           <td className="!pl-0">

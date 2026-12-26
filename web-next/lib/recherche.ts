@@ -27,6 +27,8 @@ export type Tri = (typeof TRIS)[number];
 export const MINUTES_FIABLES = 450;
 export const MINUTES_FIABLES_GARDIEN = 270;
 
+export const MOIS_CONTRAT = [6, 12, 18, 24] as const;
+
 export const PAR_PAGE = 25;
 export const MAX_GRAPHIQUE = 300;
 export const MAX_EXPORT = 3000;
@@ -44,6 +46,7 @@ export type Recherche = {
   scoreMin: number | null;
   valeurMin: number | null; // euros
   valeurMax: number | null; // euros ; exclut les joueurs sans valeur connue
+  contrat: number | null; // fin de contrat dans les N mois
   stats: Partial<Record<Stat, number>>;
   tri: Tri;
   vue: "tableau" | "graphique";
@@ -88,6 +91,7 @@ export function lireRecherche(params: Params, ligueIds: string[], saisons: strin
     scoreMin: nombre(params, "score_min"),
     valeurMin: entier(params, "valeur_min"),
     valeurMax: entier(params, "valeur_max"),
+    contrat: MOIS_CONTRAT.find((m) => m === entier(params, "contrat")) ?? null,
     stats,
     tri: TRIS.find((x) => x === tri) ?? "score",
     vue: getParam(params, "vue") === "graphique" ? "graphique" : "tableau",

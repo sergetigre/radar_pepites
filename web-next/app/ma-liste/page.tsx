@@ -1,11 +1,14 @@
 import { GarderListe } from "@/components/liste/GarderListe";
 import { LigneListe } from "@/components/liste/LigneListe";
 import { MaListe } from "@/components/liste/MaListe";
+import { titrePage } from "@/lib/fiche-meta";
 import { getParam } from "@/lib/filters";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { lireIds } from "@/lib/liste";
 import { getJoueursListe } from "@/lib/queries/liste";
+
+export const generateMetadata = () => titrePage((t) => t.liste.title, "/ma-liste");
 
 // Sans paramètre : la liste de ce navigateur. Avec `ids` : une liste reçue par
 // lien, à consulter ou à garder.

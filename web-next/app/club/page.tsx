@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BoutonSuivre } from "@/components/liste/BoutonSuivre";
+import { BoutonPartager } from "@/components/partage/BoutonPartager";
 import { ChoixSaison } from "@/components/ui/ChoixSaison";
 import { SafeImg } from "@/components/ui/SafeImg";
 import { Score } from "@/components/ui/Score";
@@ -12,6 +14,12 @@ import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { ligueLogoInvert, ligueLogoUrl, teamLogoUrl } from "@/lib/media";
 import { getClub, getEffectifs } from "@/lib/queries/clubs";
+
+export async function generateMetadata({ searchParams }: PageProps<"/club">): Promise<Metadata> {
+  const id = Number((await searchParams).id);
+  const trouve = Number.isSafeInteger(id) && id > 0 ? await getClub(id) : null;
+  return trouve ? { title: `${trouve.club.nom}, RadarPépites`, alternates: { canonical: `/club?id=${id}` } } : {};
+}
 
 // Un club : où il est fort, où il doit se renforcer, et ses jeunes.
 export default async function ClubPage({
@@ -58,6 +66,7 @@ export default async function ClubPage({
                 {club.ligue}
               </p>
             </div>
+            <BoutonPartager titre={club.nom} />
             <ChoixSaison param="saison" valeur={saison} saisons={saisons} nom={club.nom} />
           </div>
           <dl className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4">
