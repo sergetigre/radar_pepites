@@ -1,11 +1,35 @@
-// Suivi public des mises à jour, en lecture seule. La version complète, avec
-// les boutons et les erreurs, reste locale (tools/pipeline-ui) : mêmes règles
-// de calcul que son lib/suivi.ts.
+// Suivi des mises à jour. Les journaux et les erreurs restent dans la version
+// locale (tools/pipeline-ui) : mêmes règles de calcul que son lib/suivi.ts, même
+// schéma que son lib/pipelineConfig.ts.
 export const ETAPES = [
   "sofascore", "fbref", "effectifs", "profils", "images",
   "silver", "public", "score", "controle", "gold_views",
 ] as const;
 export type Etape = (typeof ETAPES)[number];
+
+// Ce que la page peut demander au PC. tools/ecouter_site.py a sa propre liste.
+export const OPERATIONS = ["maj", "charger", ...ETAPES] as const;
+export type Operation = (typeof OPERATIONS)[number];
+export const estOperation = (v: unknown): v is Operation => (OPERATIONS as readonly unknown[]).includes(v);
+
+export type Demande = {
+  operation: Operation;
+  statut: "attente" | "encours" | "reussie" | "echec" | "arretee" | "expiree";
+  arret: boolean;
+  demandee: number;
+};
+
+/** Place de chaque étape : colonne (en largeurs de case) et ligne. */
+export const PLACES: Record<Etape, [number, number]> = {
+  sofascore: [0, 0], fbref: [1, 0], effectifs: [2, 0], profils: [3, 0], images: [4, 0],
+  silver: [1.5, 1],
+  public: [0.5, 2], score: [1.5, 2], controle: [2.5, 2], gold_views: [3.5, 2],
+};
+export const LIENS: [Etape, Etape][] = [
+  ["sofascore", "silver"], ["fbref", "silver"], ["effectifs", "silver"], ["profils", "silver"],
+  ["silver", "public"], ["public", "score"], ["score", "controle"],
+];
+
 export type Statut = "running" | "success" | "failed" | "stopped";
 
 /** Dates en millisecondes. */

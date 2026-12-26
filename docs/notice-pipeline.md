@@ -3,7 +3,8 @@
 Outil **local uniquement**, séparé du site public (`web-next`) : la
 collecte ouvre un vrai navigateur Chrome pour contourner la protection
 Cloudflare de Sofascore, ce qui ne peut tourner que sur votre machine —
-jamais sur Vercel, jamais depuis le site déployé.
+jamais sur Vercel. Le site peut seulement demander un lancement à ce PC
+(section 5).
 
 ---
 
@@ -188,6 +189,25 @@ Pour lancer un passage à la main : `python tools/maj_quotidienne.py`.
 
 Chaque été, ajouter la nouvelle saison dans `config/scraping_config.json` et
 ses identifiants dans `SEASON_IDS` (`etl/extract/datafc_scraper_all.py`).
+
+### Lancer depuis le site
+
+La page privée https://radarpepites.vercel.app/suivi montre le même schéma, avec
+les mêmes boutons. Elle n'exécute rien elle-même : elle dépose une demande dans
+la base, et le PC la lance dans la minute. À installer une seule fois :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\ecouter_site.ps1
+```
+
+Le programme `tools/ecouter_site.py` tourne alors sans fenêtre, tant que la
+session est ouverte (`-Supprimer` pour l'arrêter). Il crée la table
+`public.demandes_alimentation` à son premier démarrage. PC éteint : la demande
+attend, 24 heures au plus. Une seule demande à la fois, et seulement parmi les
+étapes connues. Journaux : `logs/ecouter_site.log` et `logs/depuis_site_*.log`.
+
+Si le site passe un jour en lecture seule sur la base, laisser à son rôle
+`INSERT` et `UPDATE` sur cette table, et `USAGE` sur sa séquence.
 
 ---
 

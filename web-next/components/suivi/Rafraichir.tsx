@@ -3,17 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-/** Relit la page pendant une mise à jour, et au retour sur l'onglet. */
-export function Rafraichir({ actif }: { actif: boolean }) {
+/** Relit la page toutes les `secondes` pendant une mise à jour, et au retour sur l'onglet. */
+export function Rafraichir({ secondes }: { secondes: number | null }) {
   const router = useRouter();
   useEffect(() => {
     const relire = () => { if (!document.hidden) router.refresh(); };
     document.addEventListener("visibilitychange", relire);
-    const minuterie = actif ? setInterval(relire, 20_000) : undefined;
+    const minuterie = secondes ? setInterval(relire, secondes * 1000) : undefined;
     return () => {
       document.removeEventListener("visibilitychange", relire);
       clearInterval(minuterie);
     };
-  }, [actif, router]);
+  }, [secondes, router]);
   return null;
 }
