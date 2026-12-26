@@ -71,6 +71,23 @@ export type JoueurTrouve = {
   poste_id: string;
 };
 
+export type ClubTrouve = { equipe_id: number; club: string; ligue: string };
+
+/** Clubs dont un mot du nom commence par le terme. */
+export async function chercherClubs(terme: string): Promise<ClubTrouve[]> {
+  const debut = `${terme.replace(/[\\%_]/g, "\\$&")}%`;
+  const rows = await query`
+    SELECT e.equipe_id, e.nom_complet AS club, l.nom_complet AS ligue
+    FROM public.dim_equipes e
+    JOIN public.dim_ligues l ON l.ligue_id = e.ligue_id
+    WHERE (' ' || unaccent(LOWER(e.nom_complet))) LIKE ('% ' || unaccent(LOWER(${debut}::text)))
+      AND EXISTS (SELECT 1 FROM public.fact_saison f WHERE f.equipe_id = e.equipe_id)
+    ORDER BY LENGTH(e.nom_complet), e.nom_complet
+    LIMIT 5
+  `;
+  return rows as ClubTrouve[];
+}
+
 // Recherche de l'en-tête : un résultat par joueur, gardiens compris, par nom
 // de joueur ou de club. Le nom passe avant le club, puis les U23 avant les
 // plus âgés (utiles pour leur trouver un remplaçant), puis le score.

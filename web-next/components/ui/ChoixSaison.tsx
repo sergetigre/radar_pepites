@@ -18,7 +18,7 @@ export function ChoixSaison({ param, valeur, saisons, nom }: { param: string; va
         p.set(param, e.target.value);
         router.push(`${pathname}?${p}`, { scroll: false });
       }}
-      className="champ champ-hero !w-auto"
+      className="champ champ-hero !w-auto lg:col-span-2"
     >
       {saisons.map((s) => <option key={s} value={s}>{t.common.season} {s}</option>)}
     </select>

@@ -34,6 +34,7 @@ export type GkFiche = {
   valeur_marchande: number | null;
   player_id_ss: number | null;
   equipe: string;
+  equipe_id: number;
   team_id_ss: number | null;
   ligue: string;
   ligue_court: string;
@@ -58,7 +59,7 @@ export async function getGkFiche(joueurId: number, saison: string): Promise<GkFi
       f.has_fbref_data, f.has_sofascore_data,
       j.nom_complet, j.nom_court, j.date_naissance,
       j.nationalite_principale, j.pied_dominant, j.taille_cm, j.valeur_marchande, j.player_id_ss,
-      f.equipes as equipe, e.team_id_ss,
+      f.equipe_id, f.equipes as equipe, e.team_id_ss,
       l.nom_complet as ligue, l.nom_court as ligue_court, l.couleur_hex,
       s.saison_courte
     FROM public.fact_saison f

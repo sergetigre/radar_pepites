@@ -6,6 +6,8 @@ import type { NextConfig } from "next";
 // Voir package.json ("dev"/"build" passent --webpack).
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Polices lues par le générateur d'images, à joindre au déploiement.
+  outputFileTracingIncludes: { "/api/fiche-image": ["./assets/*.ttf"] },
   async headers() {
     return [
       {
@@ -22,7 +24,7 @@ const nextConfig: NextConfig = {
       {
         // Les données changent une fois par jour : une même demande répétée
         // est servie par le cache de Vercel, sans rappeler la base.
-        source: "/api/(search|recherche)/:path*",
+        source: "/api/(search|recherche|fiche-image)/:path*",
         headers: [{ key: "Cache-Control", value: "public, s-maxage=600, stale-while-revalidate=3600" }],
       },
     ];

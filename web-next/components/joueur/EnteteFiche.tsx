@@ -2,8 +2,10 @@ import Link from "next/link";
 import { BoutonSuivre } from "@/components/liste/BoutonSuivre";
 import { ChoixSaison } from "@/components/ui/ChoixSaison";
 import { Compteur } from "@/components/ui/Compteur";
+import { Icon } from "@/components/ui/Icon";
 import { Onglets } from "@/components/ui/Onglets";
 import { SafeImg } from "@/components/ui/SafeImg";
+import { imageFiche } from "@/lib/fiche-meta";
 import { formatValeur } from "@/lib/format";
 import { flagImageUrl, ligueLogoInvert, ligueLogoUrl, playerPhotoUrl, teamLogoUrl } from "@/lib/media";
 import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
@@ -97,7 +99,7 @@ export function EnteteFiche({
             </p>
             <p className="text-lg text-hero-muted flex flex-wrap items-center gap-x-2">
               <SafeImg src={teamLogoUrl(row.team_id_ss)} className="club-logo" />
-              <span>{row.equipe},</span>
+              <span><Link href={`/club?id=${row.equipe_id}&saison=${row.saison_id}`} className="underline underline-offset-4 decoration-1 hover:text-white">{row.equipe}</Link>,</span>
               <SafeImg
                 src={ligueLogoUrl(row.ligue_id)}
                 className={`ligue-logo${ligueLogoInvert(row.ligue_id) ? " ligue-logo-invert" : ""}`}
@@ -106,7 +108,7 @@ export function EnteteFiche({
             </p>
             {rangs.length > 0 && <p className="mt-1 text-lg font-bold text-accent">{rangs.join(", ")}</p>}
           </div>
-          <div className="flex flex-wrap lg:flex-col gap-2.5">
+          <div className="flex flex-wrap lg:grid lg:grid-cols-2 gap-2.5">
             <Link
               href={`/comparaison${gk ? "-gk" : ""}?joueur_a=${row.joueur_id}&saison_a=${row.saison_id}`}
               className="btn bg-white text-hero"
@@ -115,6 +117,10 @@ export function EnteteFiche({
             </Link>
             <Link href={onglet("similaires")} scroll={false} className="btn btn-hero">{t.remplacants.open}</Link>
             <BoutonSuivre joueur={{ id: row.joueur_id, nom: row.nom_complet, saison: row.saison_id, score: row.score_pepite_corrige, valeur: row.valeur_marchande }} />
+            <a href={imageFiche(row.joueur_id, row.saison_id, locale)} download={`${row.nom_complet} ${row.saison_id}.png`} className="btn btn-hero">
+              <Icon name="download" size={20} />
+              {tf.downloadImage}
+            </a>
             <ChoixSaison param="saison" valeur={row.saison_id} saisons={saisons} nom={row.nom_complet} />
           </div>
         </div>

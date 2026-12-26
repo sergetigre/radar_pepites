@@ -126,6 +126,7 @@ export type JoueurFiche = {
   valeur_marchande: number | null;
   player_id_ss: number | null;
   equipe: string;
+  equipe_id: number;
   team_id_ss: number | null;
   ligue: string;
   ligue_court: string;
@@ -159,7 +160,7 @@ export async function getJoueurFiche(joueurId: number, saison: string): Promise<
       j.nom_complet, j.nom_court, j.date_naissance,
       j.nationalite_principale, j.poste_principal, j.poste_detail,
       j.pied_dominant, j.taille_cm, j.valeur_marchande, j.player_id_ss,
-      f.equipes as equipe, e.team_id_ss,
+      f.equipe_id, f.equipes as equipe, e.team_id_ss,
       l.nom_complet as ligue, l.nom_court as ligue_court, l.couleur_hex,
       s.saison_courte
     FROM public.fact_saison f
@@ -171,6 +172,11 @@ export async function getJoueurFiche(joueurId: number, saison: string): Promise<
     LIMIT 1
   `;
   return (rows[0] as JoueurFiche) ?? null;
+}
+
+export async function getNomJoueur(joueurId: number): Promise<string | null> {
+  const rows = await query`SELECT nom_complet FROM public.dim_joueurs WHERE joueur_id = ${joueurId}::text`;
+  return (rows[0]?.nom_complet as string | undefined) ?? null;
 }
 
 export type ProgressionJoueurRow = {

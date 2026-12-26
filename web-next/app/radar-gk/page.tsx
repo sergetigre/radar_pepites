@@ -7,6 +7,7 @@ import { StatsCles } from "@/components/joueur/StatsCles";
 import { StrengthsWeaknesses } from "@/components/joueur/StrengthsWeaknesses";
 import { Glissement } from "@/components/ui/Glissement";
 import { statsDuPoste } from "@/lib/charts-config";
+import { metaFiche } from "@/lib/fiche-meta";
 import { choisirSaison } from "@/lib/fiche";
 import { DEFAULT_AGE_MAX } from "@/lib/filters";
 import { getLocale } from "@/lib/i18n/getLocale";
@@ -16,6 +17,8 @@ import { getRangPoste } from "@/lib/queries/joueurs";
 import { getLigues, getNationalites } from "@/lib/queries/referentiels";
 import { trouverRemplacants } from "@/lib/queries/remplacants";
 import { lireCriteres } from "@/lib/remplacants";
+
+export const generateMetadata = ({ searchParams }: PageProps<"/radar-gk">) => metaFiche(searchParams);
 
 const AUCUN = { total: 0, joueurs: [] };
 

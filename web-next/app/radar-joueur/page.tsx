@@ -9,6 +9,7 @@ import { StrengthsWeaknesses } from "@/components/joueur/StrengthsWeaknesses";
 import { TerrainSvg } from "@/components/joueur/TerrainSvg";
 import { Glissement } from "@/components/ui/Glissement";
 import { ALL_STATS_COMPARE, statsDuPoste } from "@/lib/charts-config";
+import { metaFiche } from "@/lib/fiche-meta";
 import { choisirSaison } from "@/lib/fiche";
 import { DEFAULT_AGE_MAX } from "@/lib/filters";
 import { getLocale } from "@/lib/i18n/getLocale";
@@ -17,6 +18,8 @@ import { getJoueurFiche, getProgressionJoueur, getRangPoste } from "@/lib/querie
 import { getLigues, getNationalites } from "@/lib/queries/referentiels";
 import { trouverRemplacants } from "@/lib/queries/remplacants";
 import { lireCriteres } from "@/lib/remplacants";
+
+export const generateMetadata = ({ searchParams }: PageProps<"/radar-joueur">) => metaFiche(searchParams);
 
 const AUCUN = { total: 0, joueurs: [] };
 

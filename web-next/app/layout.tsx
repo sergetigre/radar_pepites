@@ -21,6 +21,7 @@ const barlowCondensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://radarpepites.vercel.app"),
   title: "RadarPépites",
   description: "Analyse U23 · 10 ligues européennes",
 };

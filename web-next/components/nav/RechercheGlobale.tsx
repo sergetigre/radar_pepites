@@ -4,10 +4,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { Icon } from "@/components/ui/Icon";
-import type { JoueurTrouve } from "@/lib/queries/search";
+import { lienFiche } from "@/lib/fiche";
+import type { ClubTrouve, JoueurTrouve } from "@/lib/queries/search";
 
-const lien = (j: JoueurTrouve) =>
-  `/${j.poste_id === "GK" ? "radar-gk" : "radar-joueur"}?joueur_id=${j.joueur_id}`;
+type Trouve = JoueurTrouve | ClubTrouve;
+const lien = (x: Trouve) => ("club" in x ? `/club?id=${x.equipe_id}` : lienFiche(x));
 
 // Recherche de l'en-tête : joueurs ET gardiens, par nom ou par club.
 // Clavier : flèches pour choisir, Entrée pour ouvrir, Échap pour fermer.
@@ -15,7 +16,7 @@ export function RechercheGlobale() {
   const router = useRouter();
   const { t } = useI18n();
   const [terme, setTerme] = useState("");
-  const [trouves, setTrouves] = useState<JoueurTrouve[] | null>(null);
+  const [trouves, setTrouves] = useState<Trouve[] | null>(null);
   const [ouvert, setOuvert] = useState(false);
   const [choix, setChoix] = useState(0);
   const boite = useRef<HTMLDivElement>(null);
@@ -54,7 +55,7 @@ export function RechercheGlobale() {
   const liste = terme.trim().length < 2 ? null : trouves;
   const visible = ouvert && liste !== null;
 
-  function ouvrir(j: JoueurTrouve) {
+  function ouvrir(j: Trouve) {
     setOuvert(false);
     setTerme("");
     router.push(lien(j));
@@ -98,7 +99,7 @@ export function RechercheGlobale() {
           {liste.length === 0 && <li className="px-4 py-3 text-text-muted">{t.nav.noResult}</li>}
           {liste.map((j, i) => (
             <li
-              key={j.joueur_id}
+              key={"club" in j ? `club-${j.equipe_id}` : j.joueur_id}
               id={`${idListe}-${i}`}
               role="option"
               aria-selected={i === choix}
@@ -106,9 +107,11 @@ export function RechercheGlobale() {
               onClick={() => ouvrir(j)}
               className={`px-4 py-2 cursor-pointer ${i === choix ? "bg-overlay" : ""}`}
             >
-              <span className="font-semibold">{j.joueur}</span>
+              <span className="font-semibold">{"club" in j ? j.club : j.joueur}</span>
               <span className="block text-sm text-text-muted">
-                {j.equipe} · {t.postes.labels[j.poste_id as keyof typeof t.postes.labels] ?? j.poste_id}
+                {"club" in j
+                  ? `${t.club.label} · ${j.ligue}`
+                  : `${j.equipe} · ${t.postes.labels[j.poste_id as keyof typeof t.postes.labels] ?? j.poste_id}`}
               </span>
             </li>
           ))}
