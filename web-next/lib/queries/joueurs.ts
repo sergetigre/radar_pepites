@@ -96,7 +96,6 @@ export type JoueurFiche = {
   tackles_p90: number | null;
   interceptions_p90: number | null;
   degagements_p90: number | null;
-  duels_aeriens_pct: number | null;
   passes_pct: number | null;
   pct_goals_p90: number | null;
   pct_xg_p90: number | null;
@@ -109,7 +108,6 @@ export type JoueurFiche = {
   pct_tackles_p90: number | null;
   pct_interceptions_p90: number | null;
   pct_degagements_p90: number | null;
-  pct_duels_aeriens_pct: number | null;
   pct_passes_pct: number | null;
   score_pepite: number | null;
   score_pepite_corrige: number | null;
@@ -148,13 +146,13 @@ export async function getJoueurFiche(joueurId: number, saison: string): Promise<
       f.tirs_p90, f.tirs_cadres_p90,
       f.dribbles_p90, f.key_passes_p90,
       f.tackles_p90, f.interceptions_p90,
-      f.degagements_p90, f.duels_aeriens_pct, f.passes_pct,
+      f.degagements_p90, f.passes_pct,
       f.pct_goals_p90, f.pct_xg_p90,
       f.pct_assists_p90, f.pct_xag_p90,
       f.pct_shots_p90, f.pct_tirs_cadres_p90,
       f.pct_key_passes_p90, f.pct_dribbles_p90,
       f.pct_tackles_p90, f.pct_interceptions_p90,
-      f.pct_degagements_p90, f.pct_duels_aeriens_pct,
+      f.pct_degagements_p90,
       f.pct_passes_pct,
       f.score_pepite, f.score_pepite_corrige,
       f.score_rang_ligue, f.score_rang_global,

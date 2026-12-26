@@ -15,6 +15,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+import controle_donnees
 from pipeline_shared import ROOT, STEPS_BY_KEY
 from run_step_cli import run_one
 
@@ -28,6 +29,9 @@ PATTERN = re.compile(r"^(\d{8}_\d{6})_([A-Z]{3})_(\d{8})_(.+)\.csv$")
 # Les stats sont cumulées sur la saison : une collecte complète a toujours au
 # moins autant de joueurs que la précédente. En dessous, elle est tronquée.
 SEUIL_COMPLET = 0.9
+
+# Une collecte dure moins de 30 min. Au-delà de cette limite, elle est bloquée.
+MINUTES_MAX = 90
 
 
 class Journal:
@@ -51,7 +55,7 @@ def saison_en_cours() -> str:
 
 
 def collecte(cle: str, label: str, script: str, option: str) -> dict:
-    return {"stage": "collecte", "key": cle, "label": label,
+    return {"stage": "collecte", "key": cle, "label": label, "minutes_max": MINUTES_MAX,
             "cmd": [sys.executable, f"etl/extract/{script}", option]}
 
 
@@ -123,13 +127,26 @@ def mettre_a_jour(debut: str) -> int:
     # rechargerait toutes les collectes précédentes.
     clean_bronze_duplicates()
 
+    try:
+        avant = controle_donnees.lire_etat(saison)
+    except Exception as e:
+        print(f"[ATTENTION] État précédent illisible, pas de comparaison : {e}")
+        avant = None
+
     for cle in ("silver", "public", "score"):
         if not run_one(STEPS_BY_KEY[cle]):
             print("\n[FAIL] Mise à jour interrompue.")
             return 1
 
+    try:
+        alertes = controle_donnees.executer(saison, avant)
+    except Exception as e:
+        alertes = [f"Contrôle impossible : {e}"]
+        print(f"[ATTENTION] {alertes[0]}")
+
     run_one(STEPS_BY_KEY["images"])
-    print("\n[OK] Mise à jour terminée")
+    print(f"\n[OK] Mise à jour terminée, {len(alertes)} point(s) à vérifier" if alertes
+          else "\n[OK] Mise à jour terminée, données contrôlées")
     return 0
 
 

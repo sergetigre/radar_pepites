@@ -24,6 +24,14 @@ sys.stderr.reconfigure(encoding="utf-8")
 from pipeline_shared import ROOT, STEPS, STEPS_BY_KEY, insert_run_start, update_run_finish
 
 
+def arreter(proc: subprocess.Popen) -> None:
+    """Arrête l'étape et, sous Windows, les navigateurs qu'elle a ouverts."""
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
+    proc.kill()
+    proc.wait()
+
+
 def run_one(step_conf: dict) -> bool:
     stage, key, label, cmd = step_conf["stage"], step_conf["key"], step_conf["label"], step_conf["cmd"]
     print(f"\n{'='*70}\n  {label}  ({key})\n{'='*70}\n", flush=True)
@@ -49,11 +57,20 @@ def run_one(step_conf: dict) -> bool:
     # sortie ouverte, et on attendrait sans fin alors que l'étape est finie.
     lecture = threading.Thread(target=lire_sortie, daemon=True)
     lecture.start()
-    proc.wait()
+    minutes_max = step_conf.get("minutes_max")
+    trop_long = False
+    try:
+        proc.wait(timeout=minutes_max * 60 if minutes_max else None)
+    except subprocess.TimeoutExpired:
+        trop_long = True
+        arreter(proc)
     lecture.join(timeout=10)
+    if trop_long:
+        lines.append(f"Étape arrêtée : plus de {minutes_max} min")
+        print(lines[-1], flush=True)
 
     full_log = "\n".join(lines)
-    if proc.returncode == 0:
+    if proc.returncode == 0 and not trop_long:
         update_run_finish(run_id, "success", full_log, None)
         print(f"\n[OK] {label} terminé (run_id={run_id})")
         return True

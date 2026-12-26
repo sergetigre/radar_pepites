@@ -56,6 +56,7 @@ log = logging.getLogger("RadarPepites.GoldBuilder")
 
 # ---------------------------------------------------------------------------
 # Poids par poste — rating Sofascore EXCLU
+# Duels aériens absents : aucune des deux sources ne les fournit.
 # ---------------------------------------------------------------------------
 
 POIDS_PAR_POSTE = {
@@ -68,11 +69,10 @@ POIDS_PAR_POSTE = {
         "pct_passes_pct":       0.15,
     },
     "CB": {
-        "pct_interceptions_p90": 0.25,
-        "pct_tackles_p90":       0.20,
-        "pct_degagements_p90":   0.18,
-        "pct_duels_aeriens_pct": 0.20,
-        "pct_passes_pct":        0.17,
+        "pct_interceptions_p90": 0.31,
+        "pct_tackles_p90":       0.25,
+        "pct_degagements_p90":   0.23,
+        "pct_passes_pct":        0.21,
     },
     "LB": {
         "pct_key_passes_p90":    0.22,
@@ -130,12 +130,11 @@ POIDS_PAR_POSTE = {
         "pct_shots_p90":         0.10,
     },
     "FW": {
-        "pct_goals_p90":         0.28,
-        "pct_xg_p90":            0.22,
-        "pct_shots_p90":         0.15,
-        "pct_duels_aeriens_pct": 0.15,
-        "pct_assists_p90":       0.10,
-        "pct_dribbles_p90":      0.10,
+        "pct_goals_p90":         0.33,
+        "pct_xg_p90":            0.26,
+        "pct_shots_p90":         0.18,
+        "pct_assists_p90":       0.12,
+        "pct_dribbles_p90":      0.11,
     },
     "MF":    "CM",
     "DF":    "CB",

@@ -10,6 +10,7 @@ const en = {
     insufficientData: "Insufficient data.",
     years: "y/o",
     season: "Season",
+    dataDate: "Data as of {date}",
   },
   postes: {
     familles: {
@@ -57,7 +58,6 @@ const en = {
     pct_tackles_p90: "Tackles/90",
     pct_interceptions_p90: "Interceptions/90",
     pct_degagements_p90: "Clearances/90",
-    pct_duels_aeriens_pct: "Aerial duels",
     pct_passes_pct: "Pass accuracy",
     pct_saves_p90: "Saves/90",
     pct_goals_prevented: "Goals prevented",
@@ -120,10 +120,6 @@ const en = {
     pct_degagements_p90: [
       "Very present to clear danger — a real defensive pillar.",
       "Few clearances — rarely steps in to repel danger.",
-    ],
-    pct_duels_aeriens_pct: [
-      "Dominant in the air — wins the vast majority of his aerial duels.",
-      "Fragile in the air — often loses his aerial duels.",
     ],
     pct_passes_pct: [
       "Very reliable technically — loses very few balls in his passing.",

@@ -10,6 +10,7 @@ const es = {
     insufficientData: "Datos insuficientes.",
     years: "años",
     season: "Temporada",
+    dataDate: "Datos del {date}",
   },
   postes: {
     familles: {
@@ -57,7 +58,6 @@ const es = {
     pct_tackles_p90: "Entradas/90",
     pct_interceptions_p90: "Intercepciones/90",
     pct_degagements_p90: "Despejes/90",
-    pct_duels_aeriens_pct: "Duelos aéreos",
     pct_passes_pct: "Precisión de pase",
     pct_saves_p90: "Paradas/90",
     pct_goals_prevented: "Goles evitados",
@@ -120,10 +120,6 @@ const es = {
     pct_degagements_p90: [
       "Muy presente para despejar el peligro — un verdadero pilar defensivo.",
       "Pocos despejes — interviene poco para repeler el peligro.",
-    ],
-    pct_duels_aeriens_pct: [
-      "Dominante en el juego aéreo — gana la gran mayoría de sus duelos aéreos.",
-      "Frágil en el juego aéreo — suele perder sus duelos por arriba.",
     ],
     pct_passes_pct: [
       "Muy fiable técnicamente — pierde muy pocos balones en sus pases.",

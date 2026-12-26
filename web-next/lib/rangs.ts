@@ -6,7 +6,6 @@ const COL_RANG: Record<string, string> = {
   tirs_p90: "pct_shots_p90",
   tirs_cadres_p90: "pct_tirs_cadres_p90",
   degagements_p90: "pct_degagements_p90",
-  duels_aeriens_pct: "pct_duels_aeriens_pct",
   passes_dec_p90: "pct_assists_p90",
   xag_p90: "pct_xag_p90",
   key_passes_p90: "pct_key_passes_p90",

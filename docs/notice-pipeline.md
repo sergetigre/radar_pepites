@@ -163,7 +163,13 @@ Contenu d'un passage :
 2. Profils des nouveaux joueurs, et un joueur U23 sur 28 pour rafraîchir les
    valeurs marchandes sur un mois.
 3. Archivage des anciens fichiers bronze dans `_ARCHIVES_DOUBLONS/`.
-4. Silver, Public, Score Pépite, puis Images.
+4. Silver, Public, Score Pépite.
+5. Contrôle des données (`tools/controle_donnees.py`) : joueurs disparus d'un
+   championnat, stats vides, valeurs impossibles. Chaque anomalie donne une
+   ligne `[ATTENTION]` dans le journal, sans bloquer la mise à jour.
+6. Images.
+
+Une collecte qui dépasse 90 minutes est arrêtée et la suite continue.
 
 Si Sofascore ne répond pas, la base n'est pas modifiée. Si un championnat
 revient avec nettement moins de joueurs que la veille, son fichier est mis de

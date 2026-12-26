@@ -25,6 +25,18 @@ class RunOne(unittest.TestCase):
         self.assertLess(time.monotonic() - debut, 25)
         self.assertEqual(fin.call_args.args[1:3], ("success", "fini"))
 
+    def test_arrete_une_etape_trop_longue(self):
+        etape = {"stage": "collecte", "key": "essai", "label": "Essai", "minutes_max": 0.02,
+                 "cmd": [sys.executable, "-c", "import time; time.sleep(60)"]}
+        with patch.object(run_step_cli, "insert_run_start", return_value=1), patch.object(
+            run_step_cli, "update_run_finish"
+        ) as fin:
+            debut = time.monotonic()
+            self.assertFalse(run_step_cli.run_one(etape))
+        self.assertLess(time.monotonic() - debut, 15)
+        self.assertEqual(fin.call_args.args[1], "failed")
+        self.assertIn("Étape arrêtée", fin.call_args.args[3])
+
 
 if __name__ == "__main__":
     unittest.main()

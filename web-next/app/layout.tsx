@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import { BarreMobile, Entete } from "@/components/nav/Entete";
+import { Pied } from "@/components/nav/Pied";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { getTheme } from "@/lib/theme/getTheme";
@@ -47,8 +49,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider theme={theme}>
           <I18nProvider locale={locale}>
             <Entete />
+            <main className="flex-1 pb-10">{children}</main>
             {/* pb-24 : place de la barre de navigation fixe sur mobile */}
-            <main className="flex-1 pb-24 md:pb-10">{children}</main>
+            <Suspense fallback={<div className="pb-24 md:pb-8" />}>
+              <Pied />
+            </Suspense>
             <BarreMobile />
           </I18nProvider>
         </ThemeProvider>

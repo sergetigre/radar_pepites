@@ -313,13 +313,16 @@ def load_fact_stats(engine, logger):
                 pc.minutes_ss          AS minutes,
                 COALESCE(pc.goals_fb, pc.goals_ss)                       AS buts,
                 COALESCE(pc.assists_fb, pc.assists_ss)                   AS passes_dec,
-                COALESCE(pc.shots_fb, NULL)                              AS tirs,
-                COALESCE(pc.shots_on_target_fb, pc.shots_on_target_ss)   AS tirs_cadres,
+                -- Tirs : Sofascore d'abord, il couvre les 10 ligues. FBref n'a que
+                -- le Big 5, et mélanger les deux fausserait les percentiles.
+                COALESCE(ps.total_shots, pc.shots_fb)                    AS tirs,
+                COALESCE(pc.shots_on_target_ss, pc.shots_on_target_fb)   AS tirs_cadres,
                 pc.xg_ss                AS xg,
                 pc.xa_ss                AS xag,
                 pc.goals_p90, pc.assists_p90 AS passes_dec_p90,
-                pc.xg_p90, pc.xa_p90 AS xag_p90, pc.shots_p90,
-                NULL::float AS tirs_cadres_p90,  -- pas de "shots on target /90" distinct en silver
+                pc.xg_p90, pc.xa_p90 AS xag_p90,
+                COALESCE(ps.total_shots::float / NULLIF(ps.minutes_played, 0) * 90, pc.shots_p90) AS shots_p90,
+                ps.shots_on_target_p90 AS tirs_cadres_p90,
                 pc.accurate_passes_ss   AS passes_reussies,
                 pc.accurate_passes_pct_ss AS passes_pct,
                 pc.successful_dribbles_ss AS dribbles_reuss,

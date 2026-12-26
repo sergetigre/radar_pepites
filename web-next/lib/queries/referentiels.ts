@@ -37,3 +37,17 @@ export async function getNationalites(): Promise<Nationalite[]> {
   `;
   return rows as Nationalite[];
 }
+
+// Jour de la dernière collecte (AAAA-MM-JJ), affiché en pied de page. Null si
+// l'historique est vide ou illisible : un pied de page ne doit pas casser le site.
+export async function getDateDonnees(): Promise<string | null> {
+  try {
+    const rows = await query<{ jour: string | null }>`
+      SELECT to_char(MAX(collecte_le), 'YYYY-MM-DD') AS jour FROM public.fact_saison_historique
+    `;
+    return rows[0]?.jour ?? null;
+  } catch (e) {
+    console.error("Date des données illisible", e);
+    return null;
+  }
+}
