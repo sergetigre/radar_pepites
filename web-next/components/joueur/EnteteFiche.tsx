@@ -53,6 +53,12 @@ export function EnteteFiche({
 
   const faits: [string, string | null][] = [
     [t.recherche.marketValue, row.valeur_marchande == null ? null : formatValeur(row.valeur_marchande, locale)],
+    [
+      tf.contractEnd,
+      row.fin_contrat
+        ? new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${row.fin_contrat}T00:00:00Z`))
+        : null,
+    ],
     [t.progression.colMinutes, row.minutes.toLocaleString(locale)],
     [t.progression.colMatches, String(row.matchs_joues)],
     ...("buts" in row
@@ -125,7 +131,7 @@ export function EnteteFiche({
           </div>
         </div>
 
-        <dl className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-x-6 gap-y-4">
+        <dl className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-x-6 gap-y-4">
           {faits.filter(([, v]) => v !== null).map(([l, v]) => (
             <div key={l}>
               <dt className="text-hero-muted text-[0.95rem]">{l}</dt>

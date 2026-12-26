@@ -341,6 +341,41 @@ def load_players_info(engine, logger: logging.Logger):
     logger.info(f"  Total players_info : {total_upserted} lignes upsertées ({len(unique_ids)} joueurs uniques)")
 
 
+def lire_effectifs(df: pd.DataFrame) -> pd.DataFrame:
+    """Fin de contrat (date) et valeur (euros) par joueur, avec le jour du relevé."""
+    return pd.DataFrame({
+        "player_id_ss": df["player_id"],
+        "fin_contrat": pd.to_datetime(pd.to_numeric(df["contract_until"], errors="coerce"), unit="s").dt.date,
+        "valeur_marchande": pd.Series(
+            [valeur_en_euros(v, d) for v, d in zip(df["market_value"], df["market_currency"])],
+            index=df.index, dtype=object,
+        ),
+        "releve_le": pd.to_datetime(df["_scraped_at"]).dt.date,
+    }).drop_duplicates("player_id_ss", keep="last")
+
+
+def load_effectifs(engine, logger: logging.Logger):
+    """Complète silver.players_info (joueurs déjà connus) depuis *_effectifs.csv."""
+    logger.info("[0/7] Fins de contrat et valeurs → silver.players_info")
+    ddl = (ROOT / "db" / "schema" / "15_add_fin_contrat.sql").read_text(encoding="utf-8")
+    with engine.begin() as conn:
+        conn.exec_driver_sql(ddl)
+
+    for f in sorted(BRONZE_DIR.glob("*_effectifs.csv")):
+        rows = to_records(lire_effectifs(pd.read_csv(f)))
+        # Un relevé plus ancien, ou sans donnée, n'efface rien.
+        execute_with_retry(engine, text("""
+            UPDATE silver.players_info SET
+                fin_contrat = COALESCE(CAST(:fin_contrat AS DATE), fin_contrat),
+                valeur_marchande = CASE WHEN CAST(:valeur_marchande AS BIGINT) IS NULL OR valeur_maj > :releve_le
+                    THEN valeur_marchande ELSE CAST(:valeur_marchande AS BIGINT) END,
+                valeur_maj = CASE WHEN CAST(:valeur_marchande AS BIGINT) IS NULL OR valeur_maj > :releve_le
+                    THEN valeur_maj ELSE CAST(:releve_le AS DATE) END
+            WHERE player_id_ss = :player_id_ss
+        """), rows, logger)
+        logger.info(f"  [OK] {f.name} — {len(rows)} joueurs")
+
+
 # ── 1. FBref joueurs de champ ──────────────────────────────────────────────────
 def load_fbref_players(engine, logger: logging.Logger):
     logger.info("[1/7] Chargement FBref joueurs de champ → silver.players_fbref")
@@ -1259,6 +1294,7 @@ def run():
     logger.info("=" * 65)
 
     load_players_info(engine, logger)
+    load_effectifs(engine, logger)
     load_fbref_players(engine, logger)
     load_sofascore_players(engine, logger)
     build_players_combined(engine, logger)

@@ -321,6 +321,7 @@ const es = {
     otherStats: "Otras estadísticas, secundarias en esta posición",
     downloadImage: "Descargar imagen",
     bestAt: "Puesto en su posición, sobre 100",
+    contractEnd: "Fin de contrato",
   },
   remplacants: {
     title: "¿Quién para sustituir a {name}?",

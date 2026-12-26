@@ -126,6 +126,7 @@ export type JoueurFiche = {
   valeur_marchande: number | null;
   player_id_ss: number | null;
   equipe: string;
+  fin_contrat?: string | null;
   equipe_id: number;
   team_id_ss: number | null;
   ligue: string;
@@ -160,6 +161,7 @@ export async function getJoueurFiche(joueurId: number, saison: string): Promise<
       j.nom_complet, j.nom_court, j.date_naissance,
       j.nationalite_principale, j.poste_principal, j.poste_detail,
       j.pied_dominant, j.taille_cm, j.valeur_marchande, j.player_id_ss,
+      to_jsonb(j)->>'fin_contrat' AS fin_contrat, -- absent tant que la colonne n'existe pas
       f.equipe_id, f.equipes as equipe, e.team_id_ss,
       l.nom_complet as ligue, l.nom_court as ligue_court, l.couleur_hex,
       s.saison_courte

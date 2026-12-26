@@ -117,8 +117,9 @@ def mettre_a_jour(debut: str) -> int:
         return 1
     print(f"{nouveaux} championnats collectés")
 
-    # Ces deux collectes complètent la première : leur échec n'empêche pas la suite.
+    # Ces trois collectes complètent la première : leur échec n'empêche pas la suite.
     run_one(collecte("fbref", "FBref, saison en cours", "fbref_scraper_all.py", "--saison-en-cours"))
+    run_one(collecte("effectifs", "Fins de contrat et valeurs", "datafc_effectifs.py", "--saison-en-cours"))
     for nom in ecarter_collectes_tronquees(BRONZE, ARCHIVES, saison):
         print(f"[ATTENTION] Collecte tronquée mise de côté : {nom}")
     run_one(collecte("profils", "Profils et valeurs marchandes", "datafc_players_info_gap.py", "--renouveler"))

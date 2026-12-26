@@ -332,6 +332,7 @@ const fr = {
     otherStats: "Autres statistiques, secondaires à ce poste",
     downloadImage: "Télécharger l'image",
     bestAt: "Rang à son poste, sur 100",
+    contractEnd: "Fin de contrat",
   },
   remplacants: {
     title: "Qui pour remplacer {name} ?",

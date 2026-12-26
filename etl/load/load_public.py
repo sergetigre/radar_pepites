@@ -190,7 +190,8 @@ def load_dim_joueurs(engine, logger):
                 u.taille_cm,
                 pi.poids_kg,
                 pi.valeur_marchande,
-                pi.valeur_maj
+                pi.valeur_maj,
+                pi.fin_contrat
             FROM (
                 SELECT player_id_ss, player_name, date_naissance, nationalite_id,
                        poste_principal, pied_dominant, taille_cm
@@ -220,17 +221,18 @@ def load_dim_joueurs(engine, logger):
     execute_with_retry(engine, text("""
         ALTER TABLE public.dim_joueurs
             ADD COLUMN IF NOT EXISTS valeur_marchande BIGINT,
-            ADD COLUMN IF NOT EXISTS valeur_maj       DATE
+            ADD COLUMN IF NOT EXISTS valeur_maj       DATE,
+            ADD COLUMN IF NOT EXISTS fin_contrat      DATE
     """), {}, logger)
     sql = text("""
         INSERT INTO dim_joueurs
             (joueur_id, player_id_ss, nom_complet, nom_court, date_naissance, nationalite_principale,
              deuxieme_nationalite, poste_principal, poste_detail, pied_dominant, taille_cm, poids_kg,
-             valeur_marchande, valeur_maj)
+             valeur_marchande, valeur_maj, fin_contrat)
         VALUES
             (:joueur_id, :player_id_ss, :nom_complet, :nom_court, :date_naissance, :nationalite_principale,
              :deuxieme_nationalite, :poste_principal, :poste_detail, :pied_dominant, :taille_cm, :poids_kg,
-             :valeur_marchande, :valeur_maj)
+             :valeur_marchande, :valeur_maj, :fin_contrat)
         ON CONFLICT (joueur_id) DO UPDATE SET
             player_id_ss = EXCLUDED.player_id_ss,
             nom_complet = EXCLUDED.nom_complet, nom_court = EXCLUDED.nom_court,
@@ -241,6 +243,7 @@ def load_dim_joueurs(engine, logger):
             pied_dominant = EXCLUDED.pied_dominant, taille_cm = EXCLUDED.taille_cm,
             poids_kg = EXCLUDED.poids_kg,
             valeur_marchande = EXCLUDED.valeur_marchande, valeur_maj = EXCLUDED.valeur_maj,
+            fin_contrat = EXCLUDED.fin_contrat,
             date_maj = NOW()
     """)
     execute_with_retry(engine, sql, rows, logger)
