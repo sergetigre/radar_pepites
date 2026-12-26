@@ -135,7 +135,8 @@ du site).
 
 ## Page privée : suivi des mises à jour
 
-`/suivi` montre l'état des alimentations, en lecture seule. Elle demande le mot
+`/suivi` montre l'état des alimentations et permet de les lancer sur le PC (voir
+`docs/notice-pipeline.md`, section 5). Elle demande le mot
 de passe de la variable d'environnement `SUIVI_MOT_DE_PASSE` (Vercel, 16
 caractères au moins). Sans cette variable, la page reste fermée. Un changement de
 la variable ne prend effet qu'au déploiement suivant, et oblige chaque appareil

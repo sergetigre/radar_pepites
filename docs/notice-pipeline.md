@@ -177,6 +177,11 @@ Contenu d'un passage :
    championnat, stats vides, valeurs impossibles. Chaque anomalie donne une
    ligne `[ATTENTION]` dans le journal, sans bloquer la mise à jour.
 6. Images.
+7. Matchs terminés depuis la veille, avec les statistiques de chaque joueur
+   (`etl/extract/datafc_matchs.py`), une requête par match. Le premier passage
+   reprend les 5 dernières journées, soit environ 450 matchs. Ils vont dans
+   `public.matchs` et `public.matchs_joueurs`, sans passer par silver.
+   `python etl/load/load_matchs.py` les recharge depuis les fichiers bronze.
 
 Une collecte qui dépasse 90 minutes est arrêtée et la suite continue.
 

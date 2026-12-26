@@ -2,7 +2,7 @@
 // locale (tools/pipeline-ui) : mêmes règles de calcul que son lib/suivi.ts, même
 // schéma que son lib/pipelineConfig.ts.
 export const ETAPES = [
-  "sofascore", "fbref", "effectifs", "profils", "images",
+  "sofascore", "fbref", "effectifs", "profils", "images", "matchs",
   "silver", "public", "score", "controle", "gold_views",
 ] as const;
 export type Etape = (typeof ETAPES)[number];
@@ -22,7 +22,7 @@ export type Demande = {
 /** Place de chaque étape : colonne (en largeurs de case) et ligne. */
 export const PLACES: Record<Etape, [number, number]> = {
   sofascore: [0, 0], fbref: [1, 0], effectifs: [2, 0], profils: [3, 0], images: [4, 0],
-  silver: [1.5, 1],
+  silver: [1.5, 1], matchs: [4, 1],
   public: [0.5, 2], score: [1.5, 2], controle: [2.5, 2], gold_views: [3.5, 2],
 };
 export const LIENS: [Etape, Etape][] = [

@@ -453,10 +453,6 @@ details[open]::details-content {
 
 /* Schéma des mises à jour (/suivi) : liste sur petit écran, cases reliées sinon. */
 .etape-suivi {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
   min-height: 92px;
   padding: 10px 10px 10px 12px;
   border: 1.5px solid var(--color-border);
@@ -473,6 +469,8 @@ details[open]::details-content {
   }
 }
 .lecture-suivi {
+  float: right; /* la date passe dessous */
+  margin-left: 6px;
   display: grid;
   place-items: center;
   width: 40px;

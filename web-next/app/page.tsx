@@ -12,6 +12,7 @@ import { composerOnze, pepitesSousCotees } from "@/lib/onze";
 import { getTopGkScore } from "@/lib/queries/gardiens";
 import { getClassement, getEnProgression, type ClassementRow } from "@/lib/queries/joueurs";
 import { rechercherJoueurs } from "@/lib/queries/recherche";
+import { matchsCollectes } from "@/lib/queries/matchs";
 import { getSemaine } from "@/lib/queries/historique";
 import { getLigues, getNationalites, getSaisons } from "@/lib/queries/referentiels";
 import { lireRecherche } from "@/lib/recherche";
@@ -58,13 +59,14 @@ export default async function DecouvrirPage({
   if (getParam(sp, "ligues")) versRecherche.set("ligues", lus.ligues.join(","));
   if (natBrut) versRecherche.set("nat", natBrut);
 
-  const [tous, gardiens, arrets, abordables, progres, semaine] = await Promise.all([
+  const [tous, gardiens, arrets, abordables, progres, semaine, avecMatchs] = await Promise.all([
     getClassement(saison, lus.ligues, ALL_POSTES, ageMax, minMin),
     getTopGkScore(saison, lus.ligues, minMin, ageMax, 3, nationalites),
     getTopGkScore(saison, lus.ligues, minMin, ageMax, 5, nationalites, "saves_p90"),
     rechercherJoueurs(lireRecherche(versRecherche, ligueIds, saisons), 6),
     getEnProgression(saison, lus.ligues, nationalites, ageMax, minMin),
     getSemaine(saison, lus.ligues, ageMax),
+    matchsCollectes(),
   ]);
   const classement = nationalites
     ? tous.filter((r) => nationalites.includes(r.nationalite_principale ?? ""))
@@ -98,6 +100,7 @@ export default async function DecouvrirPage({
               />
               <div className="flex flex-wrap gap-2.5">
                 <Link href="/recherche" className="btn btn-accent">{td.startSearch}</Link>
+                {avecMatchs && <Link href="/matchs" className="btn btn-hero">{t.matchs.link}</Link>}
                 <Link href="/equipe" className="btn btn-hero">{t.equipe.link}</Link>
                 <Link href="/bonnes-affaires" className="btn btn-hero">{t.affaires.link}</Link>
                 <Link href="/clubs" className="btn btn-hero">{t.clubs.link}</Link>

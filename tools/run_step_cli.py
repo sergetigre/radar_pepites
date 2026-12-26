@@ -89,7 +89,7 @@ def main() -> int:
     parser.add_argument("--saison-en-cours", action="store_true",
                         help="Collectes limitées à la saison en cours, comme la mise à jour quotidienne")
     args = parser.parse_args()
-    # « effectifs » et « profils » n'existent que pour la saison en cours.
+    # « effectifs », « profils » et « matchs » n'existent que pour la saison en cours.
     etapes = {**STEPS_BY_KEY, **QUOTIDIEN} if args.saison_en_cours else {**QUOTIDIEN, **STEPS_BY_KEY}
 
     if args.all_collecte:

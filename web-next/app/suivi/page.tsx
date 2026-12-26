@@ -37,7 +37,7 @@ function Etat({ bilan, texte }: { bilan: Bilan; texte: string }) {
 }
 
 // Schéma, en pixels de haut et en fractions de large : cinq cases par ligne.
-const [LARGEUR, PAS, HAUT, LIGNE] = [100 / 6, 100 / 4.8, 100, 160];
+const [LARGEUR, PAS, HAUT, LIGNE] = [100 / 6, 100 / 4.8, 106, 160];
 const gauche = (e: Etape) => PLACES[e][0] * PAS;
 const sommet = (e: Etape) => PLACES[e][1] * LIGNE;
 
@@ -84,7 +84,7 @@ export default async function SuiviPage() {
     const jour = ecart >= -1
       ? new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(ecart, "day")
       : new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "Europe/Paris" }).format(ms);
-    return `${jour} ${new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).format(ms)}`;
+    return `${jour} ${new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Paris" }).format(ms)}`;
   };
 
   const nom = (o: Operation) => (o === "maj" ? ts.updateAll : o === "charger" ? ts.load : ts.steps[o]);
@@ -149,7 +149,7 @@ export default async function SuiviPage() {
         <h2 className="titre mb-3">{ts.stepsTitle}</h2>
         <div className="border border-border rounded-lg bg-card p-3 lg:p-5">
           <div className="lg:relative">
-            <svg viewBox="0 0 100 420" preserveAspectRatio="none" aria-hidden className="hidden lg:block w-full h-[420px]">
+            <svg viewBox="0 0 100 426" preserveAspectRatio="none" aria-hidden className="hidden lg:block w-full h-[426px]">
               {LIENS.map((l) => (
                 <path
                   key={l.join()}
@@ -173,15 +173,6 @@ export default async function SuiviPage() {
                     className="etape-suivi"
                     style={{ "--x": `${gauche(e)}%`, "--y": `${sommet(e)}px`, "--l": `${LARGEUR}%`, "--h": `${HAUT}px` } as CSSProperties}
                   >
-                    <div className="min-w-0">
-                      <b className="block leading-tight">{ts.steps[e]}</b>
-                      <span className="text-[0.93rem]">
-                        {demandee ? <Etat bilan="running" texte={ts.waiting} />
-                          : bilan ? <Etat bilan={bilan} texte={bilan === "partial" ? ts.toCheck : ts.status[bilan]} />
-                          : <Etat bilan="stopped" texte={ts.never} />}
-                      </span>
-                      {r && <small className="block text-[0.86rem] text-text-muted">{quand(r.debut)}, {duree((r.fin ?? maintenant) - r.debut)}</small>}
-                    </div>
                     {demande !== undefined && (tourne && active ? (
                       <form action={arreter}>
                         <BoutonEnvoi disabled={demande?.arret} className="lecture-suivi bg-danger" nom={`${ts.stop} : ${ts.steps[e]}`}>{CARRE}</BoutonEnvoi>
@@ -191,6 +182,15 @@ export default async function SuiviPage() {
                         <BoutonEnvoi operation={e} disabled={occupe} className="lecture-suivi" nom={`${ts.run} : ${ts.steps[e]}`}>{TRIANGLE}</BoutonEnvoi>
                       </form>
                     ))}
+                    <div>
+                      <b className="block leading-tight">{ts.steps[e]}</b>
+                      <span className="text-[0.93rem]">
+                        {demandee ? <Etat bilan="running" texte={ts.waiting} />
+                          : bilan ? <Etat bilan={bilan} texte={bilan === "partial" ? ts.toCheck : ts.status[bilan]} />
+                          : <Etat bilan="stopped" texte={ts.never} />}
+                      </span>
+                      {r && <small className="block whitespace-nowrap text-[0.86rem] text-text-muted">{quand(r.debut)}, {duree((r.fin ?? maintenant) - r.debut)}</small>}
+                    </div>
                   </li>
                 );
               })}

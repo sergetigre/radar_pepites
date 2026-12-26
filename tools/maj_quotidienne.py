@@ -138,6 +138,8 @@ def mettre_a_jour(debut: str) -> int:
         print(f"[ATTENTION] {alertes[0]}")
 
     run_one(STEPS_BY_KEY["images"])
+    # En dernier : le site reçoit d'abord le reste, et le premier passage est long.
+    run_one(QUOTIDIEN["matchs"])
     print(f"\n[OK] Mise à jour terminée, {len(alertes)} point(s) à vérifier" if alertes
           else "\n[OK] Mise à jour terminée, données contrôlées")
     return 0

@@ -73,9 +73,9 @@ STEPS_BY_KEY = {s["key"]: s for s in STEPS}
 MINUTES_MAX = 90
 
 
-def _collecte(cle: str, label: str, script: str, option: str) -> dict:
+def _collecte(cle: str, label: str, script: str, *options: str) -> dict:
     return {"stage": "collecte", "key": cle, "label": label, "minutes_max": MINUTES_MAX,
-            "cmd": [sys.executable, f"etl/extract/{script}", option]}
+            "cmd": [sys.executable, f"etl/extract/{script}", *options]}
 
 
 # Collectes de la saison en cours : mise à jour quotidienne et vue visuelle.
@@ -84,6 +84,7 @@ QUOTIDIEN = {s["key"]: s for s in (
     _collecte("fbref", "FBref, saison en cours", "fbref_scraper_all.py", "--saison-en-cours"),
     _collecte("effectifs", "Fins de contrat et valeurs", "datafc_effectifs.py", "--saison-en-cours"),
     _collecte("profils", "Profils et valeurs marchandes", "datafc_players_info_gap.py", "--renouveler"),
+    _collecte("matchs", "Matchs récents", "datafc_matchs.py"),
 )}
 
 

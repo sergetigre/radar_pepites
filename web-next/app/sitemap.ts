@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     query`SELECT DISTINCT equipe_id FROM public.fact_saison ORDER BY equipe_id`,
   ]);
   return [
-    ...["", "/recherche", "/equipe", "/clubs", "/bonnes-affaires", "/pays", "/comparaison-clubs", "/comparaison", "/methode"].map((p) => ({ url: SITE + p })),
+    ...["", "/recherche", "/equipe", "/clubs", "/matchs", "/bonnes-affaires", "/pays", "/comparaison-clubs", "/comparaison", "/methode"].map((p) => ({ url: SITE + p })),
     ...joueurs.map((j) => ({ url: `${SITE}/${j.gardien ? "radar-gk" : "radar-joueur"}?joueur_id=${j.joueur_id}` })),
     ...clubs.map((c) => ({ url: `${SITE}/club?id=${c.equipe_id}` })),
   ];

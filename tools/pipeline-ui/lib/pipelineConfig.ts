@@ -11,7 +11,7 @@ export const STAGE_LABELS: Record<Stage, string> = {
 };
 
 export type StepKey =
-  | "sofascore" | "fbref" | "effectifs" | "profils" | "images"
+  | "sofascore" | "fbref" | "effectifs" | "profils" | "images" | "matchs"
   | "silver" | "public" | "score" | "controle" | "gold_views";
 
 export type StepConfig = {
@@ -54,6 +54,11 @@ export const STEPS: StepConfig[] = [
     position: { x: 1000, y: 0 },
   },
   {
+    key: "matchs", stage: "collecte", label: "Matchs",
+    description: "Matchs terminés depuis le dernier passage, avec les statistiques de chaque joueur. Écrit directement dans la base.",
+    position: { x: 1000, y: 170 },
+  },
+  {
     key: "silver", stage: "consolidation", label: "Bronze → Silver", essentielle: true,
     description: "Nettoie et fusionne les fichiers collectés.",
     position: { x: 375, y: 170 },
@@ -82,7 +87,7 @@ export const STEPS: StepConfig[] = [
 
 export const STEPS_BY_KEY = Object.fromEntries(STEPS.map((s) => [s.key, s])) as Record<StepKey, StepConfig>;
 
-// Dépendances réelles. Images n'alimente aucune autre étape.
+// Dépendances réelles. Images et Matchs n'alimentent aucune autre étape.
 export const EDGES: { source: StepKey; target: StepKey }[] = [
   { source: "sofascore", target: "silver" },
   { source: "fbref", target: "silver" },

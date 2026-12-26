@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ListeMatchs } from "@/components/matchs/ListeMatchs";
 import { BoutonSuivre } from "@/components/liste/BoutonSuivre";
 import { BoutonPartager } from "@/components/partage/BoutonPartager";
 import { ChoixSaison } from "@/components/ui/ChoixSaison";
@@ -14,6 +15,7 @@ import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { ligueLogoInvert, ligueLogoUrl, teamLogoUrl } from "@/lib/media";
 import { getClub, getEffectifs } from "@/lib/queries/clubs";
+import { getMatchs } from "@/lib/queries/matchs";
 
 export async function generateMetadata({ searchParams }: PageProps<"/club">): Promise<Metadata> {
   const id = Number((await searchParams).id);
@@ -37,7 +39,11 @@ export default async function ClubPage({
 
   const { club, saisons } = trouve;
   const saison = saisons.find((s) => s === getParam(sp, "saison")) ?? saisons[0];
-  const championnat = clubsComplets(id, await getEffectifs(id, saison));
+  const [effectifs, matchs] = await Promise.all([
+    getEffectifs(id, saison),
+    saison === saisons[0] ? getMatchs({ equipe: id, limite: 5 }) : [],
+  ]);
+  const championnat = clubsComplets(id, effectifs);
   const secteurs = bilanSecteurs(id, championnat);
   const jeunes = championnat
     .filter((j) => j.equipe_id === id && j.age !== null && j.age <= DEFAULT_AGE_MAX)
@@ -152,6 +158,13 @@ export default async function ClubPage({
               ))}
             </ul>
             <p className="text-text-muted mt-4 max-w-[75ch]">{tc.youngHint}</p>
+          </>
+        )}
+
+        {matchs.length > 0 && (
+          <>
+            <h2 className="titre mt-10 mb-3">{t.matchs.last5}</h2>
+            <ListeMatchs matchs={matchs} locale={locale} t={t} />
           </>
         )}
       </div>
