@@ -28,22 +28,30 @@ jamais sur Vercel, jamais depuis le site déployé.
 
 ## 2. Vue visuelle (recommandé)
 
-Les étapes affichées comme des nœuds reliés par des flèches (ordre réel des
-dépendances), cliquables pour voir le détail et lancer :
-
 ```bash
 cd tools/pipeline-ui
 npm run dev
 ```
 
-Ouvre `http://localhost:3000`. Chaque nœud a son propre bouton **▶** (lance
-l'étape directement) qui devient **⏹** pendant l'exécution (arrête
-proprement — tue tout l'arbre de processus, y compris le navigateur
-Chrome si l'étape en avait ouvert un). Cliquer sur le nœud (pas sur le
-bouton) ouvre un panneau à droite avec sa description, son dernier succès,
-les logs en direct pendant l'exécution, et ses derniers runs. Le point de
-couleur sur chaque nœud indique son état : gris = jamais exécuté, jaune =
-en cours, vert = succès, rouge = échec, gris foncé = arrêté manuellement.
+Ouvre `http://localhost:3000` (sous Windows, `npm.cmd run dev` si PowerShell
+refuse `npm`). De haut en bas :
+
+- **Le bandeau** dit si les données sont à jour, si une collecte attend d'être
+  chargée, ou quelle étape bloque. **Tout mettre à jour** lance
+  `tools/maj_quotidienne.py`, comme le passage automatique. **Charger la
+  collecte** reprend seulement silver, public et score. La mise à jour
+  continue si la page est fermée, pas si le terminal l'est.
+- **Les étapes** : cliquer sur l'une d'elles montre ses derniers passages et
+  permet de la lancer seule, pour la saison en cours. Une seule opération
+  tourne à la fois.
+- **L'historique du mois** : un passage par ligne, avec la durée de chaque
+  étape. Cliquer pour lire les erreurs et le journal.
+- **Ce que contient la base** : joueurs par championnat, et combien ont joué
+  entre les deux dernières collectes.
+
+**Arrêter** ferme le programme et le navigateur qu'il a ouvert. Pour une mise
+à jour lancée ailleurs (passage automatique), le bouton la marque seulement
+comme arrêtée.
 
 Pas de **Pause** : les scripts Python n'ont pas de mécanisme pour
 suspendre puis reprendre une collecte en cours (contrairement à Images,
@@ -57,8 +65,8 @@ dans `tools/pipeline-ui/lib/pipelineConfig.ts` — on n'y glisse-dépose pas de
 nouvelles étapes.
 
 Comme le reste de l'outillage pipeline, c'est **local uniquement** : les
-clics sur ▶ Lancer passent par un petit serveur Next.js local qui exécute
-`tools/run_step_cli.py` (même mécanisme, même traçabilité que ci-dessous),
+clics passent par un petit serveur Next.js local qui exécute
+`tools/maj_quotidienne.py` ou `tools/run_step_cli.py` (même mécanisme, même traçabilité que ci-dessous),
 jamais déployé publiquement.
 
 ---

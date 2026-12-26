@@ -16,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 import controle_donnees
-from pipeline_shared import ROOT, STEPS_BY_KEY
+from pipeline_shared import QUOTIDIEN, ROOT, STEPS_BY_KEY
 from run_step_cli import run_one
 
 sys.path.insert(0, str(ROOT / "etl" / "extract"))
@@ -29,9 +29,6 @@ PATTERN = re.compile(r"^(\d{8}_\d{6})_([A-Z]{3})_(\d{8})_(.+)\.csv$")
 # Les stats sont cumulées sur la saison : une collecte complète a toujours au
 # moins autant de joueurs que la précédente. En dessous, elle est tronquée.
 SEUIL_COMPLET = 0.9
-
-# Une collecte dure moins de 30 min. Au-delà de cette limite, elle est bloquée.
-MINUTES_MAX = 90
 
 
 class Journal:
@@ -52,11 +49,6 @@ class Journal:
 def saison_en_cours() -> str:
     config = json.loads((ROOT / "config" / "scraping_config.json").read_text(encoding="utf-8"))
     return config["saisons"][-1]
-
-
-def collecte(cle: str, label: str, script: str, option: str) -> dict:
-    return {"stage": "collecte", "key": cle, "label": label, "minutes_max": MINUTES_MAX,
-            "cmd": [sys.executable, f"etl/extract/{script}", option]}
 
 
 def nb_joueurs(fichier: Path) -> int:
@@ -108,7 +100,7 @@ def mettre_a_jour(debut: str) -> int:
     saison = saison_en_cours()
     print(f"Mise à jour de la saison {saison}")
 
-    run_one(collecte("sofascore", "Sofascore, saison en cours", "datafc_scraper_all.py", "--saison-en-cours"))
+    run_one(QUOTIDIEN["sofascore"])
     for nom in ecarter_collectes_tronquees(BRONZE, ARCHIVES, saison):
         print(f"[ATTENTION] Collecte tronquée mise de côté : {nom}")
     nouveaux = fichiers_du_jour(BRONZE, saison, debut)
@@ -118,11 +110,11 @@ def mettre_a_jour(debut: str) -> int:
     print(f"{nouveaux} championnats collectés")
 
     # Ces trois collectes complètent la première : leur échec n'empêche pas la suite.
-    run_one(collecte("fbref", "FBref, saison en cours", "fbref_scraper_all.py", "--saison-en-cours"))
-    run_one(collecte("effectifs", "Fins de contrat et valeurs", "datafc_effectifs.py", "--saison-en-cours"))
+    run_one(QUOTIDIEN["fbref"])
+    run_one(QUOTIDIEN["effectifs"])
     for nom in ecarter_collectes_tronquees(BRONZE, ARCHIVES, saison):
         print(f"[ATTENTION] Collecte tronquée mise de côté : {nom}")
-    run_one(collecte("profils", "Profils et valeurs marchandes", "datafc_players_info_gap.py", "--renouveler"))
+    run_one(QUOTIDIEN["profils"])
 
     # Un seul fichier par championnat et par saison, sinon chaque passage
     # rechargerait toutes les collectes précédentes.
