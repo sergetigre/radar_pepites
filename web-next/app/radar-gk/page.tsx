@@ -19,7 +19,7 @@ import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { getGkFiche, getProgressionGk } from "@/lib/queries/gardiens";
 import { getRangPoste } from "@/lib/queries/joueurs";
 import { getLigues, getNationalites } from "@/lib/queries/referentiels";
-import { getDerniersMatchs } from "@/lib/queries/matchs";
+import { getMatchsJoueur } from "@/lib/queries/matchs";
 import { getReleves, getValeurs } from "@/lib/queries/historique";
 import { trouverConfirmes, trouverRemplacants } from "@/lib/queries/remplacants";
 import { lireCriteres } from "@/lib/remplacants";
@@ -53,7 +53,7 @@ export default async function FicheGardienPage({
     jeune ? trouverConfirmes(id, saison, "GK") : [],
     vue === "progression" ? getReleves(id, saison) : [],
     vue === "progression" ? getValeurs(id) : [],
-    vue === "profil" ? getDerniersMatchs(id, saison) : [],
+    vue === "profil" ? getMatchsJoueur(id, saison) : [],
   ]);
   const M = t.metrics;
   const S = t.metricsShort;

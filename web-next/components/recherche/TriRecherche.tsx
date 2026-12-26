@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { STATS, type Tri } from "@/lib/recherche";
 
-export function TriRecherche({ url, tri }: { url: string; tri: Tri }) {
+export function TriRecherche({ url, tri, matchs }: { url: string; tri: Tri; matchs: boolean }) {
   const router = useRouter();
   const tr = useI18n().t.recherche;
   return (
@@ -25,6 +25,7 @@ export function TriRecherche({ url, tri }: { url: string; tri: Tri }) {
         <option value="valeur_desc">{tr.sortValueDesc}</option>
         <option value="age">{tr.sortAge}</option>
         <option value="minutes">{tr.sortMinutes}</option>
+        {(matchs || tri === "forme") && <option value="forme">{tr.sortForm}</option>}
         {STATS.map((s) => (
           <option key={s} value={s}>{tr.statLabels[s]}</option>
         ))}

@@ -7,6 +7,7 @@ import { titrePage } from "@/lib/fiche-meta";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { contratsConnus, rechercherJoueurs } from "@/lib/queries/recherche";
+import { matchsCollectes } from "@/lib/queries/matchs";
 import { getLigues, getNationalites, getSaisons } from "@/lib/queries/referentiels";
 import { lireRecherche, MAX_GRAPHIQUE, PAR_PAGE } from "@/lib/recherche";
 
@@ -19,13 +20,14 @@ export default async function RecherchePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [sp, ligues, saisons, nationalites, locale, contrats] = await Promise.all([
+  const [sp, ligues, saisons, nationalites, locale, contrats, matchs] = await Promise.all([
     searchParams,
     getLigues(),
     getSaisons(),
     getNationalites(),
     getLocale(),
     contratsConnus(),
+    matchsCollectes(),
   ]);
   const t = getDictionary(locale);
   const recherche = lireRecherche(sp, ligues.map((l) => l.ligue_id), saisons);
@@ -73,6 +75,7 @@ export default async function RecherchePage({
           ligues={ligues}
           nationalites={nationalites}
           contrats={contrats}
+          matchs={matchs}
           nbCriteres={criteres.length}
         />
         <ResultatsRecherche
@@ -80,6 +83,7 @@ export default async function RecherchePage({
           recherche={recherche}
           criteres={criteres}
           url={url}
+          matchs={matchs}
           locale={locale}
           t={t}
         />

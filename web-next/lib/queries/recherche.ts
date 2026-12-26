@@ -1,4 +1,5 @@
 import { query } from "@/lib/db";
+import { getNotesForme } from "@/lib/queries/matchs";
 import {
   MINUTES_FIABLES, MINUTES_FIABLES_GARDIEN, PAR_PAGE, STATS, type Recherche, type Stat,
 } from "@/lib/recherche";
@@ -21,6 +22,7 @@ export type ResultatRecherche = {
   valeur_marchande: number | null;
   valeur_maj: string | null;
   fin_contrat: string | null;
+  forme: number | null; // lue seulement si elle sert à filtrer ou à trier
   total: number;
 } & Record<Stat, number | null>;
 
@@ -41,6 +43,7 @@ export async function rechercherJoueurs(
   const auto = r.minutesMin === null;
   const ecarterPeuJoue = auto && (r.vue === "graphique" || Object.keys(r.stats).length > 0);
   const peuJoueALaFin = auto && (STATS as readonly string[]).includes(r.tri);
+  const notes = r.formeMin !== null || r.tri === "forme" ? await getNotesForme(r.saison) : [];
   const rows = await query`
     SELECT
       f.joueur_id, j.nom_complet AS joueur, f.equipes, e.team_id_ss, j.player_id_ss,
@@ -49,6 +52,7 @@ export async function rechercherJoueurs(
       f.minutes, f.score_pepite_corrige AS score,
       j.valeur_marchande, j.valeur_maj::text AS valeur_maj,
       to_jsonb(j)->>'fin_contrat' AS fin_contrat, -- absent tant que la colonne n'existe pas
+      fm.forme,
       f.buts_p90, f.xg_p90, f.passes_dec_p90, f.xag_p90, f.key_passes_p90,
       f.dribbles_p90, f.tackles_p90, f.interceptions_p90, f.passes_pct,
       f.saves_p90, f.goals_prevented,
@@ -60,6 +64,8 @@ export async function rechercherJoueurs(
     JOIN public.dim_joueurs j ON j.joueur_id = f.joueur_id
     JOIN public.dim_equipes e ON e.equipe_id = f.equipe_id
     JOIN public.dim_ligues  l ON l.ligue_id  = f.ligue_id
+    LEFT JOIN UNNEST(${notes.map((n) => String(n.joueur_id))}::text[], ${notes.map((n) => n.forme)}::float8[])
+      AS fm(joueur_id, forme) ON fm.joueur_id = f.joueur_id
     WHERE f.est_u23 AND f.saison_id = ${r.saison}
       AND f.ligue_id = ANY(${r.ligues}::text[]) AND f.poste_id = ANY(${r.postes}::text[])
       AND (${r.nationalites}::text[] IS NULL OR j.nationalite_principale = ANY(${r.nationalites}::text[]))
@@ -71,6 +77,7 @@ export async function rechercherJoueurs(
       AND (NOT ${ecarterPeuJoue}::boolean OR f.minutes >=
         CASE WHEN f.poste_id = 'GK' THEN ${MINUTES_FIABLES_GARDIEN}::int ELSE ${MINUTES_FIABLES}::int END)
       AND (${r.scoreMin}::float8 IS NULL OR f.score_pepite_corrige >= ${r.scoreMin}::float8)
+      AND (${r.formeMin}::float8 IS NULL OR fm.forme >= ${r.formeMin}::float8)
       AND (${r.valeurMin}::bigint IS NULL OR j.valeur_marchande >= ${r.valeurMin}::bigint)
       AND (${r.valeurMax}::bigint IS NULL OR j.valeur_marchande <= ${r.valeurMax}::bigint)
       AND (${r.contrat}::int IS NULL OR (to_jsonb(j)->>'fin_contrat')::date
@@ -95,6 +102,7 @@ export async function rechercherJoueurs(
         WHEN 'valeur_desc' THEN j.valeur_marchande
         WHEN 'age' THEN -f.age
         WHEN 'minutes' THEN f.minutes
+        WHEN 'forme' THEN fm.forme
         WHEN 'buts_p90' THEN f.buts_p90
         WHEN 'xg_p90' THEN f.xg_p90
         WHEN 'passes_dec_p90' THEN f.passes_dec_p90

@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
       {
         // Les données changent une fois par jour : une même demande répétée
         // est servie par le cache de Vercel, sans rappeler la base.
-        source: "/api/(search|recherche|fiche-image|equipe-image|comparaison-image)/:path*",
+        source: "/api/(search|recherche|fiche-image|equipe-image|comparaison-image|semaine-image)/:path*",
         headers: [{ key: "Cache-Control", value: "public, s-maxage=600, stale-while-revalidate=3600" }],
       },
     ];

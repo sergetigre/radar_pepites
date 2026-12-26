@@ -100,7 +100,9 @@ export default async function DecouvrirPage({
               />
               <div className="flex flex-wrap gap-2.5">
                 <Link href="/recherche" className="btn btn-accent">{td.startSearch}</Link>
+                {avecMatchs && <Link href="/semaine" className="btn btn-hero">{t.pepites.link}</Link>}
                 {avecMatchs && <Link href="/matchs" className="btn btn-hero">{t.matchs.link}</Link>}
+                <Link href="/mon-score" className="btn btn-hero">{t.perso.link}</Link>
                 <Link href="/equipe" className="btn btn-hero">{t.equipe.link}</Link>
                 <Link href="/bonnes-affaires" className="btn btn-hero">{t.affaires.link}</Link>
                 <Link href="/clubs" className="btn btn-hero">{t.clubs.link}</Link>

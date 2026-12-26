@@ -6,7 +6,7 @@ import { lireRecherche, MAX_EXPORT, STATS } from "@/lib/recherche";
 
 const COLONNES = [
   "joueur", "equipes", "ligue", "poste_id", "age", "nationalite_principale", "pied_dominant",
-  "taille_cm", "minutes", "score", "valeur_marchande", "valeur_maj", "fin_contrat", ...STATS,
+  "taille_cm", "minutes", "score", "valeur_marchande", "valeur_maj", "fin_contrat", "forme", ...STATS,
 ] as const;
 
 // Export de TOUS les résultats d'une recherche (mêmes paramètres que

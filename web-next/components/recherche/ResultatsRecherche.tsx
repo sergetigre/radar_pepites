@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NuageRecherche } from "@/components/charts/NuageRecherche";
 import { BoutonSuivre } from "@/components/liste/BoutonSuivre";
+import { Note } from "@/components/matchs/Note";
 import { TriRecherche } from "@/components/recherche/TriRecherche";
 import { Glissement } from "@/components/ui/Glissement";
 import { ListeAnimee } from "@/components/ui/ListeAnimee";
@@ -25,6 +26,7 @@ export function ResultatsRecherche({
   recherche,
   criteres,
   url,
+  matchs,
   locale,
   t,
 }: {
@@ -32,6 +34,7 @@ export function ResultatsRecherche({
   recherche: Recherche;
   criteres: Critere[];
   url: string;
+  matchs: boolean;
   locale: string;
   t: Dictionary;
 }) {
@@ -43,6 +46,8 @@ export function ResultatsRecherche({
   const choisies = STATS.filter((s) => recherche.stats[s] !== undefined || recherche.tri === s);
   const gardiens = recherche.postes.every((p) => p === "GK");
   const colonnes = choisies.length ? choisies : gardiens ? STATS_GARDIEN_PAR_DEFAUT : STATS_PAR_DEFAUT;
+
+  const avecForme = recherche.formeMin !== null || recherche.tri === "forme";
 
   const lienAvec = (modif: (p: URLSearchParams) => void) => {
     const p = new URLSearchParams(url);
@@ -94,7 +99,7 @@ export function ResultatsRecherche({
                 {tr.chart}
               </Link>
             </Onglets>
-            <TriRecherche url={url} tri={recherche.tri} />
+            <TriRecherche url={url} tri={recherche.tri} matchs={matchs} />
           </div>
 
           {graphique ? (
@@ -114,7 +119,7 @@ export function ResultatsRecherche({
                     <thead>
                       <tr>
                         <th scope="col">{tr.player}</th>
-                        {[tr.age, tr.sortMinutes, ...colonnes.map((s) => tr.statLabels[s]), tr.marketValue, "Score"].map((c) => (
+                        {[tr.age, tr.sortMinutes, ...(avecForme ? [tr.form] : []), ...colonnes.map((s) => tr.statLabels[s]), tr.marketValue, "Score"].map((c) => (
                           <th scope="col" key={c}>{c}</th>
                         ))}
                         <th scope="col"><span className="sr-only">{t.liste.title}</span></th>
@@ -146,6 +151,7 @@ export function ResultatsRecherche({
                           </td>
                           <td className="tabular-nums">{r.age}</td>
                           <td className="tabular-nums whitespace-nowrap">{r.minutes.toLocaleString(locale)}</td>
+                          {avecForme && <td><Note valeur={r.forme} locale={locale} /></td>}
                           {colonnes.map((s) => (
                             <td key={s} className="tabular-nums whitespace-nowrap">
                               <ValeurTeintee rang={lireRang(r, s)} t={t}>{formatNumber(r[s], 2, locale)}</ValeurTeintee>
@@ -184,6 +190,7 @@ export function ResultatsRecherche({
                           </span>
                         </span>
                         <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted mt-2">
+                          {avecForme && <span>{tr.form} <Note valeur={r.forme} locale={locale} /></span>}
                           {colonnes.map((s) => (
                             <span key={s}>
                               {tr.statLabels[s]}{" "}

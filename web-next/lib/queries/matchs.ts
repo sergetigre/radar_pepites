@@ -83,15 +83,15 @@ export async function getMatch(id: number): Promise<{ match: Match & { saison: s
   return matchs.length > 0 ? { match: matchs[0], joueurs } : null;
 }
 
-/** Les derniers matchs joués par un joueur dans la saison, le plus récent d'abord. */
-export async function getDerniersMatchs(joueur: number, saison: string): Promise<(Match & Prestation)[]> {
+/** Les matchs collectés d'un joueur dans la saison, le plus récent d'abord. */
+export async function getMatchsJoueur(joueur: number, saison: string): Promise<(Match & Prestation)[]> {
   if (!(await matchsCollectes())) return [];
   return query<Match & Prestation>`
     SELECT p.*, (EXTRACT(EPOCH FROM m.debut) * 1000)::float8 AS debut, m.journee,
            m.domicile_id, m.domicile, m.exterieur_id, m.exterieur, m.buts_domicile, m.buts_exterieur
     FROM public.matchs_joueurs p JOIN public.matchs m ON m.match_id = p.match_id
     WHERE p.joueur_id = ${joueur}::text AND m.saison_id = ${saison}
-    ORDER BY m.debut DESC LIMIT 5
+    ORDER BY m.debut DESC
   `;
 }
 
@@ -114,6 +114,20 @@ export type Forme = {
 export const TRIS = ["decisif", "note"] as const;
 export type Tri = (typeof TRIS)[number];
 export const MINUTES_FORME = 180; // l'équivalent de deux matchs
+
+/** Note moyenne des 5 derniers matchs, par joueur assez utilisé. */
+export async function getNotesForme(saison: string): Promise<{ joueur_id: number; forme: number }[]> {
+  if (!(await matchsCollectes())) return [];
+  return query<{ joueur_id: number; forme: number }>`
+    WITH derniers AS (
+      SELECT p.joueur_id, p.minutes, p.note, ROW_NUMBER() OVER (PARTITION BY p.joueur_id ORDER BY m.debut DESC) AS rang
+      FROM public.matchs_joueurs p JOIN public.matchs m ON m.match_id = p.match_id
+      WHERE m.saison_id = ${saison}
+    )
+    SELECT joueur_id, AVG(note)::float8 AS forme FROM derniers WHERE rang <= 5
+    GROUP BY joueur_id HAVING SUM(minutes) >= ${MINUTES_FORME}::int AND AVG(note) IS NOT NULL
+  `;
+}
 
 /** Bilan des 5 derniers matchs joués par chaque joueur. */
 export async function getForme(ligue: string | null, ageMax: number, tri: Tri, limite: number): Promise<Forme[]> {

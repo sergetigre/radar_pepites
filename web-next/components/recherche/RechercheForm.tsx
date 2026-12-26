@@ -32,6 +32,7 @@ export function RechercheForm({
   ligues,
   nationalites,
   contrats,
+  matchs,
 }: {
   url: string;
   saison: string;
@@ -39,6 +40,7 @@ export function RechercheForm({
   ligues: Ligue[];
   nationalites: Nationalite[];
   contrats: boolean;
+  matchs: boolean;
 }) {
   const router = useRouter();
   const { t, tf } = useI18n();
@@ -69,6 +71,9 @@ export function RechercheForm({
   const basculer = (liste: string[], v: string) =>
     liste.includes(v) ? liste.filter((x) => x !== v) : [...liste, v];
 
+  // Les matchs ne sont collectés que pour la saison en cours.
+  const avecForme = matchs && champs.saison === saisons[0];
+
   function soumettre(e: React.FormEvent) {
     e.preventDefault();
     const p = new URLSearchParams();
@@ -80,6 +85,7 @@ export function RechercheForm({
       ligues: selLigues.join(","),
       nat: nats.join(","),
       page: "",
+      forme_min: avecForme ? (champs.forme_min ?? "") : "",
     };
     // Un seuil de buts n'a pas de sens pour un gardien, et inversement.
     for (const s of gardiens ? STATS_JOUEUR : STATS_GARDIEN) valeurs[s] = "";
@@ -182,6 +188,14 @@ export function RechercheForm({
           </select>
         </div>
       </div>
+
+      {avecForme && (
+        <div>
+          <label htmlFor="r-forme_min" className={LIBELLE}>{tr.formMin}</label>
+          <input {...lier("forme_min")} {...nombre} placeholder="7" aria-describedby="r-forme-aide" />
+          <p id="r-forme-aide" className="text-sm text-text-muted mt-1.5">{tr.formHint}</p>
+        </div>
+      )}
 
       {contrats && (
         <div>

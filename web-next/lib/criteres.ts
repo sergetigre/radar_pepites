@@ -33,6 +33,7 @@ export function criteresActifs(
     ...borne("age_max", `${tr.age} ≤`, r.ageMax),
     ...borne("min_min", "≥", r.minutesMin, " min"),
     ...borne("score_min", `${tr.sortScore} ≥`, r.scoreMin),
+    ...borne("forme_min", `${tr.form} ≥`, r.formeMin),
     ...borne("taille_min", "≥", r.tailleMin, " cm"),
     ...(r.pied === null ? [] : [{ cles: ["pied"], texte: `${tr.foot} : ${pieds[r.pied as keyof typeof pieds]}` }]),
     ...(r.contrat === null ? [] : [{ cles: ["contrat"], texte: interpolate(tr.contractWithin, { n: r.contrat }) }]),

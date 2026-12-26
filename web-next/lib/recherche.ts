@@ -19,7 +19,7 @@ export type Stat = (typeof STATS)[number];
 // DM absent : le pipeline classe tous les milieux défensifs en CM.
 export const POSTES_CHAMP = [...ALL_POSTES.filter((p) => p !== "DM"), "MF", "DF"];
 export const PIEDS = ["Right", "Left", "Both"] as const;
-export const TRIS = ["score", "valeur_asc", "valeur_desc", "age", "minutes", ...STATS] as const;
+export const TRIS = ["score", "valeur_asc", "valeur_desc", "age", "minutes", "forme", ...STATS] as const;
 export type Tri = (typeof TRIS)[number];
 
 // Sous ce temps de jeu, un chiffre par 90 minutes ne veut rien dire (1 but en
@@ -44,6 +44,7 @@ export type Recherche = {
   tailleMin: number | null;
   minutesMin: number | null;
   scoreMin: number | null;
+  formeMin: number | null; // note moyenne des 5 derniers matchs
   valeurMin: number | null; // euros
   valeurMax: number | null; // euros ; exclut les joueurs sans valeur connue
   contrat: number | null; // fin de contrat dans les N mois
@@ -89,6 +90,7 @@ export function lireRecherche(params: Params, ligueIds: string[], saisons: strin
     tailleMin: entier(params, "taille_min"),
     minutesMin: entier(params, "min_min"),
     scoreMin: nombre(params, "score_min"),
+    formeMin: nombre(params, "forme_min"),
     valeurMin: entier(params, "valeur_min"),
     valeurMax: entier(params, "valeur_max"),
     contrat: MOIS_CONTRAT.find((m) => m === entier(params, "contrat")) ?? null,

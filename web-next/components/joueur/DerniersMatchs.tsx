@@ -1,14 +1,19 @@
 import Link from "next/link";
+import { CourbeForme } from "@/components/charts/CourbeForme";
 import { Note } from "@/components/matchs/Note";
 import { SafeImg } from "@/components/ui/SafeImg";
 import { formatNumber } from "@/lib/format";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { teamLogoUrl } from "@/lib/media";
-import type { getDerniersMatchs } from "@/lib/queries/matchs";
+import type { getMatchsJoueur } from "@/lib/queries/matchs";
 
-/** Les 5 derniers matchs du joueur, un par ligne. Rien s'il n'y en a pas. */
+const AFFICHES = 5;
+const POINTS_MINIMUM = 3; // en dessous, ce n'est pas une courbe
+
+/** La note match par match, puis les 5 derniers matchs en détail. `matchs` :
+ *  toute la saison, du plus récent au plus ancien. */
 export function DerniersMatchs({ matchs, gardien, locale, t }: {
-  matchs: Awaited<ReturnType<typeof getDerniersMatchs>>; gardien: boolean; locale: string; t: Dictionary;
+  matchs: Awaited<ReturnType<typeof getMatchsJoueur>>; gardien: boolean; locale: string; t: Dictionary;
 }) {
   if (matchs.length === 0) return null;
   const tm = t.matchs;
@@ -30,8 +35,23 @@ export function DerniersMatchs({ matchs, gardien, locale, t }: {
         ["Interceptions", (m) => m.interceptions],
       ];
 
+  const points = matchs.flatMap((m) =>
+    m.note === null ? [] : [{
+      jour: jour.format(m.debut),
+      match: `${m.domicile} ${m.buts_domicile}-${m.buts_exterieur} ${m.exterieur}`,
+      note: m.note,
+      detail: [`${m.minutes} min`, ...colonnes.slice(0, gardien ? 1 : 2).map(([nom, lire]) => `${nom} ${lire(m)}`)].join(", "),
+    }]
+  ).reverse();
+
   return (
     <section className="border-t border-border mt-8 pt-7">
+      {points.length >= POINTS_MINIMUM && (
+        <div className="mb-8">
+          <h2 className="titre">{tm.curve}</h2>
+          <CourbeForme points={points} />
+        </div>
+      )}
       <h2 className="titre mb-3">{tm.last5}</h2>
       <div className="relative overflow-x-auto">
         <table className="tableau tabular-nums">
@@ -44,7 +64,7 @@ export function DerniersMatchs({ matchs, gardien, locale, t }: {
             </tr>
           </thead>
           <tbody>
-            {matchs.map((m) => {
+            {matchs.slice(0, AFFICHES).map((m) => {
               const ecart = (m.buts_domicile - m.buts_exterieur) * (m.a_domicile ? 1 : -1);
               return (
                 <tr key={m.match_id}>
