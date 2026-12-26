@@ -226,8 +226,14 @@ session est ouverte (`-Supprimer` pour l'arrêter). Il crée la table
 attend, 24 heures au plus. Une seule demande à la fois, et seulement parmi les
 étapes connues. Journaux : `logs/ecouter_site.log` et `logs/depuis_site_*.log`.
 
-Si le site passe un jour en lecture seule sur la base, laisser à son rôle
-`INSERT` et `UPDATE` sur cette table, et `USAGE` sur sa séquence.
+### Limiter les droits du site sur la base
+
+`python tools/role_site.py` crée le compte `site_radarpepites`, qui lit les
+données et n'écrit que dans `public.demandes_alimentation`. Il met son adresse
+dans le presse-papiers, à coller dans `DATABASE_URL` sur Vercel, puis à
+redéployer. Le PC garde le compte propriétaire dans `config/.env`. En cas de
+problème, remettre l'ancienne adresse dans Vercel. Relancer le script change le
+mot de passe.
 
 ---
 
