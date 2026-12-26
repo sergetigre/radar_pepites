@@ -386,6 +386,32 @@ const es = {
     youngHint: "Un jugador traspasado a mitad de temporada cuenta para el club donde más jugó.",
     minutes: "{n} minutos",
   },
+  equipe: {
+    link: "Equipo con presupuesto",
+    title: "El mejor equipo por {value}",
+    subtitle: "El once de jóvenes con mayor Score Pépite total, sin superar el presupuesto.",
+    budget: "Presupuesto total (M€)",
+    submit: "Formar el equipo",
+    spent: "Valor del equipo",
+    left: "Presupuesto restante",
+    average: "Score Pépite medio",
+    averageAge: "Edad media",
+    players: "Los once jugadores",
+    exclude: "Descartar",
+    excludeName: "Descartar a {name} y volver a formar el equipo",
+    reset: "Recuperar a los descartados ({n})",
+    none: "Ningún equipo completo con estos criterios. Aumenta el presupuesto o amplía la selección.",
+    hint: "Al menos {n} minutos jugados, {gk} para un portero. Se excluyen los jugadores sin valor de mercado conocido. El valor de mercado es una estimación, no un precio de venta.",
+  },
+  clubs: {
+    link: "Clubes que dan paso a jóvenes",
+    title: "Los clubes que dan paso a los jóvenes",
+    subtitle: "Parte del tiempo de juego dada a jugadores de 23 años o menos.",
+    share: "Tiempo de los jóvenes",
+    value: "Valor de los jóvenes",
+    best: "Mejor joven",
+    submit: "Mostrar",
+  },
 } satisfies Dictionary;
 
 export default es;

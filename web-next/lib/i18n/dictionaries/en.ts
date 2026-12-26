@@ -386,6 +386,32 @@ const en = {
     youngHint: "A player transferred mid-season counts for the club where they played most.",
     minutes: "{n} minutes",
   },
+  equipe: {
+    link: "Team on a budget",
+    title: "The best team for {value}",
+    subtitle: "The young eleven with the highest total Score Pépite, within the budget.",
+    budget: "Total budget (€M)",
+    submit: "Build the team",
+    spent: "Team value",
+    left: "Budget left",
+    average: "Average Score Pépite",
+    averageAge: "Average age",
+    players: "The eleven players",
+    exclude: "Leave out",
+    excludeName: "Leave out {name} and rebuild the team",
+    reset: "Bring back the players left out ({n})",
+    none: "No full team with these criteria. Raise the budget or widen the selection.",
+    hint: "At least {n} minutes played, {gk} for a goalkeeper. Players with no known market value are excluded. A market value is an estimate, not a selling price.",
+  },
+  clubs: {
+    link: "Clubs that play youngsters",
+    title: "The clubs that play youngsters",
+    subtitle: "Share of playing time given to players aged 23 and under.",
+    share: "Young players' time",
+    value: "Value of youngsters",
+    best: "Best youngster",
+    submit: "Show",
+  },
 } satisfies Dictionary;
 
 export default en;

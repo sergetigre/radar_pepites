@@ -12,7 +12,7 @@ import { Onglets } from "@/components/ui/Onglets";
 // Quatre entrées seulement : joueurs de champ et gardiens partagent les mêmes
 // pages, et une fiche joueur s'ouvre depuis une liste ou la recherche.
 const LIENS = [
-  { href: "/", cle: "discover", icone: "home", actif: ["/"] },
+  { href: "/", cle: "discover", icone: "home", actif: ["/", "/equipe", "/clubs", "/club"] },
   { href: "/recherche", cle: "scout", icone: "search", actif: ["/recherche"] },
   { href: "/comparaison", cle: "compare", icone: "compare_arrows", actif: ["/comparaison", "/comparaison-gk"] },
   { href: "/ma-liste", cle: "list", icone: "star", actif: ["/ma-liste"] },

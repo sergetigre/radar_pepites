@@ -21,7 +21,7 @@ export type PlaceOnze = {
 // CM. `rang` départage les deux joueurs d'un même poste (CB, CM) : le premier
 // prend les rangs 1 et 3, le second les rangs 2 et 4, donc jamais le même
 // remplaçant.
-const PLACES = [
+export const PLACES = [
   { cle: "GK", poste: "GK", x: 6, y: 50, rang: 0, pas: 1 },
   { cle: "LB", poste: "LB", x: 27, y: 12, rang: 0, pas: 1 },
   { cle: "CB1", poste: "CB", x: 23, y: 37, rang: 0, pas: 2 },

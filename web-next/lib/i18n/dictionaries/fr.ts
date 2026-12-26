@@ -397,6 +397,32 @@ const fr = {
     youngHint: "Un joueur transféré en cours de saison compte pour le club où il a le plus joué.",
     minutes: "{n} minutes",
   },
+  equipe: {
+    link: "Équipe à petit prix",
+    title: "La meilleure équipe pour {value}",
+    subtitle: "Le onze de jeunes au plus haut Score Pépite total, sans dépasser le budget.",
+    budget: "Budget total (M€)",
+    submit: "Composer l'équipe",
+    spent: "Valeur de l'équipe",
+    left: "Reste du budget",
+    average: "Score Pépite moyen",
+    averageAge: "Âge moyen",
+    players: "Les onze joueurs",
+    exclude: "Écarter",
+    excludeName: "Écarter {name} et recomposer l'équipe",
+    reset: "Reprendre les joueurs écartés ({n})",
+    none: "Aucune équipe complète avec ces critères. Augmentez le budget ou élargissez la sélection.",
+    hint: "Au moins {n} minutes jouées, {gk} pour un gardien. Les joueurs sans valeur marchande connue sont exclus. Une valeur marchande est une estimation, pas un prix de vente.",
+  },
+  clubs: {
+    link: "Clubs qui lancent les jeunes",
+    title: "Les clubs qui lancent les jeunes",
+    subtitle: "Part du temps de jeu donnée aux joueurs de 23 ans et moins.",
+    share: "Temps de jeu des jeunes",
+    value: "Valeur des jeunes",
+    best: "Meilleur jeune",
+    submit: "Afficher",
+  },
 };
 
 export default fr;
