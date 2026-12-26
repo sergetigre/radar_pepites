@@ -12,6 +12,7 @@ Usage :
 import argparse
 import subprocess
 import sys
+import threading
 
 # Sans ça, sur Windows, un print() avec un caractère non-ASCII (ex: "→")
 # plante avec UnicodeEncodeError dès que stdout n'est pas un vrai terminal
@@ -38,10 +39,18 @@ def run_one(step_conf: dict) -> bool:
         errors="replace",
         bufsize=1,
     )
-    for raw_line in proc.stdout:  # type: ignore[union-attr]
-        print(raw_line, end="", flush=True)
-        lines.append(raw_line.rstrip())
+
+    def lire_sortie() -> None:
+        for raw_line in proc.stdout:  # type: ignore[union-attr]
+            print(raw_line, end="", flush=True)
+            lines.append(raw_line.rstrip())
+
+    # Lecture à part : un navigateur laissé ouvert par une collecte garde la
+    # sortie ouverte, et on attendrait sans fin alors que l'étape est finie.
+    lecture = threading.Thread(target=lire_sortie, daemon=True)
+    lecture.start()
     proc.wait()
+    lecture.join(timeout=10)
 
     full_log = "\n".join(lines)
     if proc.returncode == 0:

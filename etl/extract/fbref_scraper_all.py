@@ -12,6 +12,7 @@ Logs    : logs/fbref_all_YYYYMMDD_HHMMSS.log
 
 import json
 import logging
+import os
 import sys
 import time
 from datetime import datetime, timezone
@@ -148,6 +149,7 @@ def scrape_one(league_id: str, saison: str, stat_type: str,
                logger: logging.Logger, en_cours: bool = False) -> bool:
     league_code = FBREF_LEAGUE_CODES[league_id]
     year        = saison_to_fbref(saison)
+    fbref       = None
 
     try:
         fbref = sd.FBref(leagues=league_code, seasons=year)
@@ -175,6 +177,13 @@ def scrape_one(league_id: str, saison: str, stat_type: str,
     except Exception as e:
         logger.error(f"  [FAIL] {league_id} | {saison} | {stat_type} -> {type(e).__name__}: {e}")
         return False
+
+    finally:
+        # soccerdata ouvre un navigateur par bloc et ne le ferme jamais.
+        try:
+            fbref._driver.quit()
+        except Exception:
+            pass  # navigateur jamais ouvert ou déjà fermé
 
 
 # ── Point d'entrée ─────────────────────────────────────────────────────────────
@@ -236,3 +245,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+    # Sortie immédiate : le pilote du navigateur peut sinon garder le programme
+    # ouvert sans fin, et la mise à jour quotidienne attendrait la suite.
+    logging.shutdown()
+    sys.stdout.flush()
+    os._exit(0)
