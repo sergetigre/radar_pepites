@@ -546,6 +546,11 @@ const en = {
     noHistory: "No update in the last 30 days.",
     look: "To look at: {steps}",
     timezone: "Paris time.",
+    private: "Private page",
+    password: "Password",
+    enter: "Enter",
+    leave: "Lock on this device",
+    wrong: "Wrong password.",
   },
 } satisfies Dictionary;
 

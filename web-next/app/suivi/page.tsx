@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { sortir } from "@/app/suivi/actions";
+import { MotDePasse } from "@/components/suivi/MotDePasse";
 import { Rafraichir } from "@/components/suivi/Rafraichir";
+import { peutVoirSuivi, suiviActive } from "@/lib/acces-suivi";
 import { titrePage } from "@/lib/fiche-meta";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/getLocale";
@@ -8,7 +12,7 @@ import { corrigerCoupures, passages, verdict, type Bilan, type Run } from "@/lib
 
 // Page sans intérêt pour un moteur de recherche, et liée depuis nulle part.
 export async function generateMetadata(): Promise<Metadata> {
-  return { ...(await titrePage((t) => t.suivi.title, "/suivi")), robots: { index: false, follow: false } };
+  return { ...(await titrePage((t) => t.suivi.private, "/suivi")), robots: { index: false, follow: false } };
 }
 
 const COULEURS: Record<Bilan, string> = {
@@ -33,6 +37,10 @@ function Etat({ bilan, texte }: { bilan: Bilan; texte: string }) {
 
 // L'état des mises à jour, sans bouton ni détail technique.
 export default async function SuiviPage() {
+  // Avant toute lecture de la base : rien ne sort sans le mot de passe.
+  if (!suiviActive()) notFound();
+  if (!(await peutVoirSuivi())) return <MotDePasse />;
+
   const [locale, { runs: bruts, succes, maintenant }] = await Promise.all([getLocale(), getSuivi()]);
   const t = getDictionary(locale);
   const ts = t.suivi;
@@ -114,6 +122,9 @@ export default async function SuiviPage() {
           })}
         </ol>
         <p className="text-text-muted mt-4">{ts.timezone}</p>
+        <form action={sortir} className="mt-4">
+          <button type="submit" className="font-bold text-primary underline min-h-[32px]">{ts.leave}</button>
+        </form>
       </div>
     </>
   );

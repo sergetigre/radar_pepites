@@ -546,6 +546,11 @@ const es = {
     noHistory: "Ninguna actualización en los últimos 30 días.",
     look: "Por revisar: {steps}",
     timezone: "Hora de París.",
+    private: "Página privada",
+    password: "Contraseña",
+    enter: "Entrar",
+    leave: "Bloquear en este dispositivo",
+    wrong: "Contraseña incorrecta.",
   },
 } satisfies Dictionary;
 

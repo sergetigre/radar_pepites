@@ -557,6 +557,11 @@ const fr = {
     noHistory: "Aucune mise à jour ces 30 derniers jours.",
     look: "À voir : {steps}",
     timezone: "Heures de Paris.",
+    private: "Page privée",
+    password: "Mot de passe",
+    enter: "Entrer",
+    leave: "Verrouiller sur cet appareil",
+    wrong: "Mot de passe incorrect.",
   },
 };
 
