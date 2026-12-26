@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { dateMatch } from "@/components/matchs/ProchainsMatchs";
 import { SafeImg } from "@/components/ui/SafeImg";
 import { Score } from "@/components/ui/Score";
 import { lienFiche } from "@/lib/fiche";
 import { formatValeur } from "@/lib/format";
-import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
 import { ligueLogoInvert, ligueLogoUrl, teamLogoUrl } from "@/lib/media";
 import type { JoueurListe } from "@/lib/queries/liste";
 
@@ -34,6 +35,15 @@ export function LigneListe({
           <SafeImg src={ligueLogoUrl(j.ligue_id)} className={`ligue-logo${ligueLogoInvert(j.ligue_id) ? " ligue-logo-invert" : ""}`} />
           <span>{j.ligue}</span>
         </p>
+        {j.prochain && (
+          <p>
+            {interpolate(t.calendrier.next, {
+              date: dateMatch(j.prochain.debut, locale),
+              team: j.prochain.adversaire,
+              place: j.prochain.a_domicile ? t.matchs.home : t.matchs.away,
+            })}
+          </p>
+        )}
       </div>
       <div className="flex items-start gap-5 text-right">
         <span className="whitespace-nowrap">

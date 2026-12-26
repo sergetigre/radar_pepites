@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { RadarJoueurs } from "@/components/charts/RadarJoueurs";
+import { ProchainsMatchs } from "@/components/matchs/ProchainsMatchs";
 import { DerniersMatchs } from "@/components/joueur/DerniersMatchs";
 import { EnteteFiche, lireVue, VUES } from "@/components/joueur/EnteteFiche";
 import { PctBars } from "@/components/joueur/PctBars";
@@ -20,6 +21,7 @@ import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { getJoueurFiche, getProgressionJoueur, getRangPoste } from "@/lib/queries/joueurs";
 import { getLigues, getNationalites } from "@/lib/queries/referentiels";
+import { getProchainsMatchs } from "@/lib/queries/calendrier";
 import { getMatchsJoueur } from "@/lib/queries/matchs";
 import { getReleves, getValeurs } from "@/lib/queries/historique";
 import { trouverConfirmes, trouverRemplacants } from "@/lib/queries/remplacants";
@@ -52,11 +54,12 @@ export default async function FicheJoueurPage({
   const criteres = lireCriteres(sp, ligues.map((l) => l.ligue_id), DEFAULT_AGE_MAX);
   const remplacants = vue === "similaires" ? await trouverRemplacants(id, saison, poste, criteres) : AUCUN;
   const jeune = row.est_u23 && vue === "profil";
-  const [modeles, releves, valeurs, derniers] = await Promise.all([
+  const [modeles, releves, valeurs, derniers, prochains] = await Promise.all([
     jeune ? trouverConfirmes(id, saison, poste) : [],
     vue === "progression" ? getReleves(id, saison) : [],
     vue === "progression" ? getValeurs(id) : [],
     vue === "profil" ? getMatchsJoueur(id, saison) : [],
+    vue === "profil" && saison === progression.at(-1)?.saison_id ? getProchainsMatchs([id], 3) : [],
   ]);
   const M = t.metrics;
   const S = t.metricsShort;
@@ -110,6 +113,7 @@ export default async function FicheJoueurPage({
               </div>
             )}
             <DerniersMatchs matchs={derniers} gardien={false} locale={locale} t={t} />
+            <ProchainsMatchs matchs={prochains} locale={locale} t={t} />
             <ScoreExplique row={row} poste={poste} locale={locale} t={t} />
             <Modeles joueurs={modeles} nom={row.nom_complet} poste={poste} saison={saison} locale={locale} t={t} />
           </>

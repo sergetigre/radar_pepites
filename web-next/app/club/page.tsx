@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ListeMatchs } from "@/components/matchs/ListeMatchs";
+import { ProchainsMatchs } from "@/components/matchs/ProchainsMatchs";
 import { BoutonSuivre } from "@/components/liste/BoutonSuivre";
 import { BoutonPartager } from "@/components/partage/BoutonPartager";
 import { ChoixSaison } from "@/components/ui/ChoixSaison";
@@ -15,6 +16,7 @@ import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { ligueLogoInvert, ligueLogoUrl, teamLogoUrl } from "@/lib/media";
 import { getClub, getEffectifs } from "@/lib/queries/clubs";
+import { getProchainsMatchsClub } from "@/lib/queries/calendrier";
 import { getMatchs } from "@/lib/queries/matchs";
 
 export async function generateMetadata({ searchParams }: PageProps<"/club">): Promise<Metadata> {
@@ -39,9 +41,10 @@ export default async function ClubPage({
 
   const { club, saisons } = trouve;
   const saison = saisons.find((s) => s === getParam(sp, "saison")) ?? saisons[0];
-  const [effectifs, matchs] = await Promise.all([
+  const [effectifs, matchs, prochains] = await Promise.all([
     getEffectifs(id, saison),
     saison === saisons[0] ? getMatchs({ equipe: id, limite: 5 }) : [],
+    saison === saisons[0] ? getProchainsMatchsClub(id, 3) : [],
   ]);
   const championnat = clubsComplets(id, effectifs);
   const secteurs = bilanSecteurs(id, championnat);
@@ -167,6 +170,7 @@ export default async function ClubPage({
             <ListeMatchs matchs={matchs} locale={locale} t={t} />
           </>
         )}
+        <ProchainsMatchs matchs={prochains} locale={locale} t={t} />
       </div>
     </>
   );

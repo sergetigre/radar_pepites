@@ -20,13 +20,25 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "etl" / "transform"))
 from silver_transformer import get_engine, to_records  # noqa: E402
 
-SCHEMA = ROOT / "db" / "schema" / "17_create_matchs.sql"
+SCHEMAS = [ROOT / "db" / "schema" / f for f in ("17_create_matchs.sql", "18_create_prochains_matchs.sql")]
 MATCH = ["match_id", "ligue_id", "saison_id", "journee", "debut", "domicile_id", "domicile",
          "exterieur_id", "exterieur", "buts_domicile", "buts_exterieur"]
 JOUEUR = ["match_id", "joueur_id", "nom", "a_domicile", "titulaire", "minutes", "note", "buts",
           "passes_dec", "tirs", "tirs_cadres", "xg", "xa", "passes_cles", "dribbles", "tacles",
           "interceptions", "arrets", "buts_evites"]
+CALENDRIER = ["match_id", "ligue_id", "journee", "debut", "domicile_id", "domicile", "exterieur_id", "exterieur"]
 _engine = None
+
+
+def engine():
+    """Connexion partagée ; les tables sont créées au premier appel."""
+    global _engine
+    if _engine is None:
+        _engine = get_engine()
+        with _engine.begin() as conn:
+            for schema in SCHEMAS:
+                conn.exec_driver_sql(schema.read_text(encoding="utf-8"))
+    return _engine
 
 
 def dernier_fichier(bronze: Path, league_id: str, saison: str) -> Path | None:
@@ -41,15 +53,10 @@ def insertion(table: str, colonnes: list[str]) -> str:
 
 def charger(bronze: Path, league_id: str, saison: str, logger: logging.Logger) -> None:
     """Ajoute les matchs que la base n'a pas encore."""
-    global _engine
     fichier = dernier_fichier(bronze, league_id, saison)
     if fichier is None:
         return
-    if _engine is None:
-        _engine = get_engine()
-        with _engine.begin() as conn:
-            conn.exec_driver_sql(SCHEMA.read_text(encoding="utf-8"))
-    with _engine.connect() as conn:
+    with engine().connect() as conn:
         en_base = {r[0] for r in conn.execute(
             text("SELECT match_id FROM public.matchs WHERE ligue_id = :l AND saison_id = :s"),
             {"l": league_id, "s": saison})}
@@ -58,10 +65,19 @@ def charger(bronze: Path, league_id: str, saison: str, logger: logging.Logger) -
     df = df[~df["match_id"].isin(en_base)].drop_duplicates(["match_id", "joueur_id"])
     # Un match par transaction : jamais de match sans ses joueurs.
     for _, lignes in df.groupby("match_id", sort=False):
-        with _engine.begin() as conn:
+        with engine().begin() as conn:
             conn.execute(text(insertion("matchs", MATCH)), to_records(lignes[MATCH].head(1)))
             conn.execute(text(insertion("matchs_joueurs", JOUEUR)), to_records(lignes[JOUEUR]))
     logger.info(f"  {df['match_id'].nunique()} matchs ajoutés à la base")
+
+
+def remplacer_calendrier(league_id: str, prochains: list[dict]) -> None:
+    lignes = [{"ligue_id": league_id, **m, "domicile_id": str(m["domicile_id"]), "exterieur_id": str(m["exterieur_id"])}
+              for m in prochains]
+    with engine().begin() as conn:
+        conn.execute(text("DELETE FROM public.prochains_matchs WHERE ligue_id = :l"), {"l": league_id})
+        if lignes:
+            conn.execute(text(insertion("prochains_matchs", CALENDRIER)), lignes)
 
 
 def main() -> int:

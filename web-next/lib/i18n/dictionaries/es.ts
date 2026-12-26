@@ -637,6 +637,10 @@ const es = {
     chooseOne: "Da importancia al menos a una estadística.",
     hint: "Junto a cada estadística, el rango del jugador sobre 100 en su puesto. Al menos {n} minutos jugados, se muestran los 50 primeros.",
   },
+  calendrier: {
+    title: "Próximos partidos",
+    next: "Próximo partido: {date}, contra {team} ({place})",
+  },
 } satisfies Dictionary;
 
 export default es;

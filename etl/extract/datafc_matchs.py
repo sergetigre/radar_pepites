@@ -4,7 +4,8 @@ RadarPépites — Matchs récents et performances de chaque joueur
 
 Une requête par match donne les statistiques des deux équipes. Premier passage :
 les 5 dernières journées de chaque championnat (environ 450 requêtes). Ensuite,
-seulement les matchs terminés depuis.
+seulement les matchs terminés depuis. Une requête de plus par championnat donne
+les prochains matchs, remplacés à chaque passage dans public.prochains_matchs.
 
 Sortie : data/bronze/YYYYMMDD_HHMMSS_{league_id}_{saison}_matchs.csv, une ligne
 par joueur et par match. Chaque fichier reprend le précédent et le complète : le
@@ -37,7 +38,7 @@ from datafc_scraper_all import (
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "load"))
-from load_matchs import charger, dernier_fichier  # noqa: E402
+from load_matchs import charger, dernier_fichier, remplacer_calendrier  # noqa: E402
 
 BASE = API_URLS["sofascore"]
 JOURNEES = 5
@@ -55,18 +56,25 @@ MESURES = {"rating": "note", "expectedGoals": "xg", "expectedAssists": "xa", "go
 TIRS = ("onTargetScoringAttempt", "shotOffTarget", "blockedScoringAttempt")
 
 
-def lire_match(event: dict) -> dict | None:
-    """Un match terminé, ou None (reporté, en cours, score absent)."""
-    buts = [(event.get(cote) or {}).get("current") for cote in ("homeScore", "awayScore")]
-    if (event.get("status") or {}).get("type") != "finished" or None in buts:
-        return None
+def statut(event: dict) -> str | None:
+    return (event.get("status") or {}).get("type")
+
+
+def lire_affiche(event: dict) -> dict:
     return {
         "match_id": event["id"], "journee": (event.get("roundInfo") or {}).get("round"),
         "debut": event["startTimestamp"],
         "domicile_id": event["homeTeam"]["id"], "domicile": event["homeTeam"]["name"],
         "exterieur_id": event["awayTeam"]["id"], "exterieur": event["awayTeam"]["name"],
-        "buts_domicile": buts[0], "buts_exterieur": buts[1],
     }
+
+
+def lire_match(event: dict) -> dict | None:
+    """Un match terminé, ou None (reporté, en cours, score absent)."""
+    buts = [(event.get(cote) or {}).get("current") for cote in ("homeScore", "awayScore")]
+    if statut(event) != "finished" or None in buts:
+        return None
+    return {**lire_affiche(event), "buts_domicile": buts[0], "buts_exterieur": buts[1]}
 
 
 def lire_joueurs(feuille: dict) -> list[dict]:
@@ -112,6 +120,12 @@ def matchs_a_collecter(client, tid: int, season_id: int, connus: set[int]) -> li
     return [m for m in recents[:JOURNEES * len(clubs) // 2] if m["match_id"] not in connus]
 
 
+def prochains_matchs(client, tid: int, season_id: int) -> list[dict]:
+    """La première page : une trentaine de matchs, soit environ trois journées."""
+    data = client.get(f"{BASE}/api/v1/unique-tournament/{tid}/season/{season_id}/events/next/0")
+    return [lire_affiche(e) for e in data.get("events") or [] if statut(e) == "notstarted"]
+
+
 def collecter(league_id: str, saison: str, logger: logging.Logger) -> bool:
     tid = LEAGUES[league_id]["tournament_id"]
     season_id = SEASON_IDS.get(tid, {}).get(saison_to_sofascore_key(saison))
@@ -128,6 +142,13 @@ def collecter(league_id: str, saison: str, logger: logging.Logger) -> bool:
                                    logger, f"{league_id}|{saison}|matchs")
         if nouveaux is None:
             return False
+        try:
+            time.sleep(REQUEST_DELAY_SEC)
+            calendrier = prochains_matchs(client, tid, season_id)
+            remplacer_calendrier(league_id, calendrier)
+            logger.info(f"  {len(calendrier)} prochains matchs")
+        except APIError as e:  # l'ancien calendrier reste, les résultats comptent davantage
+            logger.warning(f"  Prochains matchs : {e}")
         pannes = 0
         for m in nouveaux:
             try:

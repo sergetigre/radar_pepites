@@ -648,6 +648,10 @@ const fr = {
     chooseOne: "Donnez de l'importance à au moins une statistique.",
     hint: "À côté de chaque statistique, le rang du joueur sur 100 à son poste. Au moins {n} minutes jouées, 50 premiers affichés.",
   },
+  calendrier: {
+    title: "Prochains matchs",
+    next: "Prochain match : {date}, contre {team} ({place})",
+  },
 };
 
 export default fr;

@@ -177,6 +177,8 @@ Contenu d'un passage, dans l'ordre (`CHAINE` dans `tools/pipeline_shared.py`) :
    (`etl/extract/datafc_matchs.py`), une requête par match. Le premier passage
    reprend les 5 dernières journées, soit environ 450 matchs (52 min). Ils vont
    dans `public.matchs` et `public.matchs_joueurs`, sans passer par silver.
+   Les prochains matchs de chaque championnat remplacent les précédents dans
+   `public.prochains_matchs`.
    `python etl/load/load_matchs.py` les recharge depuis les fichiers bronze.
 4. Archivage des anciens fichiers bronze dans `_ARCHIVES_DOUBLONS/`, puis Silver,
    Public et Score Pépite.

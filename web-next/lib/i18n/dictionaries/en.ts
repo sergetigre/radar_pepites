@@ -637,6 +637,10 @@ const en = {
     chooseOne: "Give at least one stat some importance.",
     hint: "Next to each stat, the player's rank out of 100 at their position. At least {n} minutes played, top 50 shown.",
   },
+  calendrier: {
+    title: "Upcoming matches",
+    next: "Next match: {date}, v {team} ({place})",
+  },
 } satisfies Dictionary;
 
 export default en;

@@ -57,6 +57,8 @@ class Client(MagicMock):
     def get(self, url):
         if "lineups" in url:
             return FEUILLE
+        if "events/next" in url:
+            return {"events": [event(20, "notstarted", None), event(21, "postponed", None)]}
         return self.pages[int(url.rsplit("/", 1)[1])]
 
 
@@ -92,12 +94,15 @@ class Choix(unittest.TestCase):
 class Fichier(unittest.TestCase):
     def test_chaque_fichier_reprend_le_precedent(self):
         with tempfile.TemporaryDirectory() as d, patch.object(matchs, "BRONZE_DIR", Path(d)), \
-             patch.object(matchs, "SofascoreClient") as c:
+             patch.object(matchs, "remplacer_calendrier") as calendrier, \
+             patch.object(matchs, "REQUEST_DELAY_SEC", 0), patch.object(matchs, "SofascoreClient") as c:
             pd.DataFrame([{"match_id": 6, "joueur_id": 7}]).to_csv(Path(d) / "20260101_000000_ENG_20262027_matchs.csv", index=False)
             client = Client()
             client.pages = {0: {"events": [event(6), event(7)]}}
             c.return_value.__enter__.return_value = client
             self.assertTrue(matchs.collecter("ENG", "2026-2027", MagicMock()))
+            ligue, prochains = calendrier.call_args.args
+            self.assertEqual((ligue, [m["match_id"] for m in prochains]), ("ENG", [20]))
             lu = pd.read_csv(matchs.dernier_fichier(Path(d), "ENG", "2026-2027"))
             self.assertEqual(lu["match_id"].tolist(), [6, 7, 7])
 
