@@ -113,7 +113,7 @@ export async function Comparateur({ sp, gk }: { sp: Params; gk: boolean }) {
                   href={l.href}
                   aria-current={l.actif ? "page" : undefined}
                   className={`min-h-[44px] px-4 flex items-center rounded-md font-semibold border ${
-                    l.actif ? "bg-white text-[#0e4a33] border-white" : "border-hero-line hover:bg-header"
+                    l.actif ? "bg-white text-hero border-white" : "border-hero-line hover:bg-header"
                   }`}
                 >
                   {l.nom}

@@ -11,13 +11,13 @@ export function TerrainSvg({ poste, label }: { poste: string; label: string }) {
   const [x, y] = POSITIONS[poste] ?? [50, 70];
   return (
     <svg role="img" aria-label={label} viewBox="0 0 100 140" className="w-[150px] h-auto rounded-md">
-      <rect width="100" height="140" fill="#0e4a33" />
-      <g fill="none" stroke="#7fae97">
+      <rect width="100" height="140" fill="var(--color-pitch)" />
+      <g fill="none" stroke="var(--color-pitch-line)">
         <rect x="4" y="4" width="92" height="132" />
         <path d="M4 70 H96 M28 4 V24 H72 V4 M28 136 V116 H72 V136" />
         <circle cx="50" cy="70" r="13" />
       </g>
-      <circle cx={x} cy={y} r="7" fill="#ffd23f" />
+      <circle cx={x} cy={y} r="7" fill="var(--color-accent)" />
     </svg>
   );
 }

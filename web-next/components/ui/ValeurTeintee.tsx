@@ -1,7 +1,7 @@
 import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
 
 const teinte = (rang: number) => ({
-  background: `color-mix(in srgb, var(--color-primary) ${Math.round(Math.min(rang, 100) - 50)}%, transparent)`,
+  background: `color-mix(in srgb, var(--color-good) ${Math.round(Math.min(rang, 100) - 50)}%, transparent)`,
 });
 
 // Plus le joueur est proche du sommet à son poste, plus le vert est soutenu.
@@ -25,7 +25,7 @@ export function LegendeTeinte({ t }: { t: Dictionary }) {
       <span
         aria-hidden
         className="shrink-0 w-14 h-3 rounded-[3px]"
-        style={{ background: "linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-primary) 50%, transparent))" }}
+        style={{ background: "linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-good) 50%, transparent))" }}
       />
       {t.common.rankLegend}
     </p>

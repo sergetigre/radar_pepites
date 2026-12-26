@@ -40,7 +40,7 @@ export async function StrengthsWeaknesses({ row, poste }: { row: object; poste: 
     <div className="flex flex-col gap-6">
       <Liste
         titre={t.radar.strengths}
-        classe="text-primary"
+        classe="text-good"
         lignes={forces.map(([c, v]) => ({
           stat: t.metrics[c],
           rang: interpolate(t.radar.topAtPosition, { pct: Math.max(1, 100 - Math.trunc(v)) }),

@@ -75,7 +75,7 @@ export function EnProgression({ joueurs, saison, t }: { joueurs: ProgresRow[]; s
               <span>
                 <b className="block text-[1.05rem]">{j.joueur}</b>
                 <span className="block text-[0.95rem] text-text-muted">{j.equipe}, {j.age} {t.common.years}</span>
-                <span className="block font-bold text-primary">{interpolate(t.decouvrir.gain, { n: gain })}</span>
+                <span className="block font-bold text-good">{interpolate(t.decouvrir.gain, { n: gain })}</span>
               </span>
               <Courbe saisons={j.saisons} scores={j.scores} />
             </Link>

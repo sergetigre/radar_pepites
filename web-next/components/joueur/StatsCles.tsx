@@ -18,7 +18,7 @@ export function StatsCles({ row, stats, locale, t }: { row: object; stats: strin
       <h2 className="titre mb-4">{t.fiche.keyStats}</h2>
       <dl className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(135px,1fr))] gap-3">
         {presentes.map(({ pct, rang, valeur }) => {
-          const couleur = estFort(rang) ? "var(--color-primary)" : estFaible(rang) ? "var(--color-versus)" : null;
+          const couleur = estFort(rang) ? "var(--color-good)" : estFaible(rang) ? "var(--color-versus)" : null;
           return (
             <div
               key={pct}

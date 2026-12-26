@@ -71,7 +71,7 @@ export function EnteteFiche({
       <div className="wrap pt-7 flex flex-col gap-7">
         <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
           <div className="relative w-[96px] h-[96px] md:w-[124px] md:h-[124px] rounded-[10px] bg-header overflow-hidden shrink-0">
-            <svg aria-hidden viewBox="0 0 104 104" className="absolute inset-0 w-full h-full" fill="#5f8573">
+            <svg aria-hidden viewBox="0 0 104 104" className="absolute inset-0 w-full h-full" fill="var(--color-silhouette)">
               <circle cx="52" cy="40" r="22" />
               <path d="M10 104 C10 78 30 68 52 68 C74 68 94 78 94 104 Z" />
             </svg>
@@ -108,7 +108,7 @@ export function EnteteFiche({
           <div className="flex flex-wrap lg:flex-col gap-2.5">
             <Link
               href={`/comparaison${gk ? "-gk" : ""}?joueur_a=${row.joueur_id}&saison_a=${row.saison_id}`}
-              className="btn bg-white text-[#0e4a33]"
+              className="btn bg-white text-hero"
             >
               {gk ? tf.compareKeeper : tf.compare}
             </Link>
