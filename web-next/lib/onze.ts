@@ -74,3 +74,12 @@ export function pepitesSousCotees(classement: ClassementRow[], n = 5): Classemen
     .filter((r) => (r.score_corrige as number) >= seuil && r.minutes < mediane)
     .slice(0, n);
 }
+
+// Dernier mot du nom : "Lamine Yamal" -> "Yamal", mais "van Oevelen" reste
+// entier (particule en minuscules).
+export function nomMaillot(nom: string): string {
+  const mots = nom.split(" ");
+  let i = mots.length - 1;
+  while (i > 1 && mots[i - 1] === mots[i - 1].toLowerCase()) i--;
+  return mots.slice(i).join(" ");
+}

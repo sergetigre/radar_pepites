@@ -363,6 +363,8 @@ const es = {
     sharedTitle: "Lista compartida",
     sharedHint: "Jugadores en esta lista: {n}.",
     keep: "Añadir a mi lista",
+    club: "Club",
+    noteColumn: "Nota",
   },
   club: {
     label: "Club",

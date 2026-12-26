@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { LigneListe } from "@/components/liste/LigneListe";
 import { Icon } from "@/components/ui/Icon";
+import { celluleCsv } from "@/lib/csv";
 import { formatNumber, formatValeur } from "@/lib/format";
 import {
   abonnerListe, annoter, lireListe, listeBrute, MAX_NOTE, modifierListe, remettre, retirer, type Suivi,
@@ -78,6 +79,19 @@ export function MaListe() {
     }
   }
 
+  function exporter() {
+    const entete = [t.recherche.player, t.recherche.position, t.recherche.age, tl.club, t.recherche.marketValue, "Score Pépite", t.common.season, tl.noteColumn];
+    const corps = liste.flatMap((s) => {
+      const j = joueurs?.get(s.id);
+      return j ? [[j.joueur, j.poste_id, j.age, j.equipe, j.valeur_marchande, j.score, j.saison_id, s.note]] : [];
+    });
+    // \uFEFF : sans cette marque, Excel affiche mal les accents.
+    const texte = "\uFEFF" + [entete, ...corps].map((l) => l.map(celluleCsv).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([texte], { type: "text/csv" }));
+    Object.assign(document.createElement("a"), { href: url, download: "radarpepites-ma-liste.csv" }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   const lignes: { suivi: Suivi; attente: boolean }[] = liste.map((suivi) => ({ suivi, attente: false }));
   if (retire && !liste.some((s) => s.id === retire.suivi.id)) {
     lignes.splice(retire.position, 0, { suivi: retire.suivi, attente: true });
@@ -91,7 +105,11 @@ export function MaListe() {
         ) : (
           <span className="text-text-muted">{melange ? tl.noMix : tl.compareHint}</span>
         )}
-        <button type="button" onClick={copier} className="btn btn-contour ml-auto">
+        <button type="button" onClick={exporter} disabled={!joueurs} className="btn btn-contour ml-auto">
+          <Icon name="download" size={20} />
+          {t.recherche.exportCsv}
+        </button>
+        <button type="button" onClick={copier} className="btn btn-contour">
           <Icon name="link" size={20} />
           {t.recherche.copyLink}
         </button>

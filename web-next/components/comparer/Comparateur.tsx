@@ -1,36 +1,24 @@
 import Link from "next/link";
 import { ChoixStats } from "@/components/comparer/ChoixStats";
 import { TableauValeurs, type LigneValeur } from "@/components/comparer/TableauValeurs";
+import { BoutonPartager } from "@/components/partage/BoutonPartager";
 import { ChoixSaison } from "@/components/ui/ChoixSaison";
+import { Icon } from "@/components/ui/Icon";
 import { SearchCombobox } from "@/components/ui/SearchCombobox";
 import { ALL_STATS_COMPARE, ALL_STATS_COMPARE_KEYS, statsDuPoste } from "@/lib/charts-config";
-import { choisirSaison, lienFiche } from "@/lib/fiche";
+import { lienFiche } from "@/lib/fiche";
 import { LegendeTeinte } from "@/components/ui/ValeurTeintee";
 import { formatNumber, formatValeur } from "@/lib/format";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
-import { getGkFiche, getProgressionGk, type GkFiche } from "@/lib/queries/gardiens";
-import { getJoueurFiche, getProgressionJoueur, type JoueurFiche } from "@/lib/queries/joueurs";
-
-type Params = Record<string, string | string[] | undefined>;
-type Fiche = JoueurFiche | GkFiche;
-const PLACES = ["a", "b", "c"] as const;
-
-async function charger(sp: Params, place: string, gk: boolean): Promise<{ row: Fiche; saisons: string[] } | null> {
-  const id = Number(sp[`joueur_${place}`]);
-  if (!Number.isSafeInteger(id) || id <= 0) return null;
-  const historique = await (gk ? getProgressionGk(id) : getProgressionJoueur(id));
-  const saison = choisirSaison(historique, sp[`saison_${place}`]);
-  const row = saison ? await (gk ? getGkFiche(id, saison) : getJoueurFiche(id, saison)) : null;
-  return row && { row, saisons: historique.map((h) => h.saison_id).reverse() };
-}
+import { chargerPlace, imageComparaison, PLACES, type Params } from "@/lib/queries/comparaison";
 
 // Comparer deux ou trois joueurs (ou gardiens), chacun sur la saison voulue.
 export async function Comparateur({ sp, gk }: { sp: Params; gk: boolean }) {
   const locale = await getLocale();
   const t = getDictionary(locale);
   const tc = t.comparison;
-  const charges = await Promise.all(PLACES.map((p) => charger(sp, p, gk)));
+  const charges = await Promise.all(PLACES.map((p) => chargerPlace(sp, p, gk)));
   const choisis = charges.flatMap((c, i) => (c ? [{ ...c, place: PLACES[i] }] : []));
   const prets = choisis.length >= 2;
 
@@ -165,6 +153,15 @@ export async function Comparateur({ sp, gk }: { sp: Params; gk: boolean }) {
               );
             })}
           </div>
+          {prets && (
+            <div className="flex flex-wrap gap-2.5">
+              <BoutonPartager titre={titre} />
+              <a href={imageComparaison(sp, gk, locale)} download={`${joueurs.map((j) => j.nom).join(" - ")}.png`} className="btn btn-hero">
+                <Icon name="download" size={20} />
+                {t.fiche.downloadImage}
+              </a>
+            </div>
+          )}
         </div>
       </section>
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { lienFiche } from "@/lib/fiche";
+import { nomMaillot } from "@/lib/onze";
 import { formatNumber } from "@/lib/format";
 import type { PlaceOnze } from "@/lib/onze";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -14,15 +15,6 @@ function Maillot({ score }: { score: number | null }) {
       </text>
     </svg>
   );
-}
-
-// Dernier mot du nom : "Lamine Yamal" -> "Yamal", mais "van Oevelen" reste
-// entier (particule en minuscules).
-function nomMaillot(nom: string): string {
-  const mots = nom.split(" ");
-  let i = mots.length - 1;
-  while (i > 1 && mots[i - 1] === mots[i - 1].toLowerCase()) i--;
-  return mots.slice(i).join(" ");
 }
 
 const LIGNES =

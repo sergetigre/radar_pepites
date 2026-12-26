@@ -1,26 +1,31 @@
+import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
 import { Terrain } from "@/components/decouvrir/Terrain";
 import { BoutonSuivre } from "@/components/liste/BoutonSuivre";
 import { BoutonPartager } from "@/components/partage/BoutonPartager";
+import { Icon } from "@/components/ui/Icon";
 import { Score } from "@/components/ui/Score";
-import { composerEquipe } from "@/lib/equipe";
 import { titrePage } from "@/lib/fiche-meta";
 import { lienFiche } from "@/lib/fiche";
-import { DEFAULT_AGE_MAX, getParam } from "@/lib/filters";
 import { formatNumber, formatValeur } from "@/lib/format";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/getLocale";
-import { lireIds } from "@/lib/liste";
 import { PLACES } from "@/lib/onze";
-import { getCandidats } from "@/lib/queries/equipe";
+import { equipeDemandee } from "@/lib/queries/equipe";
 import { getLigues, getSaisons } from "@/lib/queries/referentiels";
 import { MINUTES_FIABLES, MINUTES_FIABLES_GARDIEN } from "@/lib/recherche";
-import { lireCriteres } from "@/lib/remplacants";
 
-export const generateMetadata = () => titrePage((t) => t.equipe.link, "/equipe");
-
-const BUDGET = 100;
+export async function generateMetadata({ searchParams }: PageProps<"/equipe">): Promise<Metadata> {
+  const [sp, locale, base] = await Promise.all([searchParams, getLocale(), titrePage((t) => t.equipe.link, "/equipe")]);
+  const p = new URLSearchParams({ lang: locale });
+  for (const cle of ["budget", "saison", "age_max", "ligue", "sans"]) if (typeof sp[cle] === "string") p.set(cle, sp[cle]);
+  return {
+    ...base,
+    openGraph: { title: getDictionary(locale).equipe.link, siteName: "RadarPépites", images: [{ url: `/api/equipe-image?${p}`, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 // Le meilleur onze de jeunes pour un budget. Tout est dans l'URL : l'équipe
 // se partage par son lien, joueurs écartés compris (`sans`).
@@ -32,19 +37,9 @@ export default async function EquipePage({
   const [sp, locale, ligues, saisons] = await Promise.all([searchParams, getLocale(), getLigues(), getSaisons()]);
   const t = getDictionary(locale);
   const te = t.equipe;
-  const saison = saisons.find((s) => s === getParam(sp, "saison")) ?? saisons[0] ?? "";
-  const c = lireCriteres(sp, ligues.map((l) => l.ligue_id), DEFAULT_AGE_MAX);
-  const millions = c.budget ?? BUDGET;
-  const budget = Math.round(millions * 1_000_000);
-  const sans = lireIds(getParam(sp, "sans"));
-  const equipe = composerEquipe(await getCandidats(saison, c.ageMax, c.ligue, sans), budget);
-
-  const lien = (ecartes: number[]) => {
-    const p = new URLSearchParams({ budget: String(millions), saison, age_max: String(c.ageMax) });
-    if (c.ligue) p.set("ligue", c.ligue);
-    if (ecartes.length) p.set("sans", ecartes.join());
-    return `/equipe?${p}`;
-  };
+  const { saison, criteres: c, millions, budget, sans, equipe, params } = await equipeDemandee(sp, ligues.map((l) => l.ligue_id), saisons);
+  const lien = (ecartes: number[]) => `/equipe?${params(ecartes)}`;
+  const image = `/api/equipe-image?${params(sans)}&lang=${locale}`;
   const valeur = equipe?.reduce((s, j) => s + j.valeur_marchande, 0) ?? 0;
   const moyenne = (cle: "score" | "age") => (equipe ?? []).reduce((s, j) => s + j[cle], 0) / PLACES.length;
   const faits: [string, string][] = [
@@ -92,7 +87,15 @@ export default async function EquipePage({
               {sans.length > 0 && <input type="hidden" name="sans" value={sans.join()} />}
               <button type="submit" className="btn btn-accent col-span-2">{te.submit}</button>
             </Form>
-            <div className="self-start"><BoutonPartager titre={interpolate(te.title, { value: formatValeur(budget, locale) })} /></div>
+            <div className="flex flex-wrap gap-2.5">
+              <BoutonPartager titre={interpolate(te.title, { value: formatValeur(budget, locale) })} />
+              {equipe && (
+                <a href={image} download={`equipe ${millions}M.png`} className="btn btn-hero">
+                  <Icon name="download" size={20} />
+                  {t.fiche.downloadImage}
+                </a>
+              )}
+            </div>
             {sans.length > 0 && (
               <Link href={lien([])} scroll={false} className="font-bold underline">{interpolate(te.reset, { n: sans.length })}</Link>
             )}
