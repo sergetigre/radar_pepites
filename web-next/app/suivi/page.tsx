@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { arreter, lancer, sortir } from "@/app/suivi/actions";
 import { BoutonEnvoi } from "@/components/suivi/BoutonEnvoi";
 import { MotDePasse } from "@/components/suivi/MotDePasse";
@@ -119,7 +120,7 @@ export default async function SuiviPage() {
       <section className="hero">
         <div className="wrap py-7 flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
           <div className="flex-[1_1_420px]" role="status">
-            <p className="text-hero-muted">{ts.title}</p>
+            <p className="text-hero-muted">{ts.title}, <Link href="/suivi/studio" className="underline">{ts.studio}</Link></p>
             <h1 className="titre-page mt-1">{titre}</h1>
             <p className="text-hero-muted text-lg mt-1.5 max-w-[65ch]">{detail}</p>
           </div>

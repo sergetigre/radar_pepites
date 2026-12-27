@@ -41,30 +41,37 @@ export function Portrait({ photo, taille }: { photo: string | null; taille: numb
   );
 }
 
-/** Image de 1200 × 630, format des aperçus de lien. `legende` : bas à droite. */
-export async function image(legende: string, contenu: React.ReactElement): Promise<ImageResponse> {
+/** Image avec le pied de page commun. `legende` : en bas à droite. Par défaut,
+ *  1200 × 630, format des aperçus de lien ; le format vertical est celui des
+ *  publications LinkedIn. */
+export async function image(
+  legende: string,
+  contenu: React.ReactElement,
+  { vertical = false, cache = "public, s-maxage=3600, stale-while-revalidate=86400" } = {}
+): Promise<ImageResponse> {
   const [gras, demi] = await Promise.all([police("Bold"), police("SemiBold")]);
+  const k = vertical ? 1.4 : 1;
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.fond, color: "#fff", fontFamily: "Barlow Condensed", fontWeight: 600 }}>
         {contenu}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: C.bandeau, padding: "14px 56px", fontSize: 30 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14, fontWeight: 700 }}>
-            <svg width="38" height="38" viewBox="0 0 30 30" fill="none" stroke={C.accent}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: C.bandeau, padding: `${14 * k * k}px 56px`, fontSize: 30 * k }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 * k, fontWeight: 700 }}>
+            <svg width={38 * k} height={38 * k} viewBox="0 0 30 30" fill="none" stroke={C.accent}>
               <circle cx="15" cy="15" r="13" strokeWidth="2" />
               <circle cx="15" cy="15" r="6.5" strokeWidth="1.5" />
               <path d="M15 15 L25 7" strokeWidth="2.5" strokeLinecap="round" />
             </svg>
             RadarPépites
           </div>
-          <div style={{ color: C.clair }}>{legende}</div>
+          <div style={{ color: C.clair, fontSize: vertical ? 36 : 30 }}>{legende}</div>
         </div>
       </div>
     ),
     {
-      width: 1200,
-      height: 630,
-      headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" },
+      width: vertical ? 1080 : 1200,
+      height: vertical ? 1350 : 630,
+      headers: { "Cache-Control": cache },
       fonts: [
         { name: "Barlow Condensed", data: gras, weight: 700, style: "normal" },
         { name: "Barlow Condensed", data: demi, weight: 600, style: "normal" },

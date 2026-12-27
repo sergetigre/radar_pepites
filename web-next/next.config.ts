@@ -7,7 +7,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Polices lues par le générateur d'images, à joindre au déploiement.
-  outputFileTracingIncludes: { "/api/*-image": ["./assets/*.ttf"] },
+  outputFileTracingIncludes: { "/api/*-image": ["./assets/*.ttf"], "/suivi/studio/*": ["./assets/*.ttf"] },
   async headers() {
     return [
       {
@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
       {
         // Les données changent une fois par jour : une même demande répétée
         // est servie par le cache de Vercel, sans rappeler la base.
-        source: "/api/(search|recherche|fiche-image|equipe-image|comparaison-image|semaine-image)/:path*",
+        source: "/api/(search|recherche|fiche-image|equipe-image|comparaison-image|semaine-image|vedette-image)/:path*",
         headers: [{ key: "Cache-Control", value: "public, s-maxage=600, stale-while-revalidate=3600" }],
       },
     ];
