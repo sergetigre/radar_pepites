@@ -1,11 +1,16 @@
+import { redirect } from "next/navigation";
 import { ActionsRecherche } from "@/components/recherche/ActionsRecherche";
+import { ChampPhrase } from "@/components/recherche/ChampPhrase";
 import { PanneauCriteres } from "@/components/recherche/PanneauCriteres";
 import { ResultatsRecherche } from "@/components/recherche/ResultatsRecherche";
 import { Compteur } from "@/components/ui/Compteur";
 import { criteresActifs } from "@/lib/criteres";
 import { titrePage } from "@/lib/fiche-meta";
+import { getParam } from "@/lib/filters";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
+import { nomPays } from "@/lib/media";
+import { lirePhrase } from "@/lib/phrase";
 import { contratsConnus, rechercherJoueurs } from "@/lib/queries/recherche";
 import { matchsCollectes } from "@/lib/queries/matchs";
 import { getLigues, getNationalites, getSaisons } from "@/lib/queries/referentiels";
@@ -30,6 +35,20 @@ export default async function RecherchePage({
     matchsCollectes(),
   ]);
   const t = getDictionary(locale);
+
+  // Une phrase devient des critères ; `demande` la garde sous les yeux.
+  const phrase = getParam(sp, "phrase")?.trim().slice(0, 300);
+  if (phrase) {
+    const lue = lirePhrase(
+      phrase,
+      ligues.map((l) => ({ id: l.ligue_id, noms: [l.nom_complet] })),
+      nationalites.map((n) => ({ id: n.nationalite_id, noms: ["fr", "en", "es"].map((l) => nomPays(n.nationalite_id, n.nom_fr, l)) })),
+      saisons
+    );
+    lue.set("demande", phrase);
+    redirect(`/recherche?${lue}`);
+  }
+  const demande = getParam(sp, "demande");
   const recherche = lireRecherche(sp, ligues.map((l) => l.ligue_id), saisons);
   const graphique = recherche.vue === "graphique";
   const resultats = await rechercherJoueurs(
@@ -63,6 +82,12 @@ export default async function RecherchePage({
             </p>
           </div>
           <ActionsRecherche url={url} vide={total === 0} />
+          <div className="basis-full">
+            <ChampPhrase valeur={demande} t={t} />
+            {demande && (
+              <p role="status" className="mt-2">{params.size > 1 ? t.phrase.check : t.phrase.unknown}</p>
+            )}
+          </div>
         </div>
       </section>
       <div className="wrap pt-6 grid lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)] gap-x-8 xl:gap-x-10 gap-y-6 items-start">

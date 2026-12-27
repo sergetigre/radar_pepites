@@ -252,6 +252,10 @@ body {
   color: #ffffff;
 }
 
+.champ-hero::placeholder {
+  color: var(--color-hero-muted);
+}
+
 /* ── Tableaux ─────────────────────────────────────────── */
 .tableau {
   width: 100%;

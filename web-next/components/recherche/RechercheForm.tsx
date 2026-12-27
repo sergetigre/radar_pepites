@@ -85,6 +85,7 @@ export function RechercheForm({
       ligues: selLigues.join(","),
       nat: nats.join(","),
       page: "",
+      demande: "", // la phrase ne correspond plus aux critères
       forme_min: avecForme ? (champs.forme_min ?? "") : "",
     };
     // Un seuil de buts n'a pas de sens pour un gardien, et inversement.

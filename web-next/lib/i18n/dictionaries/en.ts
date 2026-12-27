@@ -641,6 +641,21 @@ const en = {
     title: "Upcoming matches",
     next: "Next match: {date}, v {team} ({place})",
   },
+  phrase: {
+    label: "Describe the player you want in one sentence",
+    example: "Left winger under 21 below €10M",
+    unknown: "No criteria recognised in this sentence. Try a position, an age, a country or a price.",
+    check: "Check the criteria understood, shown above the results.",
+  },
+  accueil: {
+    title: "First visit? Three ways to try it",
+    close: "Close",
+    searchTitle: "Search in one sentence",
+    replaceTitle: "Replace {name}",
+    replaceText: "The young players with the closest profile, and their price.",
+    teamTitle: "Build a team",
+    teamText: "The best young eleven for €100M. You can change the budget.",
+  },
 } satisfies Dictionary;
 
 export default en;

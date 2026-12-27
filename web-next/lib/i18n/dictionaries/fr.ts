@@ -652,6 +652,21 @@ const fr = {
     title: "Prochains matchs",
     next: "Prochain match : {date}, contre {team} ({place})",
   },
+  phrase: {
+    label: "Décrire le joueur recherché en une phrase",
+    example: "Ailier gauche de moins de 21 ans à moins de 10 M€",
+    unknown: "Je n'ai reconnu aucun critère dans cette phrase. Essayez avec un poste, un âge, un pays ou un prix.",
+    check: "Vérifiez les critères compris, affichés au-dessus des résultats.",
+  },
+  accueil: {
+    title: "Première visite ? Trois façons d'essayer",
+    close: "Fermer",
+    searchTitle: "Chercher en une phrase",
+    replaceTitle: "Remplacer {name}",
+    replaceText: "Les jeunes au profil le plus proche, avec leur prix.",
+    teamTitle: "Composer une équipe",
+    teamText: "Le meilleur onze de jeunes pour 100 M€. Le budget se change.",
+  },
 };
 
 export default fr;

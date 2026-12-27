@@ -641,6 +641,21 @@ const es = {
     title: "Próximos partidos",
     next: "Próximo partido: {date}, contra {team} ({place})",
   },
+  phrase: {
+    label: "Describe en una frase el jugador que buscas",
+    example: "Extremo izquierdo menor de 21 años por menos de 10 M€",
+    unknown: "No se ha reconocido ningún criterio en esta frase. Prueba con un puesto, una edad, un país o un precio.",
+    check: "Comprueba los criterios entendidos, encima de los resultados.",
+  },
+  accueil: {
+    title: "¿Primera visita? Tres formas de probar",
+    close: "Cerrar",
+    searchTitle: "Buscar en una frase",
+    replaceTitle: "Sustituir a {name}",
+    replaceText: "Los jóvenes con el perfil más parecido y su precio.",
+    teamTitle: "Crear un equipo",
+    teamText: "El mejor once de jóvenes por 100 M€. Puedes cambiar el presupuesto.",
+  },
 } satisfies Dictionary;
 
 export default es;

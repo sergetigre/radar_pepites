@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import { BarreMobile, Entete } from "@/components/nav/Entete";
+import { Mesure } from "@/components/nav/Mesure";
 import { Pied } from "@/components/nav/Pied";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <BarreMobile />
           </I18nProvider>
         </ThemeProvider>
+        <Mesure />
       </body>
     </html>
   );

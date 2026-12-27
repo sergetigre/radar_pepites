@@ -1,11 +1,15 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
+import { Accueil } from "@/components/decouvrir/Accueil";
 import { EnProgression, ListeJoueurs } from "@/components/decouvrir/Listes";
 import { FiltresDecouvrir } from "@/components/decouvrir/FiltresDecouvrir";
 import { MeilleursParCategorie, type LigneCategorie } from "@/components/decouvrir/MeilleursParCategorie";
 import { Remplacants, Terrain } from "@/components/decouvrir/Terrain";
+import { ChampPhrase } from "@/components/recherche/ChampPhrase";
 import { ALL_POSTES } from "@/lib/constants/postes";
 import { getParam, parseFilters, parseList } from "@/lib/filters";
 import { formatNumber, formatValeur } from "@/lib/format";
+import { lienFiche } from "@/lib/fiche";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 import { composerOnze, pepitesSousCotees } from "@/lib/onze";
@@ -78,8 +82,19 @@ export default async function DecouvrirPage({
   const parLigue = ligues.flatMap((l) => classement.find((r) => r.ligue_id === l.ligue_id) ?? []);
   const total = abordables[0]?.total ?? 0;
 
+  const vedette = classement[0];
+  const premiereVisite = (await cookies()).get("accueil") === undefined;
+  const exemples = [
+    { titre: t.accueil.searchTitle, texte: t.phrase.example, href: `/recherche?phrase=${encodeURIComponent(t.phrase.example)}` },
+    ...(vedette
+      ? [{ titre: interpolate(t.accueil.replaceTitle, { name: vedette.joueur }), texte: t.accueil.replaceText, href: `${lienFiche(vedette, saison)}&vue=similaires` }]
+      : []),
+    { titre: t.accueil.teamTitle, texte: t.accueil.teamText, href: "/equipe?budget=100" },
+  ];
+
   return (
     <>
+      {premiereVisite && <Accueil exemples={exemples} />}
       <section className="hero">
         <div className="wrap py-7 md:py-10 flex flex-col gap-7">
           <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-7 lg:gap-11 items-center">
@@ -98,6 +113,7 @@ export default async function DecouvrirPage({
                 ligues={ligues}
                 nationalites={pays}
               />
+              <ChampPhrase etroit t={t} />
               <div className="flex flex-wrap gap-2.5">
                 <Link href="/recherche" className="btn btn-accent">{td.startSearch}</Link>
                 {avecMatchs && <Link href="/semaine" className="btn btn-hero">{t.pepites.link}</Link>}
