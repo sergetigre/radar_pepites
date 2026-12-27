@@ -3,8 +3,8 @@ tools/role_site.py — Donne au site un accès limité à la base.
 
 Le site se connecte aujourd'hui avec le compte propriétaire : une faille
 permettrait de tout effacer. Ce script crée le compte `site_radarpepites`, qui
-lit les données affichées et ne peut écrire que les demandes de /suivi. Le PC
-garde le compte propriétaire pour les mises à jour.
+lit les données affichées et ne peut écrire que les demandes de /suivi et les
+joueurs en vedette. Le PC garde le compte propriétaire pour les mises à jour.
 
 L'adresse de connexion du nouveau compte n'est ni affichée ni enregistrée : elle
 est mise dans le presse-papiers, à coller dans DATABASE_URL sur Vercel. Relancer
@@ -48,6 +48,7 @@ CONTROLES = [
     ("SELECT 1 FROM public.fact_saison LIMIT 1", True),
     ("SELECT 1 FROM gold.vue_score_pepite_ranking LIMIT 1", True),
     ("INSERT INTO public.demandes_alimentation (operation) SELECT 'maj' WHERE FALSE", True),
+    ("INSERT INTO public.vedettes (joueur_id, sujet) SELECT '1', 'profil' WHERE FALSE", True),
     ("DELETE FROM public.fact_saison WHERE FALSE", False),
     ("UPDATE public.dim_joueurs SET nom_complet = '' WHERE FALSE", False),
     ("DELETE FROM public.demandes_alimentation WHERE FALSE", False),
@@ -63,9 +64,10 @@ def creer_role(engine) -> str:
     """Crée le compte, ou change son mot de passe, puis renvoie son adresse."""
     mot_de_passe = f"Rp1_{secrets.token_urlsafe(32)}"  # rien à échapper, assez varié pour Neon
     with engine.begin() as conn:
-        conn.exec_driver_sql((ROOT / "db" / "schema" / "16_create_demandes.sql").read_text(encoding="utf-8"))
         existe = conn.execute(text("SELECT 1 FROM pg_roles WHERE rolname = :r"), {"r": ROLE}).first()
         conn.exec_driver_sql(f"{'ALTER' if existe else 'CREATE'} ROLE {ROLE} LOGIN PASSWORD '{mot_de_passe}'")
+        for schema in ("16_create_demandes.sql", "19_create_vedettes.sql"):  # la 19 donne ses propres droits
+            conn.exec_driver_sql((ROOT / "db" / "schema" / schema).read_text(encoding="utf-8"))
         conn.exec_driver_sql(DROITS)
     adresse = engine.url.set(drivername="postgresql", username=ROLE, password=mot_de_passe)
     return adresse.render_as_string(hide_password=False)

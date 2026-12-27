@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "etl" / "transform"))
 from silver_transformer import get_engine, to_records  # noqa: E402
 
-SCHEMAS = [ROOT / "db" / "schema" / f for f in ("17_create_matchs.sql", "18_create_prochains_matchs.sql")]
+SCHEMAS = [ROOT / "db" / "schema" / f for f in (
+    "17_create_matchs.sql", "18_create_prochains_matchs.sql", "19_create_vedettes.sql")]
 MATCH = ["match_id", "ligue_id", "saison_id", "journee", "debut", "domicile_id", "domicile",
          "exterieur_id", "exterieur", "buts_domicile", "buts_exterieur"]
 JOUEUR = ["match_id", "joueur_id", "nom", "a_domicile", "titulaire", "minutes", "note", "buts",
