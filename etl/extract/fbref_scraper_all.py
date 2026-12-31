@@ -21,6 +21,8 @@ from pathlib import Path
 import pandas as pd
 import soccerdata as sd
 
+from _chrome_simple import ChromeSimple, ouvrir_navigateur
+
 # ── Chemins absolus ────────────────────────────────────────────────────────────
 ROOT       = Path(__file__).resolve().parents[2]
 CONFIG     = ROOT / "config" / "scraping_config.json"
@@ -144,6 +146,18 @@ def build_output_path(league_id: str, saison: str, stat_type: str) -> Path:
     return BRONZE_DIR / fname
 
 
+class FBref(sd.FBref):
+    """FBref lu avec le Chrome installé quand Windows refuse le pilote."""
+
+    def _init_webdriver(self):
+        return ouvrir_navigateur(super()._init_webdriver)
+
+    def solve_captcha(self) -> None:
+        if isinstance(self._driver, ChromeSimple):  # aucune vérification n'est contournée
+            raise RuntimeError("FBref affiche une vérification")
+        super().solve_captcha()
+
+
 # ── Scraping d'un bloc ─────────────────────────────────────────────────────────
 def scrape_one(league_id: str, saison: str, stat_type: str,
                logger: logging.Logger, en_cours: bool = False) -> bool:
@@ -152,7 +166,7 @@ def scrape_one(league_id: str, saison: str, stat_type: str,
     fbref       = None
 
     try:
-        fbref = sd.FBref(leagues=league_code, seasons=year)
+        fbref = FBref(leagues=league_code, seasons=year)
         # soccerdata garde chaque page sur le disque sans limite de durée : sans
         # cette suppression, la saison en cours resterait figée à la première
         # collecte.

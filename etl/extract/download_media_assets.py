@@ -36,6 +36,8 @@ import psycopg2.extras
 import seleniumbase as sb
 from dotenv import load_dotenv
 
+from _chrome_simple import ouvrir_navigateur
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
@@ -146,7 +148,7 @@ def main() -> None:
         return
 
     logger.info("Démarrage du navigateur undetected-chromedriver...")
-    driver_holder = [sb.Driver(uc=True, headless=True)]
+    driver_holder = [ouvrir_navigateur(lambda: sb.Driver(uc=True, headless=True))]
     conn_holder = [conn]
     try:
         solve_challenge(driver_holder[0])
@@ -199,7 +201,7 @@ def main() -> None:
                 driver_holder[0].quit()
             except Exception:
                 pass
-            driver_holder[0] = sb.Driver(uc=True, headless=True)
+            driver_holder[0] = ouvrir_navigateur(lambda: sb.Driver(uc=True, headless=True))
             solve_challenge(driver_holder[0])
 
         for i, (kind, entity_id) in enumerate(targets, start=1):

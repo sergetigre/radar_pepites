@@ -11,6 +11,7 @@ affiche une, la lecture échoue.
 """
 
 import json
+import logging
 import os
 import shutil
 import subprocess
@@ -22,8 +23,22 @@ from pathlib import Path
 
 import websocket  # installé avec selenium
 
+logger = logging.getLogger(__name__)
+
 DEMARRAGE_MAX_SEC = 30
 PAGE_MAX_SEC = 30
+BLOQUE_PAR_WINDOWS = 4551  # « Une stratégie de contrôle d'application a bloqué ce fichier »
+
+
+def ouvrir_navigateur(ouvrir_pilote):
+    """Le pilote habituel, ou le Chrome installé si Windows refuse ce pilote."""
+    try:
+        return ouvrir_pilote()
+    except OSError as e:
+        if getattr(e, "winerror", None) != BLOQUE_PAR_WINDOWS:
+            raise
+        logger.info("Windows refuse ce pilote : lecture avec le Chrome installé, dans une fenêtre.")
+        return ChromeSimple()
 
 
 def chemin_chrome() -> str:
@@ -40,7 +55,7 @@ def chemin_chrome() -> str:
 
 
 class ChromeSimple:
-    """Les trois méthodes du pilote dont la collecte se sert : get, get_text, quit."""
+    """Les seules méthodes du pilote dont les collectes se servent."""
 
     def __init__(self, options: tuple[str, ...] = ()) -> None:
         self._profil = tempfile.mkdtemp(prefix="radarpepites-chrome-")
@@ -107,6 +122,23 @@ class ChromeSimple:
         if texte is None:
             raise RuntimeError(f"{selecteur} absent de la page")
         return texte
+
+    @property
+    def page_source(self) -> str:
+        return self._evaluer("document.documentElement.outerHTML") or ""
+
+    def set_script_timeout(self, secondes: float) -> None:
+        self._ws.settimeout(secondes)
+
+    def execute_async_script(self, script: str, *arguments):
+        """Comme Selenium : le script reçoit une fonction en dernier argument et l'appelle avec le résultat."""
+        appel = ", ".join([*map(json.dumps, arguments), "fin"])
+        resultat = self._commande(
+            "Runtime.evaluate", expression=f"new Promise((fin) => (function () {{ {script} }})({appel}))",
+            awaitPromise=True, returnByValue=True)
+        if "exceptionDetails" in resultat:
+            raise RuntimeError(resultat["exceptionDetails"].get("text"))
+        return resultat["result"].get("value")
 
     def quit(self) -> None:
         if self._ws is not None:
