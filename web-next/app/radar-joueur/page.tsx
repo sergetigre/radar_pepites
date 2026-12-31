@@ -9,6 +9,7 @@ import { Modeles } from "@/components/joueur/Modeles";
 import { ProgressionView } from "@/components/joueur/ProgressionView";
 import { Remplacants } from "@/components/joueur/Remplacants";
 import { ScoreExplique } from "@/components/joueur/ScoreExplique";
+import { StatsAvancees } from "@/components/joueur/StatsAvancees";
 import { StatsCles } from "@/components/joueur/StatsCles";
 import { StrengthsWeaknesses } from "@/components/joueur/StrengthsWeaknesses";
 import { TerrainSvg } from "@/components/joueur/TerrainSvg";
@@ -23,6 +24,7 @@ import { getJoueurFiche, getProgressionJoueur, getRangPoste } from "@/lib/querie
 import { getLigues, getNationalites } from "@/lib/queries/referentiels";
 import { getProchainsMatchs } from "@/lib/queries/calendrier";
 import { getMatchsJoueur } from "@/lib/queries/matchs";
+import { getStatsAvancees } from "@/lib/queries/stats-avancees";
 import { getReleves, getValeurs } from "@/lib/queries/historique";
 import { trouverConfirmes, trouverRemplacants } from "@/lib/queries/remplacants";
 import { lireCriteres } from "@/lib/remplacants";
@@ -54,12 +56,13 @@ export default async function FicheJoueurPage({
   const criteres = lireCriteres(sp, ligues.map((l) => l.ligue_id), DEFAULT_AGE_MAX);
   const remplacants = vue === "similaires" ? await trouverRemplacants(id, saison, poste, criteres) : AUCUN;
   const jeune = row.est_u23 && vue === "profil";
-  const [modeles, releves, valeurs, derniers, prochains] = await Promise.all([
+  const [modeles, releves, valeurs, derniers, prochains, avancees] = await Promise.all([
     jeune ? trouverConfirmes(id, saison, poste) : [],
     vue === "progression" ? getReleves(id, saison) : [],
     vue === "progression" ? getValeurs(id) : [],
     vue === "profil" ? getMatchsJoueur(id, saison) : [],
     vue === "profil" && saison === progression.at(-1)?.saison_id ? getProchainsMatchs([id], 3) : [],
+    vue === "profil" ? getStatsAvancees(id, saison, poste) : [],
   ]);
   const M = t.metrics;
   const S = t.metricsShort;
@@ -112,6 +115,7 @@ export default async function FicheJoueurPage({
                 <PctBars title={t.fiche.otherStats} metrics={secondaires} />
               </div>
             )}
+            <StatsAvancees lignes={avancees} locale={locale} t={t} />
             <DerniersMatchs matchs={derniers} gardien={false} locale={locale} t={t} />
             <ProchainsMatchs matchs={prochains} locale={locale} t={t} />
             <ScoreExplique row={row} poste={poste} locale={locale} t={t} />

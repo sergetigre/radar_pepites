@@ -85,11 +85,12 @@ QUOTIDIEN = {s["key"]: s for s in (
     _collecte("effectifs", "Fins de contrat et valeurs", "datafc_effectifs.py", "--saison-en-cours"),
     _collecte("profils", "Profils et valeurs marchandes", "datafc_players_info_gap.py", "--renouveler"),
     _collecte("matchs", "Matchs récents", "datafc_matchs.py"),
+    _collecte("avancees", "Statistiques avancées", "datafc_stats_avancees.py"),
 )}
 
 # Ordre d'une mise à jour complète. Même liste que ETAPES (web-next/lib/suivi.ts)
 # et STEPS (tools/pipeline-ui/lib/pipelineConfig.ts).
-CHAINE = ("sofascore", "fbref", "effectifs", "profils", "matchs",
+CHAINE = ("sofascore", "fbref", "effectifs", "profils", "matchs", "avancees",
           "silver", "public", "score",
           "controle", "images", "gold_views")
 

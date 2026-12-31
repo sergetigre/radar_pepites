@@ -3,7 +3,7 @@
 // schéma que son lib/pipelineConfig.ts.
 // Dans l'ordre de la mise à jour : CHAINE dans tools/pipeline_shared.py.
 export const ETAPES = [
-  "sofascore", "fbref", "effectifs", "profils", "matchs",
+  "sofascore", "fbref", "effectifs", "profils", "matchs", "avancees",
   "silver", "public", "score",
   "controle", "images", "gold_views",
 ] as const;
@@ -30,7 +30,7 @@ export type Demande = {
 /** Place de chaque étape : colonne (en largeurs de case) et ligne. */
 export const PLACES: Record<Etape, [number, number]> = {
   sofascore: [0, 0], fbref: [1, 0], effectifs: [2, 0], profils: [3, 0], matchs: [4, 0],
-  silver: [1, 1], public: [2, 1], score: [3, 1],
+  avancees: [0, 1], silver: [1, 1], public: [2, 1], score: [3, 1],
   controle: [1, 2], images: [2, 2], gold_views: [3, 2],
 };
 export const LIENS = ETAPES.slice(1).map((e, i): [Etape, Etape] => [ETAPES[i], e]);

@@ -11,7 +11,7 @@ export const STAGE_LABELS: Record<Stage, string> = {
 };
 
 export type StepKey =
-  | "sofascore" | "fbref" | "effectifs" | "profils" | "images" | "matchs"
+  | "sofascore" | "fbref" | "effectifs" | "profils" | "images" | "matchs" | "avancees"
   | "silver" | "public" | "score" | "controle" | "gold_views";
 
 export type StepConfig = {
@@ -53,6 +53,11 @@ export const STEPS: StepConfig[] = [
     key: "matchs", stage: "collecte", label: "Matchs",
     description: "Matchs terminés depuis le dernier passage, avec les statistiques de chaque joueur. Écrit directement dans la base.",
     position: { x: 1000, y: 0 },
+  },
+  {
+    key: "avancees", stage: "collecte", label: "Stats avancées",
+    description: "Duels, centres, erreurs et autres statistiques en plus. Au premier passage, reprend aussi les saisons passées. Écrit directement dans la base.",
+    position: { x: 0, y: 170 },
   },
   {
     key: "silver", stage: "consolidation", label: "Bronze → Silver", essentielle: true,

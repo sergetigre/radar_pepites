@@ -180,12 +180,17 @@ Contenu d'un passage, dans l'ordre (`CHAINE` dans `tools/pipeline_shared.py`) :
    Les prochains matchs de chaque championnat remplacent les précédents dans
    `public.prochains_matchs`.
    `python etl/load/load_matchs.py` les recharge depuis les fichiers bronze.
-4. Archivage des anciens fichiers bronze dans `_ARCHIVES_DOUBLONS/`, puis Silver,
+4. Statistiques avancées (`etl/extract/datafc_stats_avancees.py`) : duels, centres,
+   dernier tiers, erreurs, sorties de gardien. Elles vont dans
+   `public.stats_avancees`, sans passer par silver. Le premier passage reprend
+   aussi les saisons passées (une demi-heure environ). Elles ne comptent pas
+   dans le Score Pépite.
+5. Archivage des anciens fichiers bronze dans `_ARCHIVES_DOUBLONS/`, puis Silver,
    Public et Score Pépite.
-5. Contrôle des données (`tools/controle_donnees.py`) : joueurs disparus d'un
+6. Contrôle des données (`tools/controle_donnees.py`) : joueurs disparus d'un
    championnat, stats vides, valeurs impossibles. Chaque anomalie donne une
    ligne `[ATTENTION]` dans le journal, sans bloquer la mise à jour.
-6. Images, puis Vues Gold.
+7. Images, puis Vues Gold.
 
 Une collecte qui dépasse 90 minutes est arrêtée et la suite continue.
 

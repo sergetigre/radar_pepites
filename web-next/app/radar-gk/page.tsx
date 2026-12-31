@@ -8,6 +8,7 @@ import { Modeles } from "@/components/joueur/Modeles";
 import { ProgressionView } from "@/components/joueur/ProgressionView";
 import { Remplacants } from "@/components/joueur/Remplacants";
 import { ScoreExplique } from "@/components/joueur/ScoreExplique";
+import { StatsAvancees } from "@/components/joueur/StatsAvancees";
 import { StatsCles } from "@/components/joueur/StatsCles";
 import { StrengthsWeaknesses } from "@/components/joueur/StrengthsWeaknesses";
 import { Glissement } from "@/components/ui/Glissement";
@@ -22,6 +23,7 @@ import { getRangPoste } from "@/lib/queries/joueurs";
 import { getLigues, getNationalites } from "@/lib/queries/referentiels";
 import { getProchainsMatchs } from "@/lib/queries/calendrier";
 import { getMatchsJoueur } from "@/lib/queries/matchs";
+import { getStatsAvancees } from "@/lib/queries/stats-avancees";
 import { getReleves, getValeurs } from "@/lib/queries/historique";
 import { trouverConfirmes, trouverRemplacants } from "@/lib/queries/remplacants";
 import { lireCriteres } from "@/lib/remplacants";
@@ -51,12 +53,13 @@ export default async function FicheGardienPage({
   const criteres = lireCriteres(sp, ligues.map((l) => l.ligue_id), DEFAULT_AGE_MAX);
   const remplacants = vue === "similaires" ? await trouverRemplacants(id, saison, "GK", criteres) : AUCUN;
   const jeune = row.est_u23 && vue === "profil";
-  const [modeles, releves, valeurs, derniers, prochains] = await Promise.all([
+  const [modeles, releves, valeurs, derniers, prochains, avancees] = await Promise.all([
     jeune ? trouverConfirmes(id, saison, "GK") : [],
     vue === "progression" ? getReleves(id, saison) : [],
     vue === "progression" ? getValeurs(id) : [],
     vue === "profil" ? getMatchsJoueur(id, saison) : [],
     vue === "profil" && saison === progression.at(-1)?.saison_id ? getProchainsMatchs([id], 3) : [],
+    vue === "profil" ? getStatsAvancees(id, saison, "GK") : [],
   ]);
   const M = t.metrics;
   const S = t.metricsShort;
@@ -93,6 +96,7 @@ export default async function FicheGardienPage({
               </div>
               <StrengthsWeaknesses row={row} poste="GK" />
             </div>
+            <StatsAvancees lignes={avancees} locale={locale} t={t} />
             <DerniersMatchs matchs={derniers} gardien={true} locale={locale} t={t} />
             <ProchainsMatchs matchs={prochains} locale={locale} t={t} />
             <ScoreExplique row={row} poste="GK" locale={locale} t={t} />
