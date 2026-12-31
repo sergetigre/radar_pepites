@@ -4,3 +4,4 @@ web/.streamlit/secrets.toml
 __pycache__/
 *.pyc
 logs/
+data/essais/
