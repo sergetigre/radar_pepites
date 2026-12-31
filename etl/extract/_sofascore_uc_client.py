@@ -33,6 +33,8 @@ from datafc.exceptions import APIError
 from datafc.utils._client import SofascoreClient
 from datafc.utils._config import API_URLS, WWW_URLS
 
+from _chrome_simple import ChromeSimple
+
 logger = logging.getLogger(__name__)
 
 _driver = None
@@ -44,12 +46,22 @@ CF_CHALLENGE_MARKERS = [
 ]
 
 
-def _get_driver() -> "sb.Driver":
+# Windows : « Une stratégie de contrôle d'application a bloqué ce fichier ».
+BLOQUE_PAR_WINDOWS = 4551
+
+
+def _get_driver() -> "sb.Driver | ChromeSimple":
     global _driver
     with _driver_lock:
         if _driver is None:
             logger.info("Démarrage du navigateur undetected-chromedriver (Sofascore)...")
-            _driver = sb.Driver(uc=True, headless=True)
+            try:
+                _driver = sb.Driver(uc=True, headless=True)
+            except OSError as e:
+                if getattr(e, "winerror", None) != BLOQUE_PAR_WINDOWS:
+                    raise
+                logger.info("Windows refuse ce pilote : lecture avec le Chrome installé, dans une fenêtre.")
+                _driver = ChromeSimple()
         return _driver
 
 
