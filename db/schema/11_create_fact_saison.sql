@@ -77,3 +77,20 @@ CREATE TABLE IF NOT EXISTS public.fact_saison (
 
 CREATE INDEX IF NOT EXISTS idx_saison_filtres ON public.fact_saison(saison_id, ligue_id, poste_id);
 CREATE INDEX IF NOT EXISTS idx_saison_u23     ON public.fact_saison(saison_id) WHERE est_u23;
+
+-- Statistiques avancées qui comptent dans le Score (etl/load/avancees_score.py).
+ALTER TABLE public.fact_saison
+    ADD COLUMN IF NOT EXISTS npgoals_p90           FLOAT,  -- np : sans les penaltys
+    ADD COLUMN IF NOT EXISTS npxg_p90              FLOAT,
+    ADD COLUMN IF NOT EXISTS passes_tiers_p90      FLOAT,
+    ADD COLUMN IF NOT EXISTS centres_p90           FLOAT,
+    ADD COLUMN IF NOT EXISTS recuperations_p90     FLOAT,
+    ADD COLUMN IF NOT EXISTS gagnes_haut_p90       FLOAT,
+    ADD COLUMN IF NOT EXISTS duels_sol_pct         FLOAT,
+    ADD COLUMN IF NOT EXISTS pct_npgoals_p90       FLOAT,
+    ADD COLUMN IF NOT EXISTS pct_npxg_p90          FLOAT,
+    ADD COLUMN IF NOT EXISTS pct_passes_tiers_p90  FLOAT,
+    ADD COLUMN IF NOT EXISTS pct_centres_p90       FLOAT,
+    ADD COLUMN IF NOT EXISTS pct_recuperations_p90 FLOAT,
+    ADD COLUMN IF NOT EXISTS pct_gagnes_haut_p90   FLOAT,
+    ADD COLUMN IF NOT EXISTS pct_duels_sol_pct     FLOAT;

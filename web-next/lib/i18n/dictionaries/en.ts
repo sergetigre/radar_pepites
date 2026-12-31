@@ -65,6 +65,14 @@ const en = {
     pct_save_pct: "Save %",
     pct_clean_sheets_pct: "Clean sheets",
     pct_long_balls_pct: "Long balls",
+    pct_npgoals_p90: "Non-penalty goals/90",
+    pct_npxg_p90: "Non-penalty xG/90",
+    pct_passes_tiers_p90: "Final third passes/90",
+    pct_centres_p90: "Accurate crosses/90",
+    pct_recuperations_p90: "Recoveries/90",
+    pct_gagnes_haut_p90: "Balls won high/90",
+    pct_duels_sol_pct: "Ground duels",
+    pct_duels_aeriens_pct: "Aerial duels",
   },
   metricsShort: {
     buts_p90: "Goals/90",
@@ -332,7 +340,7 @@ const en = {
   },
   avancees: {
     title: "Advanced statistics",
-    hint: "Per 90 minutes. The bar shows the rank in the position: the longer, the better, including for errors and lost balls. These statistics do not count in the Score Pépite.",
+    hint: "Per 90 minutes. The bar shows the rank in the position: the longer, the better, including for errors and lost balls. Some also count in the Score Pépite.",
     stats: {
       npGoals: "Goals excluding penalties",
       aerialDuelsWonPercentage: "Aerial duels won",
@@ -525,6 +533,10 @@ const en = {
     keyPass: "A pass that leads directly to a shot.",
     prevented: "Gap between the goals a goalkeeper was expected to concede and those he did.",
     cleanSheet: "Share of matches finished without conceding a goal.",
+    tiersMot: "Final third",
+    tiers: "The third of the pitch closest to the opposing goal.",
+    hautMot: "Balls won high",
+    haut: "Balls won back from the opponent in that same final third.",
   },
   suivi: {
     title: "Update status",

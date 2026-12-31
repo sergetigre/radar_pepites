@@ -14,8 +14,12 @@ export type Releve = {
 /** Relevés successifs d'un joueur dans la saison, du plus ancien au plus récent. */
 export async function getReleves(joueurId: number, saison: string): Promise<Releve[]> {
   return (await query`
-    SELECT collecte_le::text AS jour, minutes, buts, passes_dec, score_pepite_corrige AS score
-    FROM public.fact_saison_historique
+    SELECT collecte_le::text AS jour, minutes, buts, passes_dec,
+           -- Une note d'un ancien calcul ne se compare pas aux suivantes.
+           CASE WHEN to_jsonb(h)->'methode' IS NOT DISTINCT FROM
+             (SELECT to_jsonb(d)->'methode' FROM public.fact_saison_historique d WHERE d.saison_id = h.saison_id
+              ORDER BY d.collecte_le DESC LIMIT 1) THEN score_pepite_corrige END AS score
+    FROM public.fact_saison_historique h
     WHERE joueur_id = ${joueurId}::text AND saison_id = ${saison}
     ORDER BY collecte_le DESC LIMIT 20
   `).reverse() as Releve[];
@@ -63,6 +67,7 @@ export async function getSemaine(saison: string, ligues: string[], ageMax: numbe
     JOIN public.dim_equipes e ON e.equipe_id = h.equipe_id
     WHERE h.saison_id = ${saison} AND h.collecte_le = (SELECT jour FROM dernier)
       AND h.age <= ${ageMax}::int AND h.ligue_id = ANY(${ligues}::text[])
+      AND to_jsonb(h)->'methode' IS NOT DISTINCT FROM to_jsonb(a)->'methode' -- même calcul de la note
       AND h.poste_id = a.poste_id AND h.minutes > a.minutes
       AND ABS(h.score_pepite_corrige - a.score_pepite_corrige) >= 1
     ORDER BY ecart DESC

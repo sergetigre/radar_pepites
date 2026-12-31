@@ -72,6 +72,14 @@ const fr = {
     pct_save_pct: "% Arrêts",
     pct_clean_sheets_pct: "Clean sheets",
     pct_long_balls_pct: "Passes longues",
+    pct_npgoals_p90: "Buts sans penalty/90",
+    pct_npxg_p90: "xG sans penalty/90",
+    pct_passes_tiers_p90: "Passes dernier tiers/90",
+    pct_centres_p90: "Centres réussis/90",
+    pct_recuperations_p90: "Récupérations/90",
+    pct_gagnes_haut_p90: "Ballons gagnés haut/90",
+    pct_duels_sol_pct: "Duels au sol",
+    pct_duels_aeriens_pct: "Duels aériens",
   },
   // Versions compactes utilisées dans les légendes de graphiques
   // Progression (peu de place) — mêmes métriques, abrégées.
@@ -343,7 +351,7 @@ const fr = {
   },
   avancees: {
     title: "Statistiques avancées",
-    hint: "Par match de 90 minutes. La barre donne le rang à son poste : plus elle est longue, mieux c'est, y compris pour les erreurs et les ballons perdus. Ces statistiques ne comptent pas dans le Score Pépite.",
+    hint: "Par match de 90 minutes. La barre donne le rang à son poste : plus elle est longue, mieux c'est, y compris pour les erreurs et les ballons perdus. Certaines comptent aussi dans le Score Pépite.",
     stats: {
       npGoals: "Buts sans les penaltys",
       aerialDuelsWonPercentage: "Duels aériens gagnés",
@@ -536,6 +544,10 @@ const fr = {
     keyPass: "Passe qui amène directement un tir.",
     prevented: "Écart entre les buts attendus et les buts encaissés par le gardien.",
     cleanSheet: "Part des matchs terminés sans encaisser de but.",
+    tiersMot: "Dernier tiers",
+    tiers: "Le tiers du terrain le plus proche du but adverse.",
+    hautMot: "Ballons gagnés haut",
+    haut: "Ballons repris à l'adversaire dans ce même dernier tiers.",
   },
   suivi: {
     title: "Suivi des mises à jour",

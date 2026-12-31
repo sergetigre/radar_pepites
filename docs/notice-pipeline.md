@@ -183,8 +183,8 @@ Contenu d'un passage, dans l'ordre (`CHAINE` dans `tools/pipeline_shared.py`) :
 4. Statistiques avancées (`etl/extract/datafc_stats_avancees.py`) : duels, centres,
    dernier tiers, erreurs, sorties de gardien. Elles vont dans
    `public.stats_avancees`, sans passer par silver. Le premier passage reprend
-   aussi les saisons passées (une demi-heure environ). Elles ne comptent pas
-   dans le Score Pépite.
+   aussi les saisons passées (une demi-heure environ). Certaines
+   comptent dans le Score Pépite (`etl/load/avancees_score.py`).
 5. Archivage des anciens fichiers bronze dans `_ARCHIVES_DOUBLONS/`, puis Silver,
    Public et Score Pépite.
 6. Contrôle des données (`tools/controle_donnees.py`) : joueurs disparus d'un

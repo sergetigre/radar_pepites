@@ -40,6 +40,9 @@ CREATE TABLE IF NOT EXISTS public.fact_saison_historique (
     PRIMARY KEY (joueur_id, saison_id, collecte_le)
 );
 
+-- Version du calcul du Score : deux notes de versions différentes ne se comparent pas.
+ALTER TABLE public.fact_saison_historique ADD COLUMN IF NOT EXISTS methode INT NOT NULL DEFAULT 1;
+
 CREATE INDEX IF NOT EXISTS idx_historique_collecte
     ON public.fact_saison_historique (saison_id, collecte_le);
 

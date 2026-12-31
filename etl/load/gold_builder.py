@@ -30,6 +30,7 @@ sys.path.insert(0, str(DIR_ROOT / "etl" / "transform"))
 from silver_transformer import get_engine  # noqa: E402 — pool_pre_ping/retry Neon
 sys.path.insert(0, str(DIR_ROOT / "etl" / "load"))
 from agregation_saison import agreger_par_saison  # noqa: E402
+from avancees_score import ajouter_avancees  # noqa: E402
 from historique import enregistrer_historique  # noqa: E402
 
 engine = get_engine()
@@ -56,7 +57,9 @@ log = logging.getLogger("RadarPepites.GoldBuilder")
 
 # ---------------------------------------------------------------------------
 # Poids par poste — rating Sofascore EXCLU
-# Duels aériens absents : aucune des deux sources ne les fournit.
+# Buts et xG sans les penaltys (np). Les ajouts du 31/12/2026 ont été retenus
+# quand ils rendaient la note plus stable d'une saison à l'autre ou plus proche
+# de la valeur marchande. Changer la méthode : METHODE dans historique.py.
 # ---------------------------------------------------------------------------
 
 POIDS_PAR_POSTE = {
@@ -69,26 +72,32 @@ POIDS_PAR_POSTE = {
         "pct_passes_pct":       0.15,
     },
     "CB": {
-        "pct_interceptions_p90": 0.31,
-        "pct_tackles_p90":       0.25,
-        "pct_degagements_p90":   0.23,
-        "pct_passes_pct":        0.21,
+        "pct_interceptions_p90": 0.24,
+        "pct_tackles_p90":       0.17,
+        "pct_degagements_p90":   0.17,
+        "pct_passes_pct":        0.17,
+        "pct_duels_aeriens_pct": 0.15,
+        "pct_passes_tiers_p90":  0.10,
     },
     "LB": {
-        "pct_key_passes_p90":    0.22,
-        "pct_tackles_p90":       0.18,
-        "pct_dribbles_p90":      0.18,
-        "pct_passes_pct":        0.17,
-        "pct_interceptions_p90": 0.15,
-        "pct_assists_p90":       0.10,
+        "pct_key_passes_p90":    0.18,
+        "pct_tackles_p90":       0.15,
+        "pct_dribbles_p90":      0.15,
+        "pct_passes_pct":        0.12,
+        "pct_centres_p90":       0.11,
+        "pct_passes_tiers_p90":  0.11,
+        "pct_interceptions_p90": 0.10,
+        "pct_assists_p90":       0.08,
     },
     "RB": {
-        "pct_key_passes_p90":    0.22,
-        "pct_tackles_p90":       0.18,
-        "pct_dribbles_p90":      0.18,
-        "pct_passes_pct":        0.17,
-        "pct_interceptions_p90": 0.15,
-        "pct_assists_p90":       0.10,
+        "pct_key_passes_p90":    0.18,
+        "pct_tackles_p90":       0.15,
+        "pct_dribbles_p90":      0.15,
+        "pct_passes_pct":        0.12,
+        "pct_centres_p90":       0.11,
+        "pct_passes_tiers_p90":  0.11,
+        "pct_interceptions_p90": 0.10,
+        "pct_assists_p90":       0.08,
     },
     "DM": {
         "pct_tackles_p90":       0.25,
@@ -98,43 +107,54 @@ POIDS_PAR_POSTE = {
         "pct_degagements_p90":   0.12,
     },
     "CM": {
-        "pct_passes_pct":        0.22,
-        "pct_key_passes_p90":    0.22,
-        "pct_tackles_p90":       0.18,
-        "pct_interceptions_p90": 0.18,
-        "pct_xg_p90":            0.10,
-        "pct_assists_p90":       0.10,
+        "pct_passes_pct":        0.17,
+        "pct_key_passes_p90":    0.17,
+        "pct_passes_tiers_p90":  0.13,
+        "pct_tackles_p90":       0.12,
+        "pct_interceptions_p90": 0.12,
+        "pct_recuperations_p90": 0.10,
+        "pct_npxg_p90":          0.07,
+        "pct_assists_p90":       0.07,
+        "pct_duels_sol_pct":     0.05,
     },
     "AM": {
-        "pct_xg_p90":            0.22,
-        "pct_xag_p90":           0.22,
-        "pct_key_passes_p90":    0.18,
-        "pct_assists_p90":       0.18,
+        "pct_npxg_p90":          0.18,
+        "pct_xag_p90":           0.18,
+        "pct_key_passes_p90":    0.15,
+        "pct_assists_p90":       0.15,
+        "pct_npgoals_p90":       0.12,
         "pct_dribbles_p90":      0.10,
-        "pct_goals_p90":         0.10,
+        "pct_passes_tiers_p90":  0.07,
+        "pct_gagnes_haut_p90":   0.05,
     },
     "LW": {
-        "pct_goals_p90":         0.22,
-        "pct_xg_p90":            0.20,
-        "pct_dribbles_p90":      0.20,
-        "pct_key_passes_p90":    0.15,
-        "pct_assists_p90":       0.13,
-        "pct_shots_p90":         0.10,
+        "pct_npgoals_p90":       0.20,
+        "pct_npxg_p90":          0.18,
+        "pct_dribbles_p90":      0.14,
+        "pct_key_passes_p90":    0.14,
+        "pct_assists_p90":       0.12,
+        "pct_passes_tiers_p90":  0.08,
+        "pct_shots_p90":         0.07,
+        "pct_gagnes_haut_p90":   0.07,
     },
     "RW": {
-        "pct_goals_p90":         0.22,
-        "pct_xg_p90":            0.20,
-        "pct_dribbles_p90":      0.20,
-        "pct_key_passes_p90":    0.15,
-        "pct_assists_p90":       0.13,
-        "pct_shots_p90":         0.10,
+        "pct_npgoals_p90":       0.20,
+        "pct_npxg_p90":          0.18,
+        "pct_dribbles_p90":      0.14,
+        "pct_key_passes_p90":    0.14,
+        "pct_assists_p90":       0.12,
+        "pct_passes_tiers_p90":  0.08,
+        "pct_shots_p90":         0.07,
+        "pct_gagnes_haut_p90":   0.07,
     },
     "FW": {
-        "pct_goals_p90":         0.33,
-        "pct_xg_p90":            0.26,
-        "pct_shots_p90":         0.18,
-        "pct_assists_p90":       0.12,
-        "pct_dribbles_p90":      0.11,
+        "pct_npgoals_p90":       0.31,
+        "pct_npxg_p90":          0.24,
+        "pct_shots_p90":         0.12,
+        "pct_assists_p90":       0.11,
+        "pct_dribbles_p90":      0.09,
+        "pct_duels_aeriens_pct": 0.07,
+        "pct_gagnes_haut_p90":   0.06,
     },
     "MF":    "CM",
     "DF":    "CB",
@@ -179,6 +199,13 @@ def prepare_columns():
             ADD COLUMN IF NOT EXISTS pct_saves_p90          FLOAT,
             ADD COLUMN IF NOT EXISTS pct_clean_sheets_pct   FLOAT,
             ADD COLUMN IF NOT EXISTS pct_long_balls_pct     FLOAT,
+            ADD COLUMN IF NOT EXISTS pct_npgoals_p90        FLOAT,
+            ADD COLUMN IF NOT EXISTS pct_npxg_p90           FLOAT,
+            ADD COLUMN IF NOT EXISTS pct_passes_tiers_p90   FLOAT,
+            ADD COLUMN IF NOT EXISTS pct_centres_p90        FLOAT,
+            ADD COLUMN IF NOT EXISTS pct_recuperations_p90  FLOAT,
+            ADD COLUMN IF NOT EXISTS pct_gagnes_haut_p90    FLOAT,
+            ADD COLUMN IF NOT EXISTS pct_duels_sol_pct      FLOAT,
             ADD COLUMN IF NOT EXISTS score_pepite           FLOAT,
             ADD COLUMN IF NOT EXISTS score_pepite_corrige   FLOAT,
             ADD COLUMN IF NOT EXISTS score_rang_ligue       INT,
@@ -235,6 +262,16 @@ def load_fact_stats() -> pd.DataFrame:
     return df
 
 
+def load_avancees() -> pd.DataFrame:
+    """Remplies par etl/extract/datafc_stats_avancees.py, qui crée la table."""
+    with engine.begin() as conn:
+        conn.exec_driver_sql((DIR_ROOT / "db" / "schema" / "20_create_stats_avancees.sql").read_text(encoding="utf-8"))
+    df = pd.read_sql("SELECT joueur_id, saison_id, minutes, stats FROM public.stats_avancees", engine)
+    if df.empty:
+        log.warning("  Aucune statistique avancee : le Score se calcule sans elles")
+    return df
+
+
 def compute_percentiles(df: pd.DataFrame) -> pd.DataFrame:
     mapping = {
         "buts_p90":          "pct_goals_p90",
@@ -255,6 +292,13 @@ def compute_percentiles(df: pd.DataFrame) -> pd.DataFrame:
         "saves_p90":         "pct_saves_p90",
         "clean_sheets_pct":  "pct_clean_sheets_pct",
         "long_balls_pct":    "pct_long_balls_pct",
+        "npgoals_p90":       "pct_npgoals_p90",
+        "npxg_p90":          "pct_npxg_p90",
+        "passes_tiers_p90":  "pct_passes_tiers_p90",
+        "centres_p90":       "pct_centres_p90",
+        "recuperations_p90": "pct_recuperations_p90",
+        "gagnes_haut_p90":   "pct_gagnes_haut_p90",
+        "duels_sol_pct":     "pct_duels_sol_pct",
     }
 
     mask_joueurs  = df["minutes"] >= MIN_MINUTES_JOUEURS
@@ -351,6 +395,9 @@ COLS_SCORE = [
     "pct_passes_pct", "pct_goals_prevented",
     "pct_save_pct", "pct_saves_p90",
     "pct_clean_sheets_pct", "pct_long_balls_pct",
+    "pct_npgoals_p90", "pct_npxg_p90", "pct_passes_tiers_p90",
+    "pct_centres_p90", "pct_recuperations_p90",
+    "pct_gagnes_haut_p90", "pct_duels_sol_pct",
     "score_pepite", "score_pepite_corrige",
     "score_rang_ligue", "score_rang_global",
 ]
@@ -511,6 +558,7 @@ def run():
         df = load_fact_stats()
         df = agreger_par_saison(df, COEFF_LIGUE)
         log.info(f"  {len(df)} joueurs-saisons, dont {(df['nb_clubs'] > 1).sum()} avec plusieurs clubs")
+        df = ajouter_avancees(df, load_avancees())
         df = compute_percentiles(df)
         df = compute_score_pepite(df)
         df = compute_rangs(df)

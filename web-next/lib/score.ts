@@ -27,6 +27,9 @@ export function expliquerScore(
   });
   const total = presentes.reduce((s, p) => s + p.poids, 0);
   if (total === 0) return null;
+  // Le calcul a changé depuis cette note : l'expliquer avec les nouveaux poids serait faux.
+  const recalcule = presentes.reduce((s, p) => s + p.rang * p.poids, 0) / total;
+  if (Math.abs(recalcule - row.score_pepite) > 0.1) return null;
   const parts = presentes
     .map((p) => ({ ...p, poids: p.poids / total, points: (p.rang * p.poids) / total, maximum: (100 * p.poids) / total }))
     .sort((a, b) => b.points - a.points);

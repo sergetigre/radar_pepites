@@ -155,6 +155,11 @@ export async function getJoueurFiche(joueurId: number, saison: string): Promise<
       f.pct_tackles_p90, f.pct_interceptions_p90,
       f.pct_degagements_p90,
       f.pct_passes_pct,
+      -- Absentes de la table jusqu'au premier calcul du nouveau Score.
+      to_jsonb(f)->'pct_npgoals_p90' AS pct_npgoals_p90, to_jsonb(f)->'pct_npxg_p90' AS pct_npxg_p90,
+      to_jsonb(f)->'pct_passes_tiers_p90' AS pct_passes_tiers_p90, to_jsonb(f)->'pct_centres_p90' AS pct_centres_p90,
+      to_jsonb(f)->'pct_recuperations_p90' AS pct_recuperations_p90, to_jsonb(f)->'pct_gagnes_haut_p90' AS pct_gagnes_haut_p90,
+      to_jsonb(f)->'pct_duels_sol_pct' AS pct_duels_sol_pct, f.pct_duels_aeriens_pct,
       f.score_pepite, f.score_pepite_corrige,
       f.score_rang_ligue, f.score_rang_global,
       f.rating, f.has_fbref_data, f.has_sofascore_data,

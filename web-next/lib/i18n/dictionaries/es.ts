@@ -65,6 +65,14 @@ const es = {
     pct_save_pct: "% Paradas",
     pct_clean_sheets_pct: "Porterías a cero",
     pct_long_balls_pct: "Pases largos",
+    pct_npgoals_p90: "Goles sin penaltis/90",
+    pct_npxg_p90: "xG sin penaltis/90",
+    pct_passes_tiers_p90: "Pases último tercio/90",
+    pct_centres_p90: "Centros acertados/90",
+    pct_recuperations_p90: "Recuperaciones/90",
+    pct_gagnes_haut_p90: "Balones ganados arriba/90",
+    pct_duels_sol_pct: "Duelos en el suelo",
+    pct_duels_aeriens_pct: "Duelos aéreos",
   },
   metricsShort: {
     buts_p90: "Goles/90",
@@ -332,7 +340,7 @@ const es = {
   },
   avancees: {
     title: "Estadísticas avanzadas",
-    hint: "Por 90 minutos. La barra muestra el rango en su posición: cuanto más larga, mejor, también para los errores y los balones perdidos. Estas estadísticas no cuentan en el Score Pépite.",
+    hint: "Por 90 minutos. La barra muestra el rango en su posición: cuanto más larga, mejor, también para los errores y los balones perdidos. Algunas cuentan también en el Score Pépite.",
     stats: {
       npGoals: "Goles sin penaltis",
       aerialDuelsWonPercentage: "Duelos aéreos ganados",
@@ -525,6 +533,10 @@ const es = {
     keyPass: "Pase que lleva directamente a un tiro.",
     prevented: "Diferencia entre los goles esperados y los encajados por el portero.",
     cleanSheet: "Porcentaje de partidos terminados sin encajar goles.",
+    tiersMot: "Último tercio",
+    tiers: "El tercio del campo más cercano a la portería rival.",
+    hautMot: "Balones ganados arriba",
+    haut: "Balones recuperados en ese mismo último tercio.",
   },
   suivi: {
     title: "Estado de las actualizaciones",

@@ -3,7 +3,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { estFaible, estFort } from "@/lib/rangs";
 import { estPourcentage, type LigneAvancee } from "@/lib/stats-avancees";
 
-// Duels, centres, erreurs... : la valeur et le rang au poste, hors Score Pépite.
+// Duels, centres, erreurs... : la valeur et le rang au poste.
 export function StatsAvancees({ lignes, locale, t }: { lignes: LigneAvancee[]; locale: string; t: Dictionary }) {
   if (lignes.length === 0) return null;
   const A = t.avancees;

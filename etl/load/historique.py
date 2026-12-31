@@ -38,6 +38,11 @@ COLONNES = [
 ]
 
 
+# À augmenter quand les poids du Score changent, pour ne pas prendre le changement
+# pour une hausse ou une baisse des joueurs.
+METHODE = 2
+
+
 def dates_de_collecte(noms_fichiers, charge_le: datetime | None = None) -> dict[str, date]:
     """{'2026-2027': date du fichier de stats le plus récent de la saison}
 
@@ -79,8 +84,8 @@ def enregistrer_historique(conn, log, dir_bronze: Path = DIR_BRONZE):
               AND date_trunc('week', collecte_le) = date_trunc('week', CAST(:jour AS date))
         """), p)
         n = conn.execute(text(f"""
-            INSERT INTO public.fact_saison_historique (collecte_le, {cols})
-            SELECT :jour, {cols} FROM public.fact_saison WHERE saison_id = :saison
+            INSERT INTO public.fact_saison_historique (collecte_le, methode, {cols})
+            SELECT :jour, {METHODE}, {cols} FROM public.fact_saison WHERE saison_id = :saison
         """), p).rowcount
         log.info(f"  Historique : {saison} au {dates[saison]}, {n} joueurs")
 

@@ -77,6 +77,8 @@ export default async function MethodePage() {
             [t.metrics.pct_key_passes_p90.replace("/90", ""), t.lexique.keyPass],
             [t.metrics.pct_goals_prevented, t.lexique.prevented],
             [t.metrics.pct_clean_sheets_pct, t.lexique.cleanSheet],
+            [t.lexique.tiersMot, t.lexique.tiers],
+            [t.lexique.hautMot, t.lexique.haut],
           ].map(([mot, sens]) => (
             <div key={mot}>
               <dt className="font-bold">{mot}</dt>
