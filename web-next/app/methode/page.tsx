@@ -79,6 +79,7 @@ export default async function MethodePage() {
             [t.metrics.pct_clean_sheets_pct, t.lexique.cleanSheet],
             [t.lexique.tiersMot, t.lexique.tiers],
             [t.lexique.hautMot, t.lexique.haut],
+            [t.lexique.dribbleMot, t.lexique.dribble],
           ].map(([mot, sens]) => (
             <div key={mot}>
               <dt className="font-bold">{mot}</dt>

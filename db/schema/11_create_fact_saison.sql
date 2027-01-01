@@ -94,3 +94,10 @@ ALTER TABLE public.fact_saison
     ADD COLUMN IF NOT EXISTS pct_recuperations_p90 FLOAT,
     ADD COLUMN IF NOT EXISTS pct_gagnes_haut_p90   FLOAT,
     ADD COLUMN IF NOT EXISTS pct_duels_sol_pct     FLOAT;
+ALTER TABLE public.fact_saison
+    ADD COLUMN IF NOT EXISTS dribbles_subis_p90     FLOAT,
+    ADD COLUMN IF NOT EXISTS pct_dribbles_subis_p90 FLOAT,  -- 100 = le moins dribblé
+    ADD COLUMN IF NOT EXISTS ballons_captes_p90     FLOAT,
+    ADD COLUMN IF NOT EXISTS pct_ballons_captes_p90 FLOAT,
+    ADD COLUMN IF NOT EXISTS sorties_p90            FLOAT,
+    ADD COLUMN IF NOT EXISTS pct_sorties_p90        FLOAT;

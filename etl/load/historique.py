@@ -40,7 +40,7 @@ COLONNES = [
 
 # À augmenter quand les poids du Score changent, pour ne pas prendre le changement
 # pour une hausse ou une baisse des joueurs.
-METHODE = 2
+METHODE = 3
 
 
 def dates_de_collecte(noms_fichiers, charge_le: datetime | None = None) -> dict[str, date]:

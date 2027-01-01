@@ -16,6 +16,9 @@ PAR_90 = {
     "centres_p90": "accurateCrosses",
     "recuperations_p90": "ballRecovery",
     "gagnes_haut_p90": "possessionWonAttThird",
+    "dribbles_subis_p90": "dribbledPast",
+    "ballons_captes_p90": "highClaims",
+    "sorties_p90": "successfulRunsOut",
 }
 POURCENTAGES = {
     "duels_aeriens_pct": "aerialDuelsWonPercentage",

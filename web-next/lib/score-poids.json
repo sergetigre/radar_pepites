@@ -1,40 +1,43 @@
 {
   "postes": {
     "GK": {
-      "pct_goals_prevented": 0.25,
-      "pct_save_pct": 0.2,
-      "pct_saves_p90": 0.15,
-      "pct_clean_sheets_pct": 0.15,
-      "pct_long_balls_pct": 0.1,
-      "pct_passes_pct": 0.15
+      "pct_save_pct": 0.25,
+      "pct_goals_prevented": 0.2,
+      "pct_clean_sheets_pct": 0.16,
+      "pct_long_balls_pct": 0.16,
+      "pct_ballons_captes_p90": 0.12,
+      "pct_sorties_p90": 0.11
     },
     "CB": {
-      "pct_interceptions_p90": 0.24,
-      "pct_tackles_p90": 0.17,
-      "pct_degagements_p90": 0.17,
+      "pct_duels_aeriens_pct": 0.2,
+      "pct_passes_tiers_p90": 0.17,
       "pct_passes_pct": 0.17,
-      "pct_duels_aeriens_pct": 0.15,
-      "pct_passes_tiers_p90": 0.1
+      "pct_duels_sol_pct": 0.12,
+      "pct_interceptions_p90": 0.12,
+      "pct_recuperations_p90": 0.12,
+      "pct_dribbles_subis_p90": 0.1
     },
     "LB": {
-      "pct_key_passes_p90": 0.18,
-      "pct_tackles_p90": 0.15,
-      "pct_dribbles_p90": 0.15,
-      "pct_passes_pct": 0.12,
-      "pct_centres_p90": 0.11,
-      "pct_passes_tiers_p90": 0.11,
-      "pct_interceptions_p90": 0.1,
-      "pct_assists_p90": 0.08
+      "pct_passes_tiers_p90": 0.2,
+      "pct_passes_pct": 0.13,
+      "pct_xag_p90": 0.11,
+      "pct_key_passes_p90": 0.1,
+      "pct_centres_p90": 0.1,
+      "pct_dribbles_p90": 0.1,
+      "pct_duels_sol_pct": 0.1,
+      "pct_tackles_p90": 0.08,
+      "pct_dribbles_subis_p90": 0.08
     },
     "RB": {
-      "pct_key_passes_p90": 0.18,
-      "pct_tackles_p90": 0.15,
-      "pct_dribbles_p90": 0.15,
-      "pct_passes_pct": 0.12,
-      "pct_centres_p90": 0.11,
-      "pct_passes_tiers_p90": 0.11,
-      "pct_interceptions_p90": 0.1,
-      "pct_assists_p90": 0.08
+      "pct_passes_tiers_p90": 0.2,
+      "pct_passes_pct": 0.13,
+      "pct_xag_p90": 0.11,
+      "pct_key_passes_p90": 0.1,
+      "pct_centres_p90": 0.1,
+      "pct_dribbles_p90": 0.1,
+      "pct_duels_sol_pct": 0.1,
+      "pct_tackles_p90": 0.08,
+      "pct_dribbles_subis_p90": 0.08
     },
     "DM": {
       "pct_tackles_p90": 0.25,
@@ -44,44 +47,42 @@
       "pct_degagements_p90": 0.12
     },
     "CM": {
-      "pct_passes_pct": 0.17,
-      "pct_key_passes_p90": 0.17,
-      "pct_passes_tiers_p90": 0.13,
-      "pct_tackles_p90": 0.12,
-      "pct_interceptions_p90": 0.12,
-      "pct_recuperations_p90": 0.1,
-      "pct_npxg_p90": 0.07,
-      "pct_assists_p90": 0.07,
-      "pct_duels_sol_pct": 0.05
+      "pct_passes_tiers_p90": 0.22,
+      "pct_passes_pct": 0.18,
+      "pct_key_passes_p90": 0.14,
+      "pct_recuperations_p90": 0.11,
+      "pct_xag_p90": 0.1,
+      "pct_interceptions_p90": 0.09,
+      "pct_duels_sol_pct": 0.08,
+      "pct_npxg_p90": 0.08
     },
     "AM": {
-      "pct_npxg_p90": 0.18,
-      "pct_xag_p90": 0.18,
-      "pct_key_passes_p90": 0.15,
-      "pct_assists_p90": 0.15,
-      "pct_npgoals_p90": 0.12,
-      "pct_dribbles_p90": 0.1,
-      "pct_passes_tiers_p90": 0.07,
-      "pct_gagnes_haut_p90": 0.05
+      "pct_passes_tiers_p90": 0.18,
+      "pct_npgoals_p90": 0.17,
+      "pct_npxg_p90": 0.15,
+      "pct_xag_p90": 0.15,
+      "pct_key_passes_p90": 0.14,
+      "pct_dribbles_p90": 0.13,
+      "pct_assists_p90": 0.08
     },
     "LW": {
-      "pct_npgoals_p90": 0.2,
-      "pct_npxg_p90": 0.18,
-      "pct_dribbles_p90": 0.14,
-      "pct_key_passes_p90": 0.14,
-      "pct_assists_p90": 0.12,
-      "pct_passes_tiers_p90": 0.08,
-      "pct_shots_p90": 0.07,
+      "pct_npgoals_p90": 0.16,
+      "pct_dribbles_p90": 0.16,
+      "pct_npxg_p90": 0.15,
+      "pct_passes_tiers_p90": 0.14,
+      "pct_xag_p90": 0.13,
+      "pct_key_passes_p90": 0.11,
+      "pct_assists_p90": 0.08,
       "pct_gagnes_haut_p90": 0.07
     },
     "RW": {
-      "pct_npgoals_p90": 0.2,
-      "pct_npxg_p90": 0.18,
-      "pct_dribbles_p90": 0.14,
-      "pct_key_passes_p90": 0.14,
-      "pct_assists_p90": 0.12,
-      "pct_passes_tiers_p90": 0.08,
-      "pct_shots_p90": 0.07,
+      "pct_npgoals_p90": 0.16,
+      "pct_dribbles_p90": 0.16,
+      "pct_npxg_p90": 0.15,
+      "pct_passes_tiers_p90": 0.14,
+      "pct_xag_p90": 0.13,
+      "pct_key_passes_p90": 0.11,
+      "pct_assists_p90": 0.08,
       "pct_gagnes_haut_p90": 0.07
     },
     "FW": {
