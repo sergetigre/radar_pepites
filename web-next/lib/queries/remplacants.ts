@@ -1,5 +1,6 @@
 import { statsDuPoste } from "@/lib/charts-config";
 import { query } from "@/lib/db";
+import { completer } from "@/lib/queries/stats-avancees";
 import { DEFAULT_AGE_MAX } from "@/lib/filters";
 import { MINUTES_FIABLES, MINUTES_FIABLES_GARDIEN } from "@/lib/recherche";
 import { comparerProfils, ressemblance, type CriteresRemplacant } from "@/lib/remplacants";
@@ -34,7 +35,7 @@ export async function trouverRemplacants(
   confirmes = false
 ): Promise<{ total: number; joueurs: Remplacant[] }> {
   const budget = c.budget === null ? null : Math.round(c.budget * 1_000_000);
-  const rows = (await query`
+  const lus = (await query`
     SELECT
       f.joueur_id, j.nom_complet AS joueur, f.age,
       f.equipes AS equipe, l.nom_complet AS ligue, f.ligue_id, e.team_id_ss,
@@ -60,6 +61,7 @@ export async function trouverRemplacants(
         AND (${c.pied}::text = '' OR j.pied_dominant IN (${c.pied}::text, 'Both'))
       ))
   `) as Candidat[];
+  const rows = await completer(lus, saison, [poste]);
 
   const cible = rows.find((r) => r.joueur_id === joueurId);
   if (!cible) return { total: 0, joueurs: [] };

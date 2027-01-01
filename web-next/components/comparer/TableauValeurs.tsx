@@ -1,6 +1,6 @@
 import { ValeurTeintee } from "@/components/ui/ValeurTeintee";
 import { formatNumber } from "@/lib/format";
-import { lireRang } from "@/lib/rangs";
+import { lireRang, MOINS_EST_MIEUX } from "@/lib/rangs";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 export type LigneValeur = { label: string; col: string; type?: "entier" | "neutre" };
@@ -39,13 +39,13 @@ export function TableauValeurs({
               return typeof v === "number" && Number.isFinite(v) ? Number(v.toFixed(type ? 0 : 2)) : null;
             });
             const connus = nombres.filter((n): n is number => n !== null);
-            const max = Math.max(...connus);
-            const comparable = !type && connus.length === joueurs.length && connus.some((n) => n !== max);
+            const meilleure = MOINS_EST_MIEUX.includes(col) ? Math.min(...connus) : Math.max(...connus);
+            const comparable = !type && connus.length === joueurs.length && connus.some((n) => n !== meilleure);
             return (
               <tr key={col}>
                 <th scope="row" className="font-semibold">{label}</th>
                 {nombres.map((n, i) => {
-                  const gagne = comparable && n === max;
+                  const gagne = comparable && n === meilleure;
                   return (
                     <td key={i} className={gagne ? "stat-best" : ""}>
                       {gagne && <span title={meilleur} aria-label={meilleur}>★ </span>}

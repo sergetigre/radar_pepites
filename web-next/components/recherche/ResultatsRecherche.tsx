@@ -15,11 +15,8 @@ import { formatNumber, formatValeur, moisAnnee } from "@/lib/format";
 import { flagImageUrl, ligueLogoInvert, ligueLogoUrl, teamLogoUrl } from "@/lib/media";
 import type { ResultatRecherche } from "@/lib/queries/recherche";
 import { lireRang } from "@/lib/rangs";
-import { PAR_PAGE, STATS, type Recherche, type Stat } from "@/lib/recherche";
+import { PAR_PAGE, reperes, STATS, type Recherche } from "@/lib/recherche";
 import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
-
-const STATS_PAR_DEFAUT: Stat[] = ["buts_p90", "key_passes_p90", "tackles_p90"];
-const STATS_GARDIEN_PAR_DEFAUT: Stat[] = ["saves_p90", "goals_prevented"];
 
 export function ResultatsRecherche({
   resultats,
@@ -45,7 +42,7 @@ export function ResultatsRecherche({
   // Colonnes : les stats filtrées ou triées, sinon quelques repères.
   const choisies = STATS.filter((s) => recherche.stats[s] !== undefined || recherche.tri === s);
   const gardiens = recherche.postes.every((p) => p === "GK");
-  const colonnes = choisies.length ? choisies : gardiens ? STATS_GARDIEN_PAR_DEFAUT : STATS_PAR_DEFAUT;
+  const colonnes = choisies.length ? choisies : reperes(recherche.postes);
 
   const avecForme = recherche.formeMin !== null || recherche.tri === "forme";
 
@@ -107,6 +104,7 @@ export function ResultatsRecherche({
               joueurs={resultats}
               saison={recherche.saison}
               gardiens={gardiens}
+              premiere={colonnes[0]}
               minutesMin={recherche.minutesMin}
             />
           ) : (

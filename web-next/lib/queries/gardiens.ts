@@ -1,4 +1,5 @@
 import { query } from "@/lib/db";
+import { completer } from "@/lib/queries/stats-avancees";
 
 export type GkFiche = {
   joueur_id: number;
@@ -73,7 +74,7 @@ export async function getGkFiche(joueurId: number, saison: string): Promise<GkFi
       AND f.poste_id = 'GK'
     LIMIT 1
   `;
-  return (rows[0] as GkFiche) ?? null;
+  return (await completer(rows as GkFiche[], saison, ["GK"]))[0] ?? null;
 }
 
 export type ProgressionGkRow = {

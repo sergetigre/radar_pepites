@@ -1,9 +1,9 @@
 import { formatNumber } from "@/lib/format";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { estFaible, estFort } from "@/lib/rangs";
-import { estPourcentage, type LigneAvancee } from "@/lib/stats-avancees";
+import type { LigneAvancee } from "@/lib/stats-avancees";
 
-// Duels, centres, erreurs... : la valeur et le rang au poste.
+// Fautes subies, ballons perdus, erreurs : la valeur et le rang au poste.
 export function StatsAvancees({ lignes, locale, t }: { lignes: LigneAvancee[]; locale: string; t: Dictionary }) {
   if (lignes.length === 0) return null;
   const A = t.avancees;
@@ -20,8 +20,7 @@ export function StatsAvancees({ lignes, locale, t }: { lignes: LigneAvancee[]; l
               <dt className="font-semibold leading-tight">{A.stats[stat]}</dt>
               <dd className="tabular-nums text-right">
                 <b className="font-display text-xl">
-                  {formatNumber(valeur, estPourcentage(stat) ? 0 : 2, locale)}
-                  {estPourcentage(stat) && " %"}
+                  {formatNumber(valeur, 2, locale)}
                 </b>
                 <span className="text-sm text-text-muted inline-block w-[66px]">{Math.round(rang)} / 100</span>
               </dd>

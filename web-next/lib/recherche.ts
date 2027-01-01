@@ -5,14 +5,36 @@ import { ALL_POSTES } from "@/lib/constants/postes";
 import { getParam, parseList } from "@/lib/filters";
 
 // Stats proposées en seuil minimum. La clé sert de paramètre d'URL et de nom
-// de colonne dans public.fact_saison (requête : lib/queries/recherche.ts).
+// de colonne (requête : lib/queries/recherche.ts).
+/** Statistiques avancées, lues dans public.stats_avancees. */
+export const STATS_AVANCEES = [
+  "npgoals_p90", "npxg_p90", "passes_tiers_p90", "centres_p90",
+  "recuperations_p90", "gagnes_haut_p90", "duels_sol_pct", "duels_aeriens_pct",
+] as const;
 export const STATS_JOUEUR = [
   "buts_p90", "xg_p90", "passes_dec_p90", "xag_p90", "key_passes_p90",
-  "dribbles_p90", "tackles_p90", "interceptions_p90", "passes_pct",
+  "dribbles_p90", "tackles_p90", "interceptions_p90", "passes_pct", ...STATS_AVANCEES,
 ] as const;
 export const STATS_GARDIEN = ["saves_p90", "goals_prevented"] as const;
 export const STATS = [...STATS_JOUEUR, ...STATS_GARDIEN] as const;
 export type Stat = (typeof STATS)[number];
+
+// Colonnes montrées d'office quand on cherche un seul type de poste.
+const LATERAL: Stat[] = ["passes_tiers_p90", "centres_p90", "duels_sol_pct"];
+const AILIER: Stat[] = ["npgoals_p90", "key_passes_p90", "dribbles_p90"];
+const CENTRAL: Stat[] = ["duels_aeriens_pct", "duels_sol_pct", "interceptions_p90"];
+const MILIEU: Stat[] = ["passes_tiers_p90", "recuperations_p90", "key_passes_p90"];
+const REPERES: Record<string, Stat[]> = {
+  GK: ["saves_p90", "goals_prevented"],
+  CB: CENTRAL, DF: CENTRAL, LB: LATERAL, RB: LATERAL, CM: MILIEU, MF: MILIEU,
+  AM: ["key_passes_p90", "xag_p90", "npgoals_p90"],
+  LW: AILIER, RW: AILIER,
+  FW: ["npgoals_p90", "npxg_p90", "duels_aeriens_pct"],
+};
+export function reperes(postes: string[]): Stat[] {
+  const premier = REPERES[postes[0]];
+  return premier && postes.every((p) => REPERES[p] === premier) ? premier : ["npgoals_p90", "key_passes_p90", "duels_sol_pct"];
+}
 
 // MF et DF : joueurs dont la source ne donne pas le poste précis (115 U23 en
 // 2025-2026). Sans eux ici, la recherche ne les trouverait jamais.

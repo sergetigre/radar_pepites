@@ -16,13 +16,13 @@ type Axe = Stat | "valeur_marchande";
 type Point = { value: [number, number]; j: ResultatRecherche };
 
 const VUES: { x: Axe; y: Axe }[] = [
-  { x: "valeur_marchande", y: "buts_p90" },
-  { x: "xg_p90", y: "buts_p90" },
+  { x: "npxg_p90", y: "npgoals_p90" },
   { x: "xag_p90", y: "passes_dec_p90" },
+  { x: "duels_sol_pct", y: "duels_aeriens_pct" },
+  { x: "recuperations_p90", y: "passes_tiers_p90" },
   { x: "tackles_p90", y: "interceptions_p90" },
 ];
 const VUES_GARDIENS: typeof VUES = [
-  { x: "valeur_marchande", y: "saves_p90" },
   { x: "saves_p90", y: "goals_prevented" },
 ];
 
@@ -34,18 +34,20 @@ export function NuageRecherche({
   joueurs,
   saison,
   gardiens,
+  premiere,
   minutesMin,
 }: {
   joueurs: ResultatRecherche[];
   saison: string;
   gardiens: boolean;
+  premiere: Stat; // la stat la plus utile au poste cherché
   minutesMin: number | null;
 }) {
   const router = useRouter();
   const { t, tf, locale } = useI18n();
   const { theme } = useTheme();
   const c = CHART_COLORS[theme];
-  const vues = gardiens ? VUES_GARDIENS : VUES;
+  const vues: typeof VUES = [{ x: "valeur_marchande", y: premiere }, ...(gardiens ? VUES_GARDIENS : VUES)];
   const [choix, setChoix] = useState(0);
   const { x, y } = vues[choix] ?? vues[0];
 

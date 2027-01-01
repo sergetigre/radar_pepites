@@ -3,11 +3,13 @@ import { getParam } from "@/lib/filters";
 // Score sur mesure : l'importance donnée à chaque statistique est dans l'URL,
 // donc un classement se partage par son lien.
 export const STATS_CHAMP = [
-  "pct_goals_p90", "pct_xg_p90", "pct_shots_p90", "pct_assists_p90", "pct_xag_p90", "pct_key_passes_p90",
-  "pct_dribbles_p90", "pct_passes_pct", "pct_tackles_p90", "pct_interceptions_p90", "pct_degagements_p90",
+  "pct_goals_p90", "pct_xg_p90", "pct_npgoals_p90", "pct_npxg_p90", "pct_shots_p90", "pct_assists_p90", "pct_xag_p90", "pct_key_passes_p90",
+  "pct_passes_tiers_p90", "pct_centres_p90", "pct_dribbles_p90", "pct_passes_pct", "pct_duels_sol_pct", "pct_duels_aeriens_pct",
+  "pct_dribbles_subis_p90", "pct_recuperations_p90", "pct_gagnes_haut_p90", "pct_tackles_p90", "pct_interceptions_p90", "pct_degagements_p90",
 ] as const;
 export const STATS_GK = [
   "pct_goals_prevented", "pct_save_pct", "pct_saves_p90", "pct_clean_sheets_pct", "pct_passes_pct", "pct_long_balls_pct",
+  "pct_ballons_captes_p90", "pct_sorties_p90",
 ] as const;
 export type StatPerso = (typeof STATS_CHAMP)[number] | (typeof STATS_GK)[number];
 export type Poids = Partial<Record<StatPerso, number>>;
@@ -15,10 +17,11 @@ export type Poids = Partial<Record<StatPerso, number>>;
 export const NIVEAUX = [0, 1, 2, 3] as const; // ignorée, un peu, important, essentiel
 
 export const MODELES = {
+  central: { pct_duels_aeriens_pct: 3, pct_duels_sol_pct: 2, pct_interceptions_p90: 2, pct_dribbles_subis_p90: 1, pct_passes_tiers_p90: 1 },
   buteur: { pct_goals_p90: 3, pct_xg_p90: 2, pct_shots_p90: 1 },
   createur: { pct_key_passes_p90: 3, pct_assists_p90: 2, pct_xag_p90: 2 },
   dribbleur: { pct_dribbles_p90: 3, pct_key_passes_p90: 1, pct_shots_p90: 1 },
-  recuperateur: { pct_tackles_p90: 3, pct_interceptions_p90: 3, pct_passes_pct: 1 },
+  recuperateur: { pct_recuperations_p90: 3, pct_interceptions_p90: 2, pct_tackles_p90: 2, pct_duels_sol_pct: 1 },
   complet: { pct_goals_p90: 2, pct_assists_p90: 2, pct_dribbles_p90: 2, pct_tackles_p90: 2, pct_passes_pct: 1 },
 } as const satisfies Record<string, Poids>;
 export type Modele = keyof typeof MODELES;

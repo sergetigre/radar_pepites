@@ -5,7 +5,7 @@ import { BoutonPartager } from "@/components/partage/BoutonPartager";
 import { ChoixSaison } from "@/components/ui/ChoixSaison";
 import { Icon } from "@/components/ui/Icon";
 import { SearchCombobox } from "@/components/ui/SearchCombobox";
-import { ALL_STATS_COMPARE, ALL_STATS_COMPARE_KEYS, statsDuPoste } from "@/lib/charts-config";
+import { statsAComparer } from "@/lib/charts-config";
 import { lienFiche } from "@/lib/fiche";
 import { LegendeTeinte } from "@/components/ui/ValeurTeintee";
 import { formatNumber, formatValeur } from "@/lib/format";
@@ -30,9 +30,9 @@ export async function Comparateur({ sp, gk }: { sp: Params; gk: boolean }) {
     row: row as unknown as Record<string, unknown>,
   }));
 
+  const axes = statsAComparer(choisis.map(({ row }) => ("poste_id" in row && row.poste_id) || (gk ? "GK" : "CM")));
   let titre: string = gk ? tc.titleGk : tc.title;
   if (joueurs.length === 2) {
-    const axes = gk ? statsDuPoste("GK") : ALL_STATS_COMPARE_KEYS.flatMap((k) => ALL_STATS_COMPARE[k]);
     const paires = axes
       .map((a) => joueurs.map((j) => j.row[a]))
       .filter((p): p is number[] => p.every((v) => typeof v === "number"))
@@ -56,6 +56,8 @@ export async function Comparateur({ sp, gk }: { sp: Params; gk: boolean }) {
           { label: M.pct_save_pct, col: "save_pct" },
           { label: M.pct_clean_sheets_pct, col: "clean_sheets_pct" },
           { label: M.pct_long_balls_pct, col: "long_balls_pct" },
+          { label: M.pct_ballons_captes_p90, col: "ballons_captes_p90" },
+          { label: M.pct_sorties_p90, col: "sorties_p90" },
         ]
       : [
           { label: M.pct_goals_p90, col: "buts_p90" },
@@ -67,6 +69,8 @@ export async function Comparateur({ sp, gk }: { sp: Params; gk: boolean }) {
           { label: M.pct_tackles_p90, col: "tackles_p90" },
           { label: M.pct_interceptions_p90, col: "interceptions_p90" },
           { label: M.pct_passes_pct, col: "passes_pct" },
+          ...(["npgoals_p90", "npxg_p90", "passes_tiers_p90", "centres_p90", "recuperations_p90", "gagnes_haut_p90", "dribbles_subis_p90", "duels_sol_pct", "duels_aeriens_pct"] as const)
+            .map((col) => ({ label: M[`pct_${col}`], col })),
         ]),
     { label: t.progression.colMinutes, col: "minutes", type: "neutre" },
     { label: t.progression.colMatches, col: "matchs_joues", type: "neutre" },
@@ -174,7 +178,8 @@ export async function Comparateur({ sp, gk }: { sp: Params; gk: boolean }) {
             <ChoixStats
               key={joueurs.map((j) => j.nom).join()}
               joueurs={joueurs}
-              axesFixes={gk ? statsDuPoste("GK") : undefined}
+              axes={axes}
+              fixes={gk}
             />
             <LegendeTeinte t={t} />
             <TableauValeurs lignes={lignes} joueurs={joueurs} titre={tc.realValues} meilleur={tc.best} locale={locale} t={t} />

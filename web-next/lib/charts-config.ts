@@ -2,23 +2,26 @@
 // forment le radar de la fiche et donnent des points forts et des points faibles : on ne reproche pas à un
 // ailier ses dégagements, ni à un défenseur central ses buts.
 // CM regroupe aussi les milieux défensifs (le pipeline ne les distingue pas).
-const AILIER = ["pct_goals_p90", "pct_assists_p90", "pct_dribbles_p90", "pct_key_passes_p90", "pct_xg_p90", "pct_xag_p90", "pct_shots_p90"];
-const LATERAL = ["pct_tackles_p90", "pct_interceptions_p90", "pct_key_passes_p90", "pct_assists_p90", "pct_xag_p90", "pct_dribbles_p90", "pct_passes_pct"];
-const CENTRAL = ["pct_interceptions_p90", "pct_tackles_p90", "pct_degagements_p90", "pct_passes_pct"];
-const MILIEU = ["pct_passes_pct", "pct_key_passes_p90", "pct_tackles_p90", "pct_interceptions_p90", "pct_xag_p90"];
+// Choisies le 01/01/2027 parmi les stats qui se répètent d'une saison à l'autre.
+// Tacles et dégagements n'y sont plus pour un défenseur central : ils disent
+// surtout combien son équipe subit. Les erreurs non plus : trop rares pour juger.
+const AILIER = ["pct_npgoals_p90", "pct_npxg_p90", "pct_dribbles_p90", "pct_key_passes_p90", "pct_xag_p90", "pct_assists_p90", "pct_passes_tiers_p90", "pct_gagnes_haut_p90"];
+const LATERAL = ["pct_passes_tiers_p90", "pct_centres_p90", "pct_key_passes_p90", "pct_xag_p90", "pct_dribbles_p90", "pct_duels_sol_pct", "pct_tackles_p90", "pct_dribbles_subis_p90"];
+const CENTRAL = ["pct_duels_aeriens_pct", "pct_duels_sol_pct", "pct_interceptions_p90", "pct_dribbles_subis_p90", "pct_recuperations_p90", "pct_passes_tiers_p90", "pct_passes_pct"];
+const MILIEU = ["pct_passes_tiers_p90", "pct_passes_pct", "pct_key_passes_p90", "pct_xag_p90", "pct_recuperations_p90", "pct_interceptions_p90", "pct_duels_sol_pct"];
 const STATS_POSTE: Record<string, string[]> = {
-  GK: ["pct_save_pct", "pct_goals_prevented", "pct_saves_p90", "pct_clean_sheets_pct", "pct_long_balls_pct"],
+  GK: ["pct_save_pct", "pct_goals_prevented", "pct_saves_p90", "pct_clean_sheets_pct", "pct_long_balls_pct", "pct_ballons_captes_p90", "pct_sorties_p90"],
   CB: CENTRAL,
   DF: CENTRAL,
   LB: LATERAL,
   RB: LATERAL,
-  DM: ["pct_tackles_p90", "pct_interceptions_p90", "pct_passes_pct"],
+  DM: ["pct_recuperations_p90", "pct_interceptions_p90", "pct_tackles_p90", "pct_duels_sol_pct", "pct_passes_pct", "pct_passes_tiers_p90"],
   CM: MILIEU,
   MF: MILIEU,
-  AM: ["pct_key_passes_p90", "pct_assists_p90", "pct_xag_p90", "pct_goals_p90", "pct_xg_p90", "pct_dribbles_p90"],
+  AM: ["pct_key_passes_p90", "pct_xag_p90", "pct_assists_p90", "pct_npgoals_p90", "pct_npxg_p90", "pct_passes_tiers_p90", "pct_dribbles_p90"],
   LW: AILIER,
   RW: AILIER,
-  FW: ["pct_goals_p90", "pct_xg_p90", "pct_shots_p90", "pct_tirs_cadres_p90", "pct_assists_p90"],
+  FW: ["pct_npgoals_p90", "pct_npxg_p90", "pct_shots_p90", "pct_tirs_cadres_p90", "pct_assists_p90", "pct_duels_aeriens_pct", "pct_gagnes_haut_p90"],
 };
 export const statsDuPoste = (poste: string): string[] => STATS_POSTE[poste] ?? MILIEU;
 
@@ -28,10 +31,20 @@ export const statsDuPoste = (poste: string): string[] => STATS_POSTE[poste] ?? M
 // texte FR en dur, pour rester cohérent entre les 3 langues.
 export const ALL_STATS_COMPARE_KEYS = ["offensive", "passing", "defense"] as const;
 export const ALL_STATS_COMPARE: Record<(typeof ALL_STATS_COMPARE_KEYS)[number], string[]> = {
-  offensive: ["pct_goals_p90", "pct_xg_p90", "pct_assists_p90", "pct_xag_p90", "pct_shots_p90"],
-  passing: ["pct_key_passes_p90", "pct_passes_pct", "pct_dribbles_p90"],
-  defense: ["pct_tackles_p90", "pct_interceptions_p90", "pct_degagements_p90"],
+  offensive: ["pct_goals_p90", "pct_npgoals_p90", "pct_xg_p90", "pct_npxg_p90", "pct_assists_p90", "pct_xag_p90", "pct_shots_p90"],
+  passing: ["pct_key_passes_p90", "pct_passes_pct", "pct_passes_tiers_p90", "pct_centres_p90", "pct_dribbles_p90"],
+  defense: [
+    "pct_tackles_p90", "pct_interceptions_p90", "pct_degagements_p90", "pct_recuperations_p90", "pct_gagnes_haut_p90",
+    "pct_duels_sol_pct", "pct_duels_aeriens_pct", "pct_dribbles_subis_p90",
+  ],
 };
+/** Stats à comparer d'abord : celles du poste, si les joueurs ont les mêmes. */
+export function statsAComparer(postes: string[]): string[] {
+  const [premier, ...autres] = postes.map(statsDuPoste);
+  return autres.every((s) => s === premier)
+    ? premier
+    : ["pct_npgoals_p90", "pct_xag_p90", "pct_key_passes_p90", "pct_dribbles_p90", "pct_passes_tiers_p90", "pct_recuperations_p90", "pct_duels_sol_pct"];
+}
 export const ALL_STATS_COMPARE_ICONS: Record<(typeof ALL_STATS_COMPARE_KEYS)[number], string> = {
   offensive: "⚽",
   passing: "🎯",

@@ -66,7 +66,8 @@ export function RadarJoueurs({
   };
 
   // Sur mobile, le nom des axes serait coupé au bord.
-  const mobile = { query: { maxWidth: 420 }, option: { radar: { radius: "50%", axisName: { fontSize: 11 } } } };
+  const surDeuxLignes = (n: string) => (n.length > 13 ? n.replace(/ (?=\S*$)|(?=\/90$)/, "\n") : n);
+  const mobile = { query: { maxWidth: 420 }, option: { radar: { radius: "50%", axisName: { fontSize: 11, formatter: surDeuxLignes } } } };
 
-  return <ReactECharts option={{ baseOption: option, media: [mobile, { option: { radar: { radius: "62%", axisName: { fontSize: 13 } } } }] }} style={{ height: 440, width: "100%" }} notMerge />;
+  return <ReactECharts option={{ baseOption: option, media: [mobile, { option: { radar: { radius: "62%", axisName: { fontSize: 13, formatter: (n: string) => n } } } }] }} style={{ height: 440, width: "100%" }} notMerge />;
 }

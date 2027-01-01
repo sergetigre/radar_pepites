@@ -1,7 +1,8 @@
 import { query } from "@/lib/db";
 import { getNotesForme } from "@/lib/queries/matchs";
+import { avancees, completer } from "@/lib/queries/stats-avancees";
 import {
-  MINUTES_FIABLES, MINUTES_FIABLES_GARDIEN, PAR_PAGE, STATS, type Recherche, type Stat,
+  MINUTES_FIABLES, MINUTES_FIABLES_GARDIEN, PAR_PAGE, reperes, STATS, STATS_AVANCEES, type Recherche, type Stat,
 } from "@/lib/recherche";
 
 export type ResultatRecherche = {
@@ -44,7 +45,11 @@ export async function rechercherJoueurs(
   const ecarterPeuJoue = auto && (r.vue === "graphique" || Object.keys(r.stats).length > 0);
   const peuJoueALaFin = auto && (STATS as readonly string[]).includes(r.tri);
   const notes = r.formeMin !== null || r.tri === "forme" ? await getNotesForme(r.saison) : [];
-  const rows = await query`
+  const seuils = Object.fromEntries(STATS_AVANCEES.flatMap((s) => (r.stats[s] === undefined ? [] : [[s, r.stats[s]]])));
+  // Les statistiques avancées ne sont jointes que pour filtrer ou trier : pour
+  // les seules lignes affichées, `completer` est bien plus rapide.
+  const jointes = [...Object.keys(seuils), r.tri].filter((s) => (STATS_AVANCEES as readonly string[]).includes(s));
+  const rows = await query<ResultatRecherche>`
     SELECT
       f.joueur_id, j.nom_complet AS joueur, f.equipes, e.team_id_ss, j.player_id_ss,
       f.ligue_id, l.nom_complet AS ligue, f.poste_id, f.age,
@@ -64,6 +69,7 @@ export async function rechercherJoueurs(
     JOIN public.dim_joueurs j ON j.joueur_id = f.joueur_id
     JOIN public.dim_equipes e ON e.equipe_id = f.equipe_id
     JOIN public.dim_ligues  l ON l.ligue_id  = f.ligue_id
+    LEFT JOIN ${avancees(r.saison, jointes.length ? r.postes : [], jointes)} av ON av.joueur_id = f.joueur_id
     LEFT JOIN UNNEST(${notes.map((n) => String(n.joueur_id))}::text[], ${notes.map((n) => n.forme)}::float8[])
       AS fm(joueur_id, forme) ON fm.joueur_id = f.joueur_id
     WHERE f.est_u23 AND f.saison_id = ${r.saison}
@@ -93,6 +99,9 @@ export async function rechercherJoueurs(
       AND (${r.stats.passes_pct ?? null}::float8 IS NULL OR f.passes_pct >= ${r.stats.passes_pct ?? null}::float8)
       AND (${r.stats.saves_p90 ?? null}::float8 IS NULL OR f.saves_p90 >= ${r.stats.saves_p90 ?? null}::float8)
       AND (${r.stats.goals_prevented ?? null}::float8 IS NULL OR f.goals_prevented >= ${r.stats.goals_prevented ?? null}::float8)
+      AND NOT EXISTS (
+        SELECT 1 FROM jsonb_each_text(${JSON.stringify(seuils)}::jsonb) s
+        WHERE COALESCE((av.a->>s.key)::float8 < s.value::float8, TRUE))
     ORDER BY
       ${peuJoueALaFin}::boolean AND f.minutes <
         CASE WHEN f.poste_id = 'GK' THEN ${MINUTES_FIABLES_GARDIEN}::int ELSE ${MINUTES_FIABLES}::int END,
@@ -114,11 +123,13 @@ export async function rechercherJoueurs(
         WHEN 'passes_pct' THEN f.passes_pct
         WHEN 'saves_p90' THEN f.saves_p90
         WHEN 'goals_prevented' THEN f.goals_prevented
+        ELSE (av.a->>${r.tri}::text)::float8
       END DESC NULLS LAST,
       f.score_pepite_corrige DESC NULLS LAST, f.joueur_id
     LIMIT ${limite} OFFSET ${(r.page - 1) * PAR_PAGE}
   `;
-  return rows as ResultatRecherche[];
+  // Le tableau n'a besoin que de ses colonnes ; le graphique et l'export, de tout.
+  return completer(rows, r.saison, r.postes, limite > PAR_PAGE ? null : [...reperes(r.postes), ...jointes]);
 }
 
 /** Vrai dès que des fins de contrat ont été collectées. */

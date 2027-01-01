@@ -47,6 +47,10 @@ function sansCaractereNul(v: unknown): unknown {
   return typeof v === "string" ? v.replaceAll("\0", "") : v;
 }
 
+/** Morceau de requête à placer dans un `query` : ses valeurs sont paramétrées aussi. */
+export const morceau = (strings: TemplateStringsArray, ...values: unknown[]) =>
+  sql(strings, ...values.map(sansCaractereNul));
+
 // `query` est un tagged template : les valeurs interpolées sont
 // automatiquement paramétrées (pas d'injection SQL possible).
 export async function query<T = Record<string, unknown>>(

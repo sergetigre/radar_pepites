@@ -22,7 +22,7 @@ export function MeilleursParCategorie({
   categories,
   saison,
 }: {
-  categories: { cle: Categorie; stat: "buts_p90" | "passes_dec_p90" | "dribbles_p90" | "key_passes_p90" | "tackles_p90" | "saves_p90"; lignes: LigneCategorie[] }[];
+  categories: { cle: Categorie; stat: "buts_p90" | "passes_dec_p90" | "dribbles_p90" | "key_passes_p90" | "duels_sol_pct" | "saves_p90"; lignes: LigneCategorie[] }[];
   saison: string;
 }) {
   const { t, tf, locale } = useI18n();

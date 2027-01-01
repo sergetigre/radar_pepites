@@ -41,7 +41,11 @@ const QUALITES: [RegExp, string][] = [
   [/dribbleurs?|qui dribblent?|dribblers?|regateador\w*/, "dribbles_p90"],
   [/passeurs? decisifs?|passeurs?|assist\w*|asistent\w*/, "passes_dec_p90"],
   [/createurs?|creatifs?|creators?|creative|creador\w*|creativ\w+/, "key_passes_p90"],
-  [/recuperateurs?|tacleurs?|ball[ -]winn\w+|tacklers?|recuperador\w*/, "tackles_p90"],
+  [/(?:bons? |forts? )?(?:de la tete|dans les airs)|jeu aerien|aerien\w*|(?:good |strong )?in the air|juego aereo/, "duels_aeriens_pct"],
+  [/relanceurs?|ball[ -]playing|salida de balon/, "passes_tiers_p90"],
+  [/centreurs?|crossers?|centradores?/, "centres_p90"],
+  [/recuperateurs?|ball[ -]winn\w+|recuperador\w*/, "recuperations_p90"],
+  [/tacleurs?|tacklers?/, "tackles_p90"],
   [/qui marquent?|who scores?|que marcan?/, "buts_p90"],
 ];
 

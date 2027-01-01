@@ -53,6 +53,7 @@ export default async function FicheJoueurPage({
 
   const poste = row.poste_id || row.poste_principal || "CM";
   const [rangPoste, ligues, pays] = await Promise.all([getRangPoste(id, saison), getLigues(), getNationalites()]);
+  const cles = statsDuPoste(poste);
   const criteres = lireCriteres(sp, ligues.map((l) => l.ligue_id), DEFAULT_AGE_MAX);
   const remplacants = vue === "similaires" ? await trouverRemplacants(id, saison, poste, criteres) : AUCUN;
   const jeune = row.est_u23 && vue === "profil";
@@ -66,7 +67,6 @@ export default async function FicheJoueurPage({
   ]);
   const M = t.metrics;
   const S = t.metricsShort;
-  const cles = statsDuPoste(poste);
   const axes = cles.filter((a) => row[a as keyof typeof row] != null);
   const secondaires = Object.values(ALL_STATS_COMPARE).flat().flatMap((col): [string, number][] => {
     const rang = row[col as keyof typeof row];

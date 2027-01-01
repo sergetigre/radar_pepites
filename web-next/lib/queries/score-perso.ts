@@ -1,4 +1,5 @@
 import { query } from "@/lib/db";
+import { completer } from "@/lib/queries/stats-avancees";
 import { MINUTES_FIABLES, MINUTES_FIABLES_GARDIEN } from "@/lib/recherche";
 import type { StatPerso } from "@/lib/score-perso";
 
@@ -17,7 +18,7 @@ export type JoueurRangs = {
 
 /** Les jeunes d'une saison et leurs rangs à leur poste. */
 export async function getRangsJeunes(saison: string, ligue: string, postes: string[], ageMax: number): Promise<JoueurRangs[]> {
-  return query<JoueurRangs>`
+  const lus = await query<JoueurRangs>`
     SELECT f.joueur_id, j.nom_complet AS joueur, f.poste_id, f.age, f.equipes AS equipe, l.nom_complet AS ligue,
            e.team_id_ss, j.valeur_marchande, f.score_pepite_corrige AS score,
            f.score_pepite_corrige / NULLIF(f.score_pepite, 0) AS coefficient,
@@ -33,4 +34,5 @@ export async function getRangsJeunes(saison: string, ligue: string, postes: stri
       AND f.poste_id = ANY(${postes}::text[])
       AND (${ligue}::text = '' OR f.ligue_id = ${ligue}::text)
   `;
+  return completer(lus, saison, postes);
 }

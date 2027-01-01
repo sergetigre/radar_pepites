@@ -63,7 +63,7 @@ export default async function DecouvrirPage({
   if (getParam(sp, "ligues")) versRecherche.set("ligues", lus.ligues.join(","));
   if (natBrut) versRecherche.set("nat", natBrut);
 
-  const [tous, gardiens, arrets, abordables, progres, semaine, avecMatchs] = await Promise.all([
+  const [tous, gardiens, arrets, abordables, progres, semaine, avecMatchs, defenseurs] = await Promise.all([
     getClassement(saison, lus.ligues, ALL_POSTES, ageMax, minMin),
     getTopGkScore(saison, lus.ligues, minMin, ageMax, 3, nationalites),
     getTopGkScore(saison, lus.ligues, minMin, ageMax, 5, nationalites, "saves_p90"),
@@ -71,6 +71,7 @@ export default async function DecouvrirPage({
     getEnProgression(saison, lus.ligues, nationalites, ageMax, minMin),
     getSemaine(saison, lus.ligues, ageMax),
     matchsCollectes(),
+    rechercherJoueurs(lireRecherche(new URLSearchParams([...[...versRecherche].filter(([c]) => c !== "valeur_max"), ["postes", "CB,LB,RB,DF"], ["tri", "duels_sol_pct"]]), ligueIds, saisons), 5),
   ]);
   const classement = nationalites
     ? tous.filter((r) => nationalites.includes(r.nationalite_principale ?? ""))
@@ -181,7 +182,11 @@ export default async function DecouvrirPage({
               { cle: "playmakers", stat: "passes_dec_p90", lignes: top5(classement, "assists_p90") },
               { cle: "dribblers", stat: "dribbles_p90", lignes: top5(classement, "dribbles_p90") },
               { cle: "creators", stat: "key_passes_p90", lignes: top5(classement, "key_passes_p90") },
-              { cle: "defenders", stat: "tackles_p90", lignes: top5(classement, "tackles_p90") },
+              {
+                cle: "defenders",
+                stat: "duels_sol_pct",
+                lignes: defenseurs.flatMap((d) => (d.duels_sol_pct == null ? [] : { ...d, equipe: d.equipes, valeur: d.duels_sol_pct })),
+              },
               {
                 cle: "goalkeepers",
                 stat: "saves_p90",

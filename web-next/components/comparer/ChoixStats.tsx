@@ -43,21 +43,22 @@ function FaceAFace({ axes, joueurs, labels }: { axes: string[]; joueurs: JoueurR
   );
 }
 
-// Radar superposé et barres. `axesFixes` : stats imposées (gardiens), sinon
-// l'utilisateur en choisit de 4 à 8.
-export function ChoixStats({ joueurs, axesFixes }: { joueurs: JoueurRadar[]; axesFixes?: string[] }) {
+// Radar superposé et barres. `axes` : stats montrées d'abord. Sauf si elles
+// sont `fixes` (gardiens), l'utilisateur en choisit de 4 à 8.
+export function ChoixStats({ joueurs, axes: initiaux, fixes }: { joueurs: JoueurRadar[]; axes: string[]; fixes: boolean }) {
   const { t, tf } = useI18n();
   const labels: Record<string, string> = t.metrics;
   // Une stat inconnue chez un des joueurs serait tracée à zéro : on l'écarte.
-  const connues = (axesFixes ?? TOUTES).filter((a) => joueurs.every((j) => typeof j.row[a] === "number"));
+  const connues = (fixes ? initiaux : TOUTES).filter((a) => joueurs.every((j) => typeof j.row[a] === "number"));
   const [choix, setChoix] = useState<string[] | null>(null);
-  const axes = axesFixes ? connues : connues.filter((a) => (choix ?? connues.slice(0, 7)).includes(a));
+  const depart = initiaux.filter((a) => connues.includes(a));
+  const axes = choix ? connues.filter((a) => choix.includes(a)) : depart.length >= MIN ? depart : connues.slice(0, MAX);
 
   if (connues.length < 3) return <p className="text-lg">{t.common.insufficientData}</p>;
 
   return (
     <div>
-      {!axesFixes && (
+      {!fixes && (
         <details className="mb-4">
           <summary className="font-semibold cursor-pointer min-h-[32px]">
             {t.comparison.chooseStats} ({axes.length}/{Math.min(MAX, connues.length)})

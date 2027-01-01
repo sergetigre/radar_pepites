@@ -6,6 +6,8 @@ import { Icon } from "@/components/ui/Icon";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import type { Ligue } from "@/lib/constants/postes";
 import type { Nationalite } from "@/lib/queries/referentiels";
+import { statsDuPoste } from "@/lib/charts-config";
+import { colonneStat } from "@/lib/rangs";
 import { MOIS_CONTRAT, POSTES_CHAMP, STATS_GARDIEN, STATS_JOUEUR } from "@/lib/recherche";
 
 const LIBELLE = "block font-semibold mb-1.5";
@@ -95,7 +97,9 @@ export function RechercheForm({
   }
 
   const nombre = { type: "text", inputMode: "decimal", autoComplete: "off", className: "champ" } as const;
-  const stats = gardiens ? STATS_GARDIEN : STATS_JOUEUR;
+  // Les stats des postes choisis d'abord.
+  const utiles = postes.flatMap(statsDuPoste).map(colonneStat);
+  const stats = gardiens ? STATS_GARDIEN : [...STATS_JOUEUR].sort((a, b) => Number(utiles.includes(b)) - Number(utiles.includes(a)));
   const statsActives = stats.filter((s) => champs[s]).length;
 
   return (
